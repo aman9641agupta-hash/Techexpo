@@ -100,6 +100,11 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_pothole_01`** · 👨 Male, lazy carefree auto driver
 > [sarcastic, bouncing] Yeh development dekh ke toh meri rooh kaanp jaati hai.
 
+### 10. Puddle (splash, harmless)
+
+**`ad_puddle_01`** · 👨 Male, lazy carefree auto driver
+> [sarcastic, spluttering] Yaar, kya development kar rahe ho, kasam se!
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
