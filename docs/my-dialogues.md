@@ -121,6 +121,11 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_close_02`** · 👨 Male, lazy carefree auto driver
 > [menacing, filmy villain] Aaj toh bach gaya tu, beta.
 
+### 14. Delivered (drives through the gate, all tiffins handed over)
+
+**`ad_deliver_01`** · 👨 Male, lazy carefree auto driver
+> [fed up, tossing it over] Yeh pakdo, aur meri jaan chhodo!
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
