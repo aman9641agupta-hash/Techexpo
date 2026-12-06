@@ -20,9 +20,19 @@ window.parent.postMessage({ type: 'bello-game-over', game: 'GAME-ID', score: SCO
 | 6 | 🌶️ Spice Sort | `spice-sort` | to do |
 | 7 | 🥞 Dosa Flip | `dosa-flip` | to do |
 | 8 | 🧾 Waiter Memory | `waiter-memory` | to do |
-| 9 | 🛺 Auto Dash | `auto-dash` | to do |
+| 9 | 🛺 Auto Dash (3D) | `auto-dash` | [games/auto-dash/index.html](games/auto-dash/index.html) |
 | 10 | 🍛 Biryani Match | `biryani-match` | to do |
 
 The briefs and the rules every game follows are in [docs/game-prompts](docs/game-prompts).
+
+## 3D games
+
+The 3D games use `engine/mini3d.js`, a tiny (~15 KB) WebGL renderer written for these games, instead of
+a library such as three.js, which alone would be several hundred KB and could not be fetched from a CDN
+under the no-network rule. Their source lives in `src/<id>.html`; build the single-file games with:
+
+```sh
+python3 tools/build.py   # src/<id>.html + engine/mini3d.js -> games/<id>/index.html
+```
 
 To try a game, open its `index.html` in a phone browser (or any browser; it centres itself on desktop).
