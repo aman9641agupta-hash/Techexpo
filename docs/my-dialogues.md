@@ -82,6 +82,14 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_cow_03`** · 👨 Male, lazy carefree auto driver
 > [suddenly remembering] Mmmm... yaar, doodh bhi lena hai abhi.
 
+### 7. Big bus ahead
+
+**`ad_bus_01`** · 👨 Male, lazy carefree auto driver
+> [irritated, muttering] Chalana aata nahi hai, aur aa jaate hain road pe!
+
+**`ad_bus_02`** · 👨 Male, lazy carefree auto driver
+> [shouting] Abeee! Dekh ke chalaaaa!
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
