@@ -71,6 +71,17 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_lowfuel_03`** · 👨 Male, lazy carefree auto driver
 > [dismissive, yawning] Arre, abhi bahut petrol hai.
 
+### 6. Cow sitting in the lane (plays as she comes into view)
+
+**`ad_cow_01`** · 👨 Male, lazy carefree auto driver
+> [confused] Arre, yeh kiski mausi hain?
+
+**`ad_cow_02`** · 👨 Male, lazy carefree auto driver
+> [scandalised] Arre, kapde pehen lo behen ji!
+
+**`ad_cow_03`** · 👨 Male, lazy carefree auto driver
+> [thoughtful, licking lips] Mmmm... yaar, doodh bhi lena hai abhi.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
