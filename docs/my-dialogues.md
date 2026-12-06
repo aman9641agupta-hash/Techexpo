@@ -71,7 +71,7 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_lowfuel_03`** · 👨 Male, lazy carefree auto driver
 > [dismissive, yawning] Arre, abhi bahut petrol hai.
 
-### 6. Cow sitting in the lane (plays as she comes into view)
+### 6. Cow walks into the road from the side (he honks; plays as she steps in)
 
 **`ad_cow_01`** · 👨 Male, lazy carefree auto driver
 > [confused] Arre, yeh kiski mausi hain?
@@ -82,7 +82,7 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_cow_03`** · 👨 Male, lazy carefree auto driver
 > [suddenly remembering] Mmmm... yaar, doodh bhi lena hai abhi.
 
-### 7. Big bus ahead
+### 7. Slow bus ahead in his lane (he's catching up on it fast)
 
 **`ad_bus_01`** · 👨 Male, lazy carefree auto driver
 > [irritated, muttering] Chalana aata nahi hai, aur aa jaate hain road pe!
@@ -95,12 +95,12 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_crash_01`** · 👨 Male, lazy carefree auto driver
 > [relieved, brushing it off] Chalo, kam se kam iss baar police ne nahi pakda.
 
-### 9. Pothole (bounce, slows down, no life lost)
+### 9. Pothole (bump, auto hops, loses a little petrol; no life lost)
 
 **`ad_pothole_01`** · 👨 Male, lazy carefree auto driver
 > [sarcastic, bouncing] Yeh development dekh ke toh meri rooh kaanp jaati hai.
 
-### 10. Puddle (splash, harmless)
+### 10. Puddle (splash, auto spins a little, loses a little petrol)
 
 **`ad_puddle_01`** · 👨 Male, lazy carefree auto driver
 > [sarcastic, spluttering] Yaar, kya development kar rahe ho, kasam se!
@@ -121,12 +121,12 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_close_02`** · 👨 Male, lazy carefree auto driver
 > [menacing, filmy villain] Aaj toh bach gaya tu, beta.
 
-### 13. Delivery gate comes into view (a few seconds before reaching it)
+### 13. Delivery gate comes into view (marigold gate across the road, customer waving on the right)
 
 **`ad_gate_01`** · 👨 Male, lazy carefree auto driver
 > [mischievous] Aahaa... iske upar gaadi chadha doon?
 
-### 14. Delivered (drives through the gate, all tiffins handed over)
+### 14. Delivered (zooms through the gate without stopping, tiffins tossed to the customer)
 
 **`ad_deliver_01`** · 👨 Male, lazy carefree auto driver
 > [fed up, tossing it over] Yeh pakdo, aur meri jaan chhodo!
