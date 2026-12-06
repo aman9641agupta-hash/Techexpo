@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""Generates docs/voice-lines-funny.md: funny ElevenLabs voice lines, each with its voice spec."""
+import sys
+
+V = {
+    'tara':   ('👩 Female', 'young (20s), bubbly, quick, sarcastic best-friend energy, Indian English with Hinglish', 'Tara, the host'),
+    'chacha': ('👨 Male', 'old (60s), raspy, dramatic, laughs at his own jokes', 'Chai Chacha'),
+    'ustaad': ('👨 Male', 'deep, booming, theatrical like an old Bollywood villain, but a softie', 'Ustaad Bilal, tandoor chef'),
+    'sunny':  ('👨 Male', 'young (20s), nervous, voice cracks when scared, very polite', 'Sunny Bhaiya, the waiter'),
+    'momo':   ('👩 Female', 'tiny, squeaky, sleepy cartoon voice, very dramatic for her size', 'Momo, the dumpling'),
+    'golu':   ('👨 Male', '30s, fast-talking street-stall owner, sing-song, never stops selling', 'Golu Bhai'),
+    'mirchi': ('👩 Female', 'young, sassy, spicy attitude, bouncy, dramatic sighs', 'Mirchi, the chilli'),
+    'anna':   ('👨 Male', '40s, calm, completely deadpan, slow, unbothered', 'Anna, the dosa master'),
+    'lucky':  ('👨 Male', '30s, Mumbai auto driver, filmy swagger, loud and cheerful', 'Lucky Bhai'),
+    'dadi':   ('👩 Female', 'elderly (70s), sweet voice but savage roasts, cackles', 'Dadi'),
+    'nawab':  ('👨 Male', 'old, very slow, extremely polite and poetic, grand', 'Nawab Sahab'),
+    'pinky':  ('👩 Female', '50s, gossipy aunty, nosy, sing-song, loves comparing kids', 'Pinky Aunty'),
+    'mummy':  ('👩 Female', '40s, Indian mom, loving but done with everyone, stern then sweet', 'Mummy'),
+    'cow':    ('👩 Female', 'slow, deep, bored, completely unbothered deadpan', 'Gauri, the cow'),
+    'bunty':  ('👦 Male child', 'around 8 years old, hyper, loud, giggly', 'Bunty'),
+    'comm':   ('👨 Male', 'over-excited cricket commentator, shouting with joy, echoey stadium energy', 'the Commentator'),
+    'student':('👨 Male', 'college student, 20, lazy, says "bro" a lot', 'college guest'),
+    'dad':    ('👨 Male', '50s, dad-joke uncle, proud of his own jokes', 'Uncle guest'),
+    'crowd':  ('👥 Group', 'restaurant crowd, mixed men, women and kids', 'the crowd'),
+}
+
+S = []  # (heading, note, [(id, voice, line)])
+def sec(h, note, rows): S.append((h, note, rows))
+
+sec('1. Tara the host: title screen and welcome', 'Used in every game.', [
+ ('host_welcome_01', 'tara', '[excited] Welcome to bello! Your food is cooking. Your phone is in your hand. You know what to do.'),
+ ('host_welcome_02', 'tara', '[whispers] Psst. The chef said ten minutes. [normal] Chefs always say ten minutes. Let\'s play.'),
+ ('host_welcome_03', 'tara', '[playful] Staring at the kitchen door won\'t make the food come faster. Trust me, I\'ve tried.'),
+ ('host_welcome_04', 'tara', '[cheerful] Hi! I\'m Tara. I\'ll be cheering for you. And judging you. Mostly cheering.'),
+ ('host_welcome_05', 'tara', '[excited] Quick, play a game before someone at your table starts talking about property rates.'),
+ ('host_welcome_06', 'tara', '[playful] You could make conversation with your family... [laughs] or! You could play this.'),
+ ('host_welcome_07', 'tara', '[dramatic] In a world... where the food takes twenty minutes... one hero... picks up their phone.'),
+ ('host_welcome_08', 'tara', '[sarcastic] Oh, back again? The game missed you. I did not. [laughs] Kidding! I did.'),
+ ('host_welcome_09', 'tara', '[cheerful] Tap play. The button has been waiting all day. It\'s getting emotional.'),
+ ('host_welcome_10', 'tara', '[whispers] Play now, before Mummy says "phone neeche rakho".'),
+ ('host_soundon_01', 'tara', '[gasps] You turned the sound on! Finally, someone who appreciates my voice.'),
+ ('host_soundon_02', 'tara', '[playful] Sound on! Warning: I talk a lot.'),
+ ('host_soundon_03', 'tara', '[excited] Hello hello, mic check! Is this thing on? It is! Hi!'),
+])
+
+sec('2. Tara: round start', '', [
+ ('host_start_01', 'tara', '[excited] Ready, steady, khaana!'),
+ ('host_start_02', 'tara', '[dramatic] Three... two... one... [normal] okay I got bored, just go!'),
+ ('host_start_03', 'tara', '[playful] Game face on. No, not that face. The other one. Perfect.'),
+ ('host_start_04', 'tara', '[excited] Chalo! Show them who\'s boss!'),
+ ('host_start_05', 'tara', '[confident] Let\'s go! And remember, it\'s just a game. [whispers] A game you must win.'),
+ ('host_start_06', 'tara', '[cheerful] Stretch those thumbs! Thumb yoga! Okay, go!'),
+ ('host_start_07', 'tara', '[playful] Begin! And no peeking at the next table\'s food.'),
+ ('host_start_08', 'tara', '[excited] Lights, camera, khaana!'),
+])
+
+sec('3. Tara: praise', 'Small praise first, then perfects, then combos.', [
+ ('host_nice_01', 'tara', '[cheerful] Nice!'),
+ ('host_nice_02', 'tara', '[impressed] Ooh, look at you!'),
+ ('host_nice_03', 'tara', '[playful] Not bad! Not bad at all!'),
+ ('host_nice_04', 'tara', '[happy] Badhiya!'),
+ ('host_nice_05', 'tara', '[surprised] Wait, you\'re actually good?'),
+ ('host_perfect_01', 'tara', '[excited] Perfect!'),
+ ('host_perfect_02', 'tara', '[excited] Ekdum perfect! Screenshot it, nobody will believe you.'),
+ ('host_perfect_03', 'tara', '[amazed] Perfect! Is your phone cheating? Asking for a friend.'),
+ ('host_perfect_04', 'tara', '[delighted] Kamaal kar diya!'),
+ ('host_perfect_05', 'tara', '[excited] Bullseye! The chef just dropped a ladle in shock.'),
+ ('host_perfect_06', 'tara', '[amazed] Perfect! Somewhere, Sharma ji\'s son is crying.'),
+ ('host_perfect_07', 'tara', '[excited] Jhakaas!'),
+ ('host_perfect_08', 'tara', '[gasps] Perfect! Someone frame this moment!'),
+ ('host_perfect_09', 'tara', '[playful] Perfect! Okay, now you\'re just showing off.'),
+ ('host_perfect_10', 'tara', '[excited] Zabardast!'),
+ ('host_combo_01', 'tara', '[excited] Two in a row! Coincidence? I think not.'),
+ ('host_combo_02', 'tara', '[excited] Three in a row! Somebody call the newspaper!'),
+ ('host_combo_03', 'tara', '[amazed] Shaandaar! The waiters have stopped working to watch you!'),
+ ('host_combo_04', 'tara', '[shouting happily] Combo! Combo! I\'m running out of words!'),
+ ('host_combo_05', 'tara', '[amazed] Wah wah! Kya baat hai! Kya baat hai!'),
+ ('host_combo_06', 'tara', '[excited] Unstoppable! Like an uncle telling the same story at a wedding!'),
+ ('host_combo_07', 'tara', '[laughs] Okay, pro player, leave some points for the rest of us!'),
+ ('host_combo_08', 'tara', '[amazed] Ten in a row! Your thumbs should get a Padma Shri!'),
+ ('host_combo_09', 'tara', '[excited] This combo is longer than a Bollywood movie! With interval!'),
+ ('host_combo_10', 'tara', '[gasps] Dhamaal! Absolute dhamaal!'),
+])
+
+sec('4. Tara: close calls', '', [
+ ('host_close_01', 'tara', '[gasps] Ooh! That was closer than my cousins at a buffet!'),
+ ('host_close_02', 'tara', '[relieved] Phew! My heart did a little dance there.'),
+ ('host_close_03', 'tara', '[laughs] By a whisker! Cool as a kulfi.'),
+ ('host_close_04', 'tara', '[gasps] Whoa! Nice save! Did you plan that? You didn\'t plan that.'),
+ ('host_close_05', 'tara', '[nervous laugh] Don\'t do that to me! I\'m young!'),
+])
+
+sec('5. Tara: mistakes', 'Teasing, never mean. The joke is always on the situation.', [
+ ('host_oops_01', 'tara', '[pause] That was... a choice.'),
+ ('host_oops_02', 'tara', '[playful] Bold strategy! Wrong, but bold.'),
+ ('host_oops_03', 'tara', '[whispers] Don\'t worry, nobody saw that. [normal] Everybody saw that.'),
+ ('host_oops_04', 'tara', '[sarcastic] Interesting technique. Never seen it before. For good reason.'),
+ ('host_oops_05', 'tara', '[laughs] Oopsie! Blame the phone. I always do.'),
+ ('host_oops_06', 'tara', '[gently] Koi baat nahi! Even Ustaad burns a naan sometimes. [whispers] Daily.'),
+ ('host_oops_07', 'tara', '[playful] Was that on purpose? Tell me it was on purpose.'),
+ ('host_oops_08', 'tara', '[sighs dramatically] My eyes! Okay, okay, next one!'),
+ ('host_oops_09', 'tara', '[playful] Hmm. Let\'s pretend that was a warm-up.'),
+ ('host_oops_10', 'tara', '[laughs] The Wi-Fi is better at this than you. And the Wi-Fi is terrible.'),
+ ('host_life_01', 'tara', '[gasps] One heart gone! Don\'t panic. [pause] Panic a little.'),
+ ('host_life_02', 'tara', '[sympathetic] Ouch! That one hurt. Emotionally.'),
+ ('host_life_03', 'tara', '[playful] Heart lost. Like my heart when the paneer runs out.'),
+ ('host_lastlife_01', 'tara', '[whispers] Last heart. Handle it like the last golgappa on the plate.'),
+ ('host_lastlife_02', 'tara', '[nervous] One life left. No pressure! [laughs nervously] Lots of pressure.'),
+ ('host_lastlife_03', 'tara', '[dramatic] Final heart! Cue the sad violin music!'),
+ ('host_faster_01', 'tara', '[excited] It\'s getting faster! Hold on to your dupatta!'),
+ ('host_faster_02', 'tara', '[playful] Speed badh rahi hai! Fasten your seat belts!'),
+ ('host_faster_03', 'tara', '[gasps] Level up! Things just got spicy!'),
+])
+
+sec('6. Tara: new best and game over', '', [
+ ('host_newbest_01', 'tara', '[screams happily] New best score! Call your relatives! [pause] Actually don\'t, they\'ll ask about your marks.'),
+ ('host_newbest_02', 'tara', '[excited] New record! Put it on your resume!'),
+ ('host_newbest_03', 'tara', '[delighted] Record tod diya! Somebody get this player a gulab jamun!'),
+ ('host_newbest_04', 'tara', '[amazed] New best! I\'m telling everyone in the kitchen. They don\'t care, but I\'m telling them.'),
+ ('host_newbest_05', 'tara', '[excited] Best ever! Pinky Aunty is going to be so jealous!'),
+ ('host_newbest_06', 'tara', '[proud] A new high score! I knew you had it in you. I didn\'t, but I hoped.'),
+ ('host_over0_01', 'tara', '[cheerful] Zero stars! But zero was invented in India, so... proud moment?'),
+ ('host_over0_02', 'tara', '[playful] That score is lower than my phone battery. And my phone is dying.'),
+ ('host_over0_03', 'tara', '[gently] Good news: the food is still coming. Bad news: that score.'),
+ ('host_over0_04', 'tara', '[laughs] The first round doesn\'t count. I just decided. Again!'),
+ ('host_over0_05', 'tara', '[playful] Hmm, practice round, right? Right? Please say right.'),
+ ('host_over1_01', 'tara', '[cheerful] One star! It\'s a star! Twinkle twinkle!'),
+ ('host_over1_02', 'tara', '[playful] One star. Like a hotel with free Wi-Fi but no hot water. Decent!'),
+ ('host_over1_03', 'tara', '[happy] Badhiya! Now get two. I believe in you. Mostly.'),
+ ('host_over2_01', 'tara', '[excited] Two stars! The chef peeked out of the kitchen to watch you!'),
+ ('host_over2_02', 'tara', '[impressed] Two stars! You\'re officially better than the waiter. Don\'t tell him.'),
+ ('host_over2_03', 'tara', '[excited] So close to three! Ek aur, ek aur!'),
+ ('host_over3_01', 'tara', '[shouting happily] Three stars! Shaandaar! Take a bow! Not too low, you\'ll hit the table.'),
+ ('host_over3_02', 'tara', '[amazed] Three stars! I\'m naming my next goldfish after you!'),
+ ('host_over3_03', 'tara', '[excited] Legend! The whole restaurant should stand up! [whispers] Nobody\'s standing. That\'s fine.'),
+ ('host_over3_04', 'tara', '[amazed] Kya baat hai! Your thumbs deserve a holiday!'),
+ ('host_again_01', 'tara', '[playful] One more round? The food isn\'t here. You have no excuses.'),
+ ('host_again_02', 'tara', '[cheerful] Ek aur? Just one. Okay, maybe two.'),
+ ('host_again_03', 'tara', '[whispers] Your best score is right there. Looking at you. Mocking you.'),
+ ('host_again_04', 'tara', '[playful] Again! Again! I don\'t get tired. I\'m a voice.'),
+])
+
+sec('7. Tara and Mummy: food is arriving', 'Great to play when the order is about to land on the table.', [
+ ('host_food_01', 'tara', '[whispers] Food\'s coming! Act natural. Pretend you weren\'t playing for twenty minutes.'),
+ ('host_food_02', 'tara', '[excited] I can smell it! Okay, I can\'t smell. But I imagine it\'s amazing.'),
+ ('host_food_03', 'tara', '[playful] Plates incoming! Finish strong, then eat strong!'),
+ ('host_food_04', 'tara', '[warmly] Khaana aa gaya! Go eat. I\'ll be here. Waiting. Alone. [laughs] Enjoy!'),
+ ('mummy_food_01', 'mummy', '[stern] Phone neeche rakho! Khaana aa gaya!'),
+ ('mummy_food_02', 'mummy', '[sighs] Five more minutes? That\'s what you said one hour ago.'),
+ ('mummy_food_03', 'mummy', '[stern, then sweet] Phone down. Eat first. [sweetly] Then you can beat your record, beta.'),
+ ('mummy_food_04', 'mummy', '[annoyed] The dal is getting cold and you\'re stacking thalis on a phone!'),
+])
+
+sec('8. Tara: pause and idle', '', [
+ ('host_pause_01', 'tara', '[softly] Paused. Everything is frozen. Even the chai. Even me.'),
+ ('host_pause_02', 'tara', '[playful] Paused! Go, do your thing. I\'ll hold your score. I won\'t eat it.'),
+ ('host_resume_01', 'tara', '[cheerful] You\'re back! I counted every second. Two hundred and twelve.'),
+ ('host_idle_01', 'tara', '[playful] Hello? Did you fall asleep? The food isn\'t even here yet.'),
+ ('host_idle_02', 'tara', '[sighs] I\'ll just stand here. Like a samosa in a display case.'),
+ ('host_idle_03', 'tara', '[curious] Tap the big button. It doesn\'t bite. The momos might.'),
+ ('host_idle_04', 'tara', '[hums] La la la... still waiting... la la...'),
+])
+
+sec('9. Chai Pour (Chai Chacha)', '', [
+ ('chai_intro_01', 'chacha', '[warmly] Aao beta! Forty years I\'ve poured chai. Today, you pour. I supervise. And judge.'),
+ ('chai_intro_02', 'chacha', '[chuckles] Fill it to the line. Not more, not less. Like my salary.'),
+ ('chai_intro_03', 'chacha', '[dramatic] This kettle is my oldest friend. Treat her nicely. She bites.'),
+ ('chai_perfect_01', 'chacha', '[delighted] Wah! Perfect! Ekdum kadak!'),
+ ('chai_perfect_02', 'chacha', '[laughs] Perfect pour! You\'re stealing my job, beta!'),
+ ('chai_perfect_03', 'chacha', '[emotional] So perfect... I\'m not crying, it\'s the steam.'),
+ ('chai_perfect_04', 'chacha', '[proud] Right to the line! Even my wife can\'t pour like that. Don\'t tell her.'),
+ ('chai_low_01', 'chacha', '[teasing] Half a cup? Are we on a diet?'),
+ ('chai_low_02', 'chacha', '[surprised] Arre, this cup is so empty, even the air inside feels lonely.'),
+ ('chai_low_03', 'chacha', '[chuckles] That\'s not chai, that\'s a rumour of chai.'),
+ ('chai_full_01', 'chacha', '[gasps] So full! One sneeze and it\'s a flood!'),
+ ('chai_spill_01', 'chacha', '[gasps] Arre arre! The chai is escaping! Catch it!'),
+ ('chai_spill_02', 'chacha', '[sighs dramatically] Spilled. That saucer had dreams too, you know.'),
+ ('chai_spill_03', 'chacha', '[laughs] Oho! Now the table is drinking chai! Very generous!'),
+ ('chai_streak_01', 'chacha', '[excited] Chai master! The whole street is lining up for you!'),
+ ('chai_streak_02', 'chacha', '[amazed] Cup after cup! Beta, I\'m retiring. Shop is yours.'),
+ ('chai_gold_01', 'chacha', '[gasps] The golden kulhad! Pour it like your rishta depends on it!'),
+ ('chai_faster_01', 'chacha', '[excited] Office rush! Everyone wants chai before their boss sees them!'),
+ ('chai_over_01', 'chacha', '[warmly] Good shift, beta. Have a cup. You spilled most of it, but have a cup.'),
+ ('chai_over_02', 'chacha', '[proud] Best chai on the street! After mine. Obviously.'),
+ ('chai_slurp_01', 'chacha', '[slurps loudly] Ahhhh! Kadak. Life is good.'),
+])
+
+sec('10. Tandoor Timing (Ustaad Bilal)', '', [
+ ('tandoor_intro_01', 'ustaad', '[booming] Welcome to my tandoor! Here, the fire is hot. And so am I. [laughs heartily]'),
+ ('tandoor_intro_02', 'ustaad', '[dramatic] Too early, raw. Too late, burnt. Just right... [whispers] magic.'),
+ ('tandoor_perfect_01', 'ustaad', '[booming] Golden! Perfect! Ustaad approves!'),
+ ('tandoor_perfect_02', 'ustaad', '[emotional] That naan is so beautiful, I want to write it a poem.'),
+ ('tandoor_perfect_03', 'ustaad', '[laughs heartily] Look at that bubble! Puffed up like an uncle at a wedding!'),
+ ('tandoor_butter_01', 'ustaad', '[gasps] Butter naan! Shining like my bald head!'),
+ ('tandoor_raw_01', 'ustaad', '[surprised] Raw! That is not a naan, that is a pillow!'),
+ ('tandoor_raw_02', 'ustaad', '[chuckles] Patience, my friend! Even the naan needs its beauty sleep.'),
+ ('tandoor_burnt_01', 'ustaad', '[gasps] Burnt! That naan is now charcoal. We can sell it as barbecue!'),
+ ('tandoor_burnt_02', 'ustaad', '[coughs] Smoke! Somebody open a window! Somebody call my mother!'),
+ ('tandoor_burnt_03', 'ustaad', '[dramatic] Kaala naan! Darker than my past!'),
+ ('tandoor_roti_01', 'ustaad', '[warning] Thin roti! Fast! Faster than gossip in a family group!'),
+ ('tandoor_kulcha_01', 'ustaad', '[warmly] Big kulcha. Slow and steady. Like me after lunch.'),
+ ('tandoor_busy_01', 'ustaad', '[booming] More naans! The whole city is hungry! The whole city!'),
+ ('tandoor_streak_01', 'ustaad', '[booming] You have the hands of an Ustaad! Give them back, they\'re mine!'),
+ ('tandoor_over_01', 'ustaad', '[laughs heartily] Good fire, good bread! Now go, before I make you wash the tandoor.'),
+ ('tandoor_over_02', 'ustaad', '[proud] One day you\'ll have your own tandoor. And your own moustache.'),
+])
+
+sec('11. Thali Stack (Sunny the waiter, diners, Dadi)', '', [
+ ('thali_intro_01', 'sunny', '[nervous] Hi! I\'m Sunny. Please stack carefully. I just got a haircut.'),
+ ('thali_intro_02', 'sunny', '[eager] Big order today! Table nine wants everything. Everything!'),
+ ('thali_intro_03', 'sunny', '[nervous laugh] Tap to drop. And please, please, don\'t drop it on me.'),
+ ('thali_perfect_01', 'sunny', '[relieved] Perfect! Phew! My blood pressure thanks you.'),
+ ('thali_perfect_02', 'sunny', '[excited] Right in the middle! You\'re a natural!'),
+ ('thali_perfect_03', 'sunny', '[amazed] Not even a wobble! Are you a waiter too?'),
+ ('thali_cut_01', 'sunny', '[gasps] The dal! There goes the dal! Bye, dal!'),
+ ('thali_cut_02', 'sunny', '[whimpers] My gulab jamuns! They were so young!'),
+ ('thali_cut_03', 'sunny', '[nervous laugh] It\'s fine. It\'s fine! Totally fine. [whispers] It is not fine.'),
+ ('thali_tall_01', 'sunny', '[nervous] Why is it so tall? I\'m a waiter, not a crane!'),
+ ('thali_tall_02', 'sunny', '[scared] If I survive this, I\'m asking for a raise.'),
+ ('thali_tall_03', 'sunny', '[whispers] Nobody sneeze. Nobody breathe. Nobody even think.'),
+ ('thali_tall_04', 'sunny', '[amazed] I can see my house from here! Hi Mummy!'),
+ ('thali_tall_05', 'sunny', '[panicking] Is that a kite? Why is there a kite next to my dal?'),
+ ('thali_tall_06', 'sunny', '[voice cracking] Hello, aeroplane! Window seat for the paneer, please!'),
+ ('thali_tall_07', 'sunny', '[crying laugh] Mummy, you were right! I should have become an engineer!'),
+ ('thali_tall_08', 'sunny', '[gasps] Hello, moon! Do you deliver?'),
+ ('thali_miss_01', 'sunny', '[screams] Nooooo! Not the raita!'),
+ ('thali_miss_02', 'sunny', '[groans] Aaaand it\'s gone. Just like my weekend.'),
+ ('thali_over_01', 'sunny', '[exhausted] My arms! I can\'t feel my arms! But what a tower!'),
+ ('thali_over_02', 'sunny', '[nervous laugh] Can I put it down now? Please? My mother is calling.'),
+ ('thali_over_03', 'sunny', '[proud] Look at that! I\'m putting this on my matrimonial profile.'),
+ ('thali_diner_01', 'bunty', '[excited] Mummy, look! He\'s taller than our building!'),
+ ('thali_diner_02', 'dad', '[proud] In my time, we stacked thalis like this daily. With one hand. While reading the newspaper.'),
+ ('thali_dadi_01', 'dadi', '[cackles] Forty thalis? I carried forty thalis on my head to school. Uphill. Both ways.'),
+])
+
+sec('12. Momo Catch (Momo and the Commentator)', '', [
+ ('momo_intro_01', 'momo', '[yawns] Mmm... catch us gently, okay? We\'re very delicate. And delicious.'),
+ ('momo_intro_02', 'momo', '[squeaky] Drag the basket! Don\'t let us go splat! Splat is not a nice word.'),
+ ('momo_catch_01', 'momo', '[giggles] Wheee!'),
+ ('momo_catch_02', 'momo', '[happy squeak] Caught me! My hero!'),
+ ('momo_catch_03', 'momo', '[sleepy] Mmm, warm basket. Five more minutes...'),
+ ('momo_catch_04', 'momo', '[dramatic] I\'m not falling, I\'m making an entrance!'),
+ ('momo_miss_01', 'momo', '[squeaky gasp] Splat! [sad] I\'m a pancake now.'),
+ ('momo_miss_02', 'momo', '[dramatic] Tell my family... I was steamed with love...'),
+ ('momo_chilli_01', 'momo', '[gasps] Chilli! Who invited HIM?'),
+ ('momo_chilli_02', 'momo', '[coughs] Hot hot hot! I see colours! Water! Water!'),
+ ('momo_slipper_01', 'momo', '[surprised] Bonk! Who throws a chappal at a momo?!'),
+ ('momo_slipper_02', 'momo', '[suspicious] A chappal? Is somebody\'s mummy playing this game?'),
+ ('momo_chutney_01', 'momo', '[excited] Chutney! Everything counts double! I feel so saucy!'),
+ ('momo_serve_01', 'momo', '[giggles] Plate full! Bye bye, friends! Be delicious!'),
+ ('momo_over_01', 'momo', '[sleepy] That was fun... goodnight... [snores softly]'),
+ ('momo_over_02', 'momo', '[yawns] I\'m hungry now. Wait. I\'m a momo. Oh no.'),
+ ('comm_catch_01', 'comm', '[shouting excitedly] And what a catch! The crowd goes wild!'),
+ ('comm_drop_01', 'comm', '[dramatic] He\'s dropped it! The catch is dropped! Grown men are weeping in the stands!'),
+ ('comm_streak_01', 'comm', '[shouting] Ten in a row! This is the greatest momo catching I have ever seen! In my life!'),
+])
+
+sec('13. Gol Gappa Rush (Golu Bhai and customers)', '', [
+ ('golgappa_intro_01', 'golu', '[fast, sing-song] Aaiye aaiye! Golu Bhai\'s famous gol gappe! Crispy, spicy, life-changing!'),
+ ('golgappa_intro_02', 'golu', '[fast] Read the bubble, build it, serve it! Quick quick! Customers are like WhatsApp: they want replies NOW!'),
+ ('golgappa_correct_01', 'golu', '[cheerful] Ekdum sahi! Next!'),
+ ('golgappa_correct_02', 'golu', '[fast] Puri, aloo, chutney, pani! Done! Boom!'),
+ ('golgappa_fast_01', 'golu', '[excited] Super fast service! Faster than the Rajdhani Express!'),
+ ('golgappa_spicy_01', 'golu', '[laughs] Teekha pani so spicy, the customer saw his ancestors!'),
+ ('golgappa_wrong_01', 'golu', '[nervous] Wrong order! Aunty\'s eyebrows are going up... up... they\'re in space now.'),
+ ('golgappa_rush_01', 'golu', '[fast, breathless] Evening rush! The whole colony is here! Even people I don\'t know!'),
+ ('golgappa_over_01', 'golu', '[proud] What a shift! You\'re a gol gappa genius! I\'ll put your photo on the stall.'),
+ ('guest_aunty_order_01', 'pinky', '[sweetly] Bhaiya, extra teekha. But not spicy.'),
+ ('guest_aunty_order_02', 'pinky', '[bargaining] Bhaiya, six for the price of four. I come here daily. Since today.'),
+ ('guest_aunty_happy_01', 'pinky', '[delighted] Hai, so tasty! I\'ll post it in all my WhatsApp groups. All forty-two.'),
+ ('guest_aunty_upset_01', 'pinky', '[dramatic gasp] Sweet chutney? Do I look like I want sweet chutney?'),
+ ('guest_kid_order_01', 'bunty', '[excited] Can I have a gol gappa... without the gol gappa?'),
+ ('guest_kid_happy_01', 'bunty', '[giggles] It went crunch in my mouth! Do it again!'),
+ ('guest_kid_upset_01', 'bunty', '[whines] Too spicy! My tongue is on fire! Call the fire brigade!'),
+ ('guest_student_order_01', 'student', '[lazy] Bro, one plate. Put it on my tab. My tab is my dad.'),
+ ('guest_student_happy_01', 'student', '[impressed] Bro. Bro. This is fire, bro.'),
+ ('guest_student_upset_01', 'student', '[groans] Bro, that\'s the wrong one, bro. Still eating it though.'),
+ ('guest_dad_order_01', 'dad', '[proud] In my time, gol gappas were one rupee for ten. Anyway, give me twenty.'),
+ ('guest_dad_happy_01', 'dad', '[laughs at own joke] These are so good, they\'re pani-ficent! Get it? Pani? [laughs]'),
+ ('guest_dad_upset_01', 'dad', '[chuckles] Hmm. I\'ll pretend I ordered that. Like I do at home.'),
+])
+
+sec('14. Spice Sort (Mirchi)', '', [
+ ('spice_intro_01', 'mirchi', '[sassy] Hi, I\'m Mirchi! I\'m not spicy, I\'m just honest. Sort the spices!'),
+ ('spice_intro_02', 'mirchi', '[playful] Haldi with haldi, jeera with jeera. Easy peasy, masala squeezy!'),
+ ('spice_correct_01', 'mirchi', '[sassy] Nailed it!'),
+ ('spice_correct_02', 'mirchi', '[bouncy] Plop! Sorted!'),
+ ('spice_turmeric_01', 'mirchi', '[cheerful] Haldi! Golden! Good for everything, according to every aunty ever.'),
+ ('spice_chilli_01', 'mirchi', '[proud] Lal mirchi! My cousin! Isn\'t he gorgeous?'),
+ ('spice_cardamom_01', 'mirchi', '[dreamy] Elaichi... smells like dessert and good decisions.'),
+ ('spice_wrong_01', 'mirchi', '[disgusted] Cardamom in the chilli bowl? Now it\'s a dessert. Disgusting.'),
+ ('spice_wrong_02', 'mirchi', '[gasps] Wrong bowl! The dabba is filing a complaint!'),
+ ('spice_drop_01', 'mirchi', '[dramatic sigh] On the floor. Five-second rule? No? Okay.'),
+ ('spice_masala_01', 'mirchi', '[sneezes] Achoo! [sassy] Bless me. Masala complete!'),
+ ('spice_faster_01', 'mirchi', '[excited] Two at once! Things are heating up! Because of me. Obviously.'),
+ ('spice_over_01', 'mirchi', '[cheeky] You\'re officially a spice master. Hot stuff! [laughs] I\'m hot stuff. You\'re warm stuff.'),
+ ('spice_over_02', 'mirchi', '[laughs] My eyes are watering. Is it the masala or your score?'),
+])
+
+sec('15. Dosa Flip (Anna)', 'Deadpan is the joke. Flat delivery, tiny pauses.', [
+ ('dosa_intro_01', 'anna', '[calm] Vanakkam. Pour. Wait. Flip. Plate. [pause] Don\'t panic. Panic burns dosas.'),
+ ('dosa_intro_02', 'anna', '[deadpan] I have made forty thousand dosas. Today I will watch you make one. Interesting.'),
+ ('dosa_perfect_01', 'anna', '[deadpan] Super.'),
+ ('dosa_perfect_02', 'anna', '[deadpan] Super. Super. [pause] I only know one word. But it is a good word.'),
+ ('dosa_perfect_03', 'anna', '[calm, slightly impressed] Golden. Crispy. [pause] I am almost smiling.'),
+ ('dosa_dark_01', 'anna', '[deadpan] Dark. Like my future if you continue like this.'),
+ ('dosa_dark_02', 'anna', '[calm] Extra crispy. We will call it a feature.'),
+ ('dosa_raw_01', 'anna', '[deadpan] Too soon. That dosa is still thinking about its life.'),
+ ('dosa_paper_01', 'anna', '[deadpan] Paper dosa. Very thin. Very fast. Like my patience.'),
+ ('dosa_busy_01', 'anna', '[calm] Three dosas. No tension. [pause] Okay, little tension.'),
+ ('dosa_streak_01', 'anna', '[surprised, still flat] Ayyo. Perfect again. Who taught you? [pause] Me? Correct.'),
+ ('dosa_over_01', 'anna', '[deadpan] Good job. Have some sambar. Calm down. Life is long.'),
+ ('dosa_over_02', 'anna', '[deadpan] Tomorrow you run the tawa. [pause] I am joking. Never touch my tawa.'),
+])
+
+sec('16. Waiter Memory (customers, Dadi, Pinky Aunty, Sunny)', 'The customer reads the order out loud, so record the dish names in two voices.', [
+ ('dish_paneer_tikka', 'sunny', '[clearly] Paneer tikka!'),
+ ('dish_naan', 'sunny', '[clearly] Naan!'),
+ ('dish_lassi', 'sunny', '[clearly] Lassi!'),
+ ('dish_biryani', 'sunny', '[clearly] Biryani!'),
+ ('dish_dal_makhani', 'sunny', '[clearly] Dal makhani!'),
+ ('dish_samosa', 'sunny', '[clearly] Samosa!'),
+ ('dish_dosa', 'sunny', '[clearly] Dosa!'),
+ ('dish_chai', 'sunny', '[clearly] Chai!'),
+ ('dish_gulab_jamun', 'sunny', '[clearly] Gulab jamun!'),
+ ('dish_butter_chicken', 'sunny', '[clearly] Butter chicken!'),
+ ('dish_jalebi', 'sunny', '[clearly] Jalebi!'),
+ ('dish_pav_bhaji', 'sunny', '[clearly] Pav bhaji!'),
+ ('dish_kulfi', 'sunny', '[clearly] Kulfi!'),
+ ('dish_momos', 'sunny', '[clearly] Momos!'),
+ ('dish_alt_paneer_tikka', 'pinky', '[sing-song] Paneer tikka!'),
+ ('dish_alt_naan', 'pinky', '[sing-song] Naan!'),
+ ('dish_alt_lassi', 'pinky', '[sing-song] Lassi!'),
+ ('dish_alt_biryani', 'pinky', '[sing-song] Biryani!'),
+ ('dish_alt_dal_makhani', 'pinky', '[sing-song] Dal makhani!'),
+ ('dish_alt_samosa', 'pinky', '[sing-song] Samosa!'),
+ ('dish_alt_dosa', 'pinky', '[sing-song] Dosa!'),
+ ('dish_alt_chai', 'pinky', '[sing-song] Chai!'),
+ ('dish_alt_gulab_jamun', 'pinky', '[sing-song] Gulab jamun!'),
+ ('dish_alt_butter_chicken', 'pinky', '[sing-song] Butter chicken!'),
+ ('dish_alt_jalebi', 'pinky', '[sing-song] Jalebi!'),
+ ('dish_alt_pav_bhaji', 'pinky', '[sing-song] Pav bhaji!'),
+ ('dish_alt_kulfi', 'pinky', '[sing-song] Kulfi!'),
+ ('dish_alt_momos', 'pinky', '[sing-song] Momos!'),
+ ('memory_intro_01', 'sunny', '[eager] Listen carefully! Then tap the dishes in the same order. I\'ll be honest, I never remember.'),
+ ('memory_order_01', 'pinky', '[sing-song] Okay beta, write this down. I\'ll say it once. Maybe twice. Definitely four times.'),
+ ('memory_order_02', 'dad', '[thinking] Hmm... what is everyone having? [pause] Okay, I\'ll have what they\'re having. And...'),
+ ('memory_order_03', 'dadi', '[sweetly] Beta, I don\'t need anything. [pause] Okay, maybe just...'),
+ ('memory_thatsall_01', 'pinky', '[satisfied] That\'s all! For now.'),
+ ('memory_thatsall_02', 'dad', '[proud] And that\'s it! Diet starts Monday.'),
+ ('memory_correct_01', 'sunny', '[relieved] Correct! Phew! I\'m keeping my job!'),
+ ('memory_correct_02', 'pinky', '[impressed] Wah! Even my husband can\'t remember my order. And it\'s been twenty-five years.'),
+ ('memory_wrong_01', 'pinky', '[offended] Lassi? Did I say lassi? Do I look like I said lassi?'),
+ ('memory_wrong_02', 'dadi', '[cackles] Wrong! Arre, your memory is worse than my memory. And I\'m ninety!'),
+ ('memory_wrong_03', 'dad', '[chuckles] Ha! You remind me of me. That\'s not a compliment.'),
+ ('memory_longer_01', 'sunny', '[nervous laugh] Big family! Big order! Big trouble!'),
+ ('memory_newguest_01', 'sunny', '[whispers] New table. Be careful. That\'s Pinky Aunty. She knows everyone.'),
+ ('memory_pinky_01', 'pinky', '[sing-song] Sharma ji\'s son remembered fourteen dishes. Just saying.'),
+ ('memory_pinky_02', 'pinky', '[nosy] So what\'s your score? And your marks? And your plans? Just asking.'),
+ ('memory_dadi_01', 'dadi', '[sweetly] Good, beta! Now eat something, you look thin.'),
+ ('memory_over_01', 'sunny', '[impressed] What a memory! You remembered more than my exam syllabus!'),
+ ('memory_over_02', 'pinky', '[sing-song] Not bad! I\'ll tell everyone in the building. With some extra details.'),
+])
+
+sec('17. Auto Dash (Lucky Bhai, Gauri the cow, customers)', '', [
+ ('auto_intro_01', 'lucky', '[swaggering] Lucky Bhai here! Meter? What meter? Lucky Bhai runs on vibes!'),
+ ('auto_intro_02', 'lucky', '[excited] Swipe to steer, swipe up to fly! Yes, my auto flies. Don\'t ask how.'),
+ ('auto_start_01', 'lucky', '[revving] Brrrm brrrm! Hold on to your chappals!'),
+ ('auto_tiffin_01', 'lucky', '[happy] Tiffin! Hot and fresh! Like me!'),
+ ('auto_tiffin_02', 'lucky', '[excited] Tiffin train! Choo choo! Wait, wrong vehicle.'),
+ ('auto_petrol_01', 'lucky', '[relieved] Petrol! Glug glug glug. Ahh. My auto says thank you.'),
+ ('auto_lowfuel_01', 'lucky', '[nervous] Petrol is low! My auto is running on prayers now!'),
+ ('auto_cow_01', 'lucky', '[respectful] Cow ji has right of way. Always. She was here before the road.'),
+ ('auto_cow_02', 'lucky', '[polite] Excuse me, madam! Coming through! Thank you, madam! Lovely horns!'),
+ ('auto_moo_01', 'lucky', '[sheepish] Sorry! Sorry, cow ji! Please don\'t tell your husband!'),
+ ('cow_01', 'cow', '[bored] Moo. I\'m not moving. This is my road now.'),
+ ('cow_02', 'cow', '[deadpan] Honk all you want. I\'m a cow. I don\'t have a schedule.'),
+ ('cow_03', 'cow', '[slowly] Moooo. [pause] That means "no".'),
+ ('auto_bus_01', 'lucky', '[screams] Bus! Big bus! Very big bus!'),
+ ('auto_crash_01', 'lucky', '[dizzy] Whoa whoa! I\'m okay! The auto is okay! My hair is not okay!'),
+ ('auto_crash_02', 'lucky', '[groans] Oof! My auto! She\'s been through worse. Mostly because of me.'),
+ ('auto_pothole_01', 'lucky', '[bouncy] Dhad-dhad! Pothole! Free massage, no extra charge!'),
+ ('auto_puddle_01', 'lucky', '[laughs] Splash! Free car wash!'),
+ ('auto_hop_01', 'lucky', '[excited] Wheee! Flying auto! Aeroplanes, eat your heart out!'),
+ ('auto_close_01', 'lucky', '[laughs] Close one! Lucky by name, lucky by nature!'),
+ ('auto_honk_01', 'lucky', '[playful] Pom pom! Pom pom! [proud] That\'s my horn. I composed it.'),
+ ('auto_stop_ahead_01', 'lucky', '[excited] Delivery stop ahead! Look sharp! Smile for the customer!'),
+ ('auto_deliver_01', 'lucky', '[proud] Delivered! Right on time! Lucky never late! [pause] Today.'),
+ ('auto_deliver_02', 'lucky', '[delighted] So many tiffins! That house is having a wedding or what?'),
+ ('auto_customer_01', 'pinky', '[surprised] Already here? I haven\'t even finished my serial!'),
+ ('auto_customer_02', 'bunty', '[excited] Lunch is here! Mummy! The flying auto is back!'),
+ ('auto_faster_01', 'lucky', '[excited] Traffic\'s clearing! Full speed! Even the GPS is scared of me!'),
+ ('auto_over_crash_01', 'lucky', '[laughs] Shift over! The auto needs rest, I need chai.'),
+ ('auto_over_fuel_01', 'lucky', '[sighs] Out of petrol. [pause] Okay, everybody out. We push.'),
+ ('auto_over_01', 'lucky', '[proud] Best driver in the city! After me, of course!'),
+])
+
+sec('18. Biryani Match (Nawab Sahab, Dadi)', '', [
+ ('biryani_intro_01', 'nawab', '[grandly, slowly] Adaab. Let us cook a biryani so grand, even the rice feels royal.'),
+ ('biryani_intro_02', 'nawab', '[polite] Please, you start. [pause] No, no, you first. [pause] I insist. [pause] And now the biryani is cold.'),
+ ('biryani_match_01', 'nawab', '[pleased] Splendid.'),
+ ('biryani_match_02', 'nawab', '[delighted] Wonderful! Most wonderful!'),
+ ('biryani_four_01', 'nawab', '[excited, still polite] A masala burst! Oh my. Oh my my.'),
+ ('biryani_five_01', 'nawab', '[gasps] Dum! Magnificent! I must sit down. I am already sitting. I must sit down more.'),
+ ('biryani_saffron_01', 'nawab', '[dreamy] Saffron. More expensive than my shoes. And my shoes are very expensive.'),
+ ('biryani_recipe_01', 'nawab', '[sniffs deeply] Ahh, that aroma! The neighbours are already at the door.'),
+ ('biryani_moves_01', 'nawab', '[gently] Only a few moves left. Think wisely. Or quickly. Preferably both.'),
+ ('biryani_fail_01', 'nawab', '[sighs] The handi needs a little more. Like my patience.'),
+ ('biryani_dadi_01', 'dadi', '[proud] My recipe! And you made it better! [pause] Not that much better.'),
+ ('biryani_dadi_02', 'dadi', '[cackles] Extra aloo! Anyone who says no aloo in biryani can leave!'),
+ ('biryani_over_01', 'nawab', '[grandly] A feast fit for a Nawab. Shukriya. Now, who is washing the handi? Not me.'),
+])
+
+sec('19. Shared crowd and quick reactions', 'Short sounds for any game. For the crowd lines, the ElevenLabs Sound Effects tool works better than a single voice: describe it, e.g. "small restaurant crowd cheering wah".', [
+ ('crowd_cheer_01', 'crowd', '[crowd cheering] Wahhhh!'),
+ ('crowd_ooh_01', 'crowd', '[crowd] Ooooooh!'),
+ ('crowd_aww_01', 'crowd', '[crowd, sympathetic] Awwwww!'),
+ ('crowd_gasp_01', 'crowd', '[crowd gasps] Haaaa!'),
+ ('crowd_laugh_01', 'crowd', '[crowd laughing] Hahahaha!'),
+ ('react_arre_01', 'tara', '[surprised] Arre!'),
+ ('react_oho_01', 'tara', '[amused] Oho!'),
+ ('react_uff_01', 'tara', '[sighs] Uff!'),
+ ('react_haye_01', 'pinky', '[dramatic] Haaaye!'),
+ ('react_yay_01', 'bunty', '[screams happily] Yaaaay!'),
+ ('react_baap_01', 'lucky', '[shocked] Arre baap re!'),
+ ('react_yum_01', 'bunty', '[happy] Yum yum yum!'),
+ ('dadi_cheer_01', 'dadi', '[proud] Shabaash beta! [cackles] Just like me when I was young!'),
+ ('dadi_cheer_02', 'dadi', '[sweetly] Nazar na lage! Somebody put a kaala teeka on this child!'),
+ ('dadi_roast_01', 'dadi', '[sweetly] Beta, your score is so low, I need my glasses to see it.'),
+ ('dadi_roast_02', 'dadi', '[cackles] In my time, we played this with our eyes closed. Because there was no electricity.'),
+ ('pinky_01', 'pinky', '[sing-song] Sharma ji\'s son got three stars. Just saying.'),
+ ('pinky_02', 'pinky', '[nosy] So beta, what\'s the score? Hmm? Hmm? I\'ll tell your mother.'),
+ ('comm_six_01', 'comm', '[shouting] And that\'s a SIX! Into the crowd! Somebody catch the samosa!'),
+])
+
+sec('20. Special days (optional)', '', [
+ ('season_diwali_01', 'tara', '[excited] Happy Diwali! Your score is brighter than the neighbour\'s lights. And they really tried this year.'),
+ ('season_holi_01', 'tara', '[laughing] Happy Holi! Bura na mano, Holi hai! Also, wash your phone.'),
+ ('season_eid_01', 'tara', '[warmly] Eid Mubarak! Sweet seviyan and even sweeter scores!'),
+ ('season_christmas_01', 'tara', '[cheerful] Merry Christmas! Santa is checking your high score. Twice.'),
+ ('season_newyear_01', 'tara', '[excited] Happy New Year! New year, new high score, same old food order.'),
+ ('season_monsoon_01', 'tara', '[cosy] Rain outside, chai inside, games on the phone. Perfect weather.'),
+ ('season_cricket_01', 'comm', '[shouting] Match day special! Every perfect is a boundary! Every combo is a SIX!'),
+ ('season_birthday_01', 'tara', '[singing badly] Happy birthday to you! [laughs] Sorry, I\'m a host, not a singer.'),
+])
+
+SHORT = {
+ 'tara': 'young, bubbly, sarcastic host', 'chacha': 'old, raspy, dramatic chai-wala', 'ustaad': 'deep, booming, filmy chef',
+ 'sunny': 'young, nervous waiter', 'momo': 'tiny, squeaky, sleepy cartoon', 'golu': 'fast-talking stall owner',
+ 'mirchi': 'young, sassy cartoon chilli', 'anna': 'calm, deadpan cook', 'lucky': 'loud, filmy Mumbai auto driver',
+ 'dadi': 'elderly, sweet but savage grandma', 'nawab': 'old, slow, super-polite nawab', 'pinky': 'gossipy middle-aged aunty',
+ 'mummy': 'Indian mom, stern then sweet', 'cow': 'bored, deadpan cow', 'bunty': 'hyper 8-year-old boy',
+ 'comm': 'over-excited cricket commentator', 'student': 'lazy college student', 'dad': 'proud dad-joke uncle', 'crowd': 'restaurant crowd',
+}
+
+def main(out):
+    n = sum(len(r) for _, _, r in S)
+    L = []
+    L.append('# bello voice lines: the funny edition\n')
+    L.append(f'{n} lines for ElevenLabs across all ten "Play while you wait" games. Most are jokes; a few are plain cheers so the')
+    L.append('games breathe between laughs. The humour teases the situation, the player and the characters themselves, never anyone\'s')
+    L.append('looks, religion, caste, region or gender, so it is safe for every family at every table.\n')
+    L.append('## How to use this file\n')
+    L.append('- Every line shows **which voice** it needs (male or female and what type) right above it.')
+    L.append('- Use the **Eleven v3** model. Words in `[square brackets]` are audio tags: they steer the acting and are not spoken.')
+    L.append('- Copy only the quoted line (from the first `[` to the end). Save the clip with the ID shown in bold, e.g. `host_perfect_03.mp3`.')
+    L.append('- Generate 2 or 3 takes of the jokes and keep the funniest; comic timing varies a lot between takes.')
+    L.append('- Export **MP3, mono, 32 kbps**, and trim the silence at both ends.\n')
+    L.append('## The cast (make each voice once, reuse it everywhere)\n')
+    L.append('| Character | Voice | Type (paste into ElevenLabs Voice Design) |')
+    L.append('|---|---|---|')
+    for k, (g, t, name) in V.items():
+        L.append(f'| {name} | {g} | {t} |')
+    L.append('')
+    for h, note, rows in S:
+        L.append('---\n')
+        L.append(f'## {h}\n')
+        if note: L.append(f'_{note}_\n')
+        for i, vk, line in rows:
+            g, t, name = V[vk]
+            L.append(f'**`{i}`** · {g} · {SHORT[vk]} ({name})')
+            L.append(f'> {line}\n')
+    open(out, 'w').write('\n'.join(L))
+    print(n, 'lines')
+
+main(sys.argv[1])

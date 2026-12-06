@@ -24,7 +24,7 @@ window.parent.postMessage({ type: 'bello-game-over', game: 'GAME-ID', score: SCO
 | 10 | 🍛 Biryani Match | `biryani-match` | to do |
 
 The briefs and the rules every game follows are in [docs/game-prompts](docs/game-prompts).
-Voice lines for ElevenLabs (shared cast for all games) are in [docs/voice-lines.md](docs/voice-lines.md).
+Voice lines for ElevenLabs (shared cast for all games): [docs/voice-lines-funny.md](docs/voice-lines-funny.md) (main, funny set, each line labelled with its voice) and [docs/voice-lines.md](docs/voice-lines.md) (gentler set).
 
 ## 3D games
 
