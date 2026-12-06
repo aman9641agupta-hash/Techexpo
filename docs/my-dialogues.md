@@ -105,6 +105,14 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_puddle_01`** · 👨 Male, lazy carefree auto driver
 > [sarcastic, spluttering] Yaar, kya development kar rahe ho, kasam se!
 
+### 11. Jump (airborne for about a second)
+
+**`ad_jump_01`** · 👨 Male, lazy carefree auto driver, heavy Indian-English accent
+> [smug, airborne] Aahaa! Light work!
+
+**`ad_jump_02`** · 👨 Male, lazy carefree auto driver, heavy Indian-English accent
+> [cheeky, sing-song] Redeem the codeee, sarrr!
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
