@@ -265,41 +265,237 @@ var HEAD = bake(function (b) {
   b.at(PS, hex3('#e98a7a'), -0.26, -0.08, 0.3, 0.08, 0.05, 0.03); b.at(PS, hex3('#e98a7a'), 0.26, -0.08, 0.3, 0.08, 0.05, 0.03);
 });
 
-/* ---------- the restaurant behind, and the sky above it ---------- */
-var ROOM = bake(function (b) {
-  // checked floor
-  for (var x = -15; x < 15; x += 1.5) for (var z = -7.5; z < 9; z += 1.5) {
+/* ---------- the bello restaurant, its courtyard, the neighbours and the city ---------- */
+// The waiter stands in the open courtyard in front of the restaurant. Everything here is baked
+// once into three meshes: SCENE (lit), GLOW (warm, always lit from inside) and WINS (window
+// glass, which lights up when the sky turns to night).
+var FACADE = -7.5, diners = [], bulbs = [];
+// a tiny 7-row pixel font for the sign
+var LETTERS = {
+  b: ['100', '100', '111', '101', '101', '101', '111'], e: ['000', '000', '111', '101', '111', '100', '111'],
+  l: ['1', '1', '1', '1', '1', '1', '1'], o: ['000', '000', '111', '101', '101', '101', '111']
+};
+var SCENE, GLOW, WINS;
+(function () {
+  var b = new Builder(), g = new Builder(), w = new Builder(), r = mulberry(31), F = FACADE, x, z, i, k;
+  var BC = ['#f4a6a0', '#8fd3b6', '#f2c46b', '#9cc9e0', '#e8956b', '#c9b6e4', '#fff1d6', '#f7b58a'].map(hex3);
+  var AC = [C.terra, C.teal, C.tur, hex3('#d9576b'), hex3('#3f9ca2')];
+  var warm = hex3('#f6c77e'), warmHi = hex3('#fff1c4'), wood = hex3('#a8683a');
+
+  // ground: stone plaza everywhere, chequered tiles in the courtyard
+  b.at(PB, hex3('#dcc4a4'), 0, -0.13, 0, 900, 0.1, 900);
+  for (x = -12; x < 12; x += 1.5) for (z = -7.5; z < 9; z += 1.5) {
     b.at(PB, ((x + z) / 1.5) % 2 === 0 ? hex3('#f6e4c8') : hex3('#e9b48e'), x + 0.75, -0.05, z + 0.75, 1.5, 0.1, 1.5);
   }
-  b.at(PB, hex3('#eed0ae'), 0, -0.13, 0, 400, 0.1, 400);
-  // back wall with arched windows
-  b.at(PB, C.wall, 0, 6, -7.75, 90, 12, 0.5);
-  b.at(PB, C.cream, 0, 12.1, -7.45, 90, 0.5, 0.5);
-  b.at(PB, hex3('#c8603a'), 0, 0.5, -7.45, 90, 1.0, 0.15);
-  for (var ax = -40; ax <= 40; ax += 4) {
-    b.at(PB, C.cream, ax, 4.3, -7.48, 2.4, 3.6, 0.04);
-    b.at(PC, C.cream, ax, 6.1, -7.48, 1.2, 0.04, 1.2, 0, HALF_PI);
-    b.at(PB, C.sky, ax, 4.3, -7.45, 2.0, 3.4, 0.04);
-    b.at(PC, C.sky, ax, 6.0, -7.45, 1.0, 0.04, 1.0, 0, HALF_PI);
-    b.at(PB, C.cream, ax, 4.6, -7.42, 0.08, 4.4, 0.03);
-    b.at(PB, C.cream, ax, 2.5, -7.3, 2.6, 0.12, 0.3);
-    b.at(PC, C.terra, ax - 0.6, 2.85, -7.3, 0.22, 0.5, 0.22); b.at(PSL, C.green, ax - 0.6, 3.25, -7.3, 0.35, 0.3, 0.35);
-    b.at(PC, C.terra, ax + 0.6, 2.85, -7.3, 0.22, 0.5, 0.22); b.at(PSL, C.green2, ax + 0.6, 3.25, -7.3, 0.35, 0.3, 0.35);
-  }
-  // hanging lanterns
-  [-6, 6].forEach(function (lx) {
-    b.at(PB, C.ink, lx, 10.6, -5, 0.03, 2.8, 0.03);
-    b.at(PC, C.terra, lx, 8.9, -5, 0.45, 0.7, 0.45); b.at(PC, C.lit, lx, 8.5, -5, 0.38, 0.12, 0.38); b.at(PCONE, C.terra, lx, 9.45, -5, 0.5, 0.4, 0.5);
+  b.at(PB, C.cream, 0, -0.03, 9.15, 24.6, 0.14, 0.3);
+
+  // courtyard side walls with plants and poles for fairy lights
+  [-1, 1].forEach(function (s) {
+    b.at(PB, hex3('#e8956b'), s * 12.45, 0.6, 0.75, 0.5, 1.2, 16.5);
+    b.at(PB, C.cream, s * 12.45, 1.25, 0.75, 0.7, 0.12, 16.7);
+    for (var pz = -5; pz <= 7; pz += 3) { b.at(PC, C.terra, s * 12.45, 1.6, pz, 0.3, 0.6, 0.3); b.at(PSL, pz % 2 ? C.green : C.green2, s * 12.45, 2.2, pz, 0.55, 0.6, 0.55, r() * 3); }
+    var poles = [-6.5, -2, 2.5, 7];
+    poles.forEach(function (pz) { b.at(PC, C.ink, s * 12.45, 2.6, pz, 0.06, 2.8, 0.06); });
+    for (var q = 0; q < poles.length - 1; q++) for (var j = 0; j <= 6; j++) {
+      var tt = j / 6; bulbs.push([s * 12.45, 3.95 - Math.sin(tt * Math.PI) * 0.6, lerp(poles[q], poles[q + 1], tt), [C.lit, C.pink, C.mint, C.tur][(q * 7 + j) % 4]]);
+    }
   });
-  // big plants in pots by the wall
-  [-9.5, 9.5].forEach(function (px) {
-    b.at(PC, C.terra, px, 0.6, -6, 0.6, 1.2, 0.6); b.at(PC, C.tur, px, 1.0, -6, 0.62, 0.12, 0.62);
-    b.at(PSL, C.green, px, 2.0, -6, 1.0, 1.1, 1.0); b.at(PSL, C.green2, px + 0.3, 2.8, -5.8, 0.7, 0.8, 0.7);
+
+  // dining tables with guests (their heads are drawn live so they can look up at the tower)
+  var bodyCols = [C.teal, C.tur, C.pink, C.mint, C.terra, hex3('#9cc9e0'), hex3('#c9b6e4'), hex3('#d9576b')];
+  [[-7, -3.4], [7, -3.4], [-8.8, 2.6], [8.8, 2.6]].forEach(function (tp, ti) {
+    b.at(PC, wood, tp[0], 0.5, tp[1], 0.1, 1.0, 0.1); b.at(PC, wood, tp[0], 0.05, tp[1], 0.45, 0.1, 0.45);
+    b.at(PC, C.terra, tp[0], 0.99, tp[1], 1.0, 0.08, 1.0); b.at(PC, C.cream, tp[0], 1.04, tp[1], 0.95, 0.05, 0.95);
+    b.at(PC, C.steel, tp[0] - 0.4, 1.09, tp[1], 0.28, 0.04, 0.28); b.at(PC, C.steel, tp[0] + 0.4, 1.09, tp[1], 0.28, 0.04, 0.28);
+    b.at(PSL, C.tur, tp[0] - 0.4, 1.14, tp[1], 0.15, 0.06, 0.15); b.at(PSL, C.green2, tp[0] + 0.4, 1.14, tp[1], 0.15, 0.06, 0.15);
+    b.at(PC, hex3('#cfe9ef'), tp[0], 1.22, tp[1] - 0.35, 0.07, 0.3, 0.07);
+    [-1, 1].forEach(function (s) {
+      var dx = tp[0] + s * 1.15, dz = tp[1], col = bodyCols[(ti * 2 + (s + 1) / 2) % bodyCols.length];
+      b.at(PB, wood, dx + s * 0.05, 0.62, dz, 0.62, 0.1, 0.62);
+      [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].forEach(function (lg) { b.at(PB, wood, dx + s * 0.05 + lg[0], 0.3, dz + lg[1], 0.07, 0.6, 0.07); });
+      b.at(PB, wood, dx + s * 0.36, 1.15, dz, 0.08, 1.0, 0.62);
+      b.at(PC, col, dx, 1.18, dz, 0.3, 0.95, 0.26);
+      b.at(PB, hex3('#4a3a3a'), dx - s * 0.25, 0.72, dz - 0.12, 0.55, 0.18, 0.17); b.at(PB, hex3('#4a3a3a'), dx - s * 0.25, 0.72, dz + 0.12, 0.55, 0.18, 0.17);
+      b.at(PB, col, dx - s * 0.3, 1.3, dz + 0.27, 0.5, 0.13, 0.13, 0, 0, s * 0.3);
+      diners.push({ x: dx, y: 1.95, z: dz, v: diners.length % 3, ph: r() * 6 });
+    });
+  });
+
+  // ---- the restaurant: two storeys, arched dining hall below, balconies above ----
+  b.at(PB, C.wall, 0, 5.5, F - 6, 26, 11, 12);
+  b.at(PB, C.terra, 0, 0.35, F + 0.1, 26.3, 0.7, 0.3);
+  b.at(PB, C.cream, 0, 6.05, F + 0.15, 26.5, 0.35, 0.4);
+  b.at(PB, C.cream, 0, 11.1, F - 6, 26.7, 0.3, 12.7);
+  for (x = -12.5; x <= 12.5; x += 1) { b.at(PB, C.wall, x, 11.55, F + 0.1, 0.6, 0.6, 0.3); bulbs.push([x, 11.95, F + 0.1, [C.lit, C.pink, C.mint, C.tur][(x + 12.5) % 4]]); }
+  for (x = -12.75; x <= 12.75; x += 25.5) b.at(PB, C.cream, x, 5.5, F + 0.1, 0.4, 11, 0.35);
+  for (x = -10; x <= 10; x += 4) {
+    // ground-floor arch, warm inside, with guests in silhouette
+    b.at(PB, C.cream, x, 2.4, F + 0.06, 2.8, 4.0, 0.08);
+    b.at(PC, C.cream, x, 4.4, F + 0.06, 1.4, 0.08, 1.4, 0, HALF_PI);
+    g.at(PB, warm, x, 2.42, F + 0.11, 2.3, 3.95, 0.04);
+    g.at(PC, warm, x, 4.4, F + 0.11, 1.15, 0.04, 1.15, 0, HALF_PI);
+    g.at(PS, warmHi, x, 4.5, F + 0.15, 0.22, 0.22, 0.06);
+    var sil = hex3('#c98e5a');
+    g.at(PS, sil, x - 0.62, 1.95, F + 0.14, 0.26, 0.3, 0.04); g.at(PS, sil, x - 0.62, 1.2, F + 0.14, 0.4, 0.55, 0.04);
+    g.at(PS, sil, x + 0.62, 1.95, F + 0.14, 0.26, 0.3, 0.04); g.at(PS, sil, x + 0.62, 1.2, F + 0.14, 0.4, 0.55, 0.04);
+    g.at(PB, hex3('#b8783f'), x, 1.1, F + 0.16, 1.1, 0.1, 0.04);
+    if (x < 10) { b.at(PC, C.terra, x + 2, 0.45, F + 0.5, 0.3, 0.9, 0.3); b.at(PSL, C.green, x + 2, 1.2, F + 0.5, 0.5, 0.6, 0.5, r() * 3); }
+    // upper window with a jharokha balcony and a little dome canopy
+    b.at(PB, C.cream, x, 8.55, F + 0.06, 1.8, 2.4, 0.08);
+    b.at(PC, C.cream, x, 9.75, F + 0.06, 0.9, 0.08, 0.9, 0, HALF_PI);
+    w.at(PB, C.white, x, 8.5, F + 0.11, 1.4, 2.1, 0.04);
+    w.at(PC, C.white, x, 9.55, F + 0.11, 0.7, 0.04, 0.7, 0, HALF_PI);
+    b.at(PB, C.terra, x, 7.25, F + 0.45, 2.2, 0.22, 0.9);
+    for (k = -1; k <= 1; k += 0.5) b.at(PB, C.cream, x + k, 7.6, F + 0.85, 0.08, 0.55, 0.08);
+    b.at(PB, C.cream, x, 7.9, F + 0.85, 2.2, 0.08, 0.1);
+    b.at(PS, C.teal, x, 10.5, F + 0.35, 1.2, 0.45, 0.7);
+    // a lantern under each balcony
+    b.at(PB, C.ink, x, 6.95, F + 0.7, 0.03, 0.4, 0.03);
+    b.at(PC, C.terra, x, 6.62, F + 0.7, 0.2, 0.32, 0.2); g.at(PC, C.lit, x, 6.55, F + 0.7, 0.17, 0.14, 0.21); b.at(PCONE, C.terra, x, 6.88, F + 0.7, 0.22, 0.18, 0.22);
+  }
+  // big plants by the door posts
+  [-12, 12].forEach(function (px) {
+    b.at(PC, C.terra, px, 0.6, F + 1.2, 0.6, 1.2, 0.6); b.at(PC, C.tur, px, 1.0, F + 1.2, 0.62, 0.12, 0.62);
+    b.at(PSL, C.green, px, 2.0, F + 1.2, 1.0, 1.1, 1.0); b.at(PSL, C.green2, px + 0.3, 2.8, F + 1.4, 0.7, 0.8, 0.7);
+  });
+  // corner chhatris (little domed pavilions) on the roof
+  [-12, 12].forEach(function (cx) {
+    var cz = F - 0.9;
+    b.at(PB, C.teal, cx, 12.1, cz, 1.2, 1.7, 1.2);
+    [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(function (p) { b.at(PB, C.cream, cx + p[0], 12.1, cz + p[1], 0.18, 1.7, 0.18); });
+    b.at(PB, C.terra, cx, 13.0, cz, 1.7, 0.18, 1.7);
+    b.at(PS, C.tur, cx, 13.09, cz, 0.8, 0.75, 0.8);
+    b.at(PCONE, C.tur, cx, 14.1, cz, 0.1, 0.45, 0.1);
+  });
+  // the "bello" sign on the roof
+  var SX = -6;
+  b.at(PB, C.tur, SX, 13.0, F + 0.1, 5.6, 2.5, 0.16);
+  b.at(PB, C.teal, SX, 13.0, F + 0.2, 5.2, 2.1, 0.12);
+  b.at(PB, C.ink, SX - 2.2, 11.9, F - 0.1, 0.12, 1.2, 0.12); b.at(PB, C.ink, SX + 2.2, 11.9, F - 0.1, 0.12, 1.2, 0.12);
+  var word = 'bello', px = 0.24, cols = -1;
+  word.split('').forEach(function (ch) { cols += LETTERS[ch][0].length + 1; });
+  var lx = SX - cols * px / 2 + px / 2;
+  word.split('').forEach(function (ch) {
+    var L = LETTERS[ch];
+    for (var ry = 0; ry < 7; ry++) for (var cx = 0; cx < L[ry].length; cx++) if (L[ry][cx] === '1') g.at(PB, C.cream, lx + cx * px, 13.72 - ry * px, F + 0.29, px * 0.94, px * 0.94, 0.05);
+    lx += (L[0].length + 1) * px;
+  });
+  // rooftop water tank and plants
+  b.at(PC, hex3('#2f3e46'), 7, 12.2, F - 8, 1.0, 1.9, 1.0); b.at(PB, C.ink, 7, 11.35, F - 8, 2.2, 0.2, 2.2);
+  b.at(PC, C.terra, 3, 11.6, F - 4, 0.4, 0.7, 0.4); b.at(PSL, C.green2, 3, 12.3, F - 4, 0.7, 0.8, 0.7);
+
+  // ---- neighbouring buildings either side, with shops below ----
+  function neighbour(x0, x1, h, col, ac) {
+    var cx = (x0 + x1) / 2, bw = x1 - x0, fz = F - 0.6;
+    b.at(PB, col, cx, h / 2, fz - 6, bw, h, 12);
+    b.at(PB, C.cream, cx, h + 0.15, fz - 6, bw + 0.3, 0.3, 12.3);
+    g.at(PB, warm, cx, 1.5, fz + 0.03, bw - 1.4, 2.4, 0.04);
+    b.x.push().t(cx, 3.1, fz + 0.6).rx(0.5);
+    for (var s = 0; s < 8; s++) { b.x.push().t(-bw / 2 + 0.6 + (s + 0.5) * (bw - 1.2) / 8, 0, 0).s((bw - 1.2) / 8, 0.08, 1.4); b.put(PB, s % 2 ? C.cream : ac); b.x.pop(); }
+    b.x.pop();
+    b.at(PB, C.cream, cx, 3.95, fz + 0.06, bw * 0.6, 0.6, 0.06);
+    for (var wy = 5.4; wy < h - 1; wy += 2.6) for (var wx = x0 + 1.4; wx < x1 - 1; wx += 2.3) {
+      b.at(PB, C.cream, wx, wy, fz + 0.04, 1.2, 1.6, 0.06); w.at(PB, C.white, wx, wy, fz + 0.08, 0.9, 1.3, 0.04);
+      if (r() < 0.25) { b.at(PB, ac, wx, wy - 0.85, fz + 0.4, 1.5, 0.12, 0.8); b.at(PB, C.cream, wx, wy - 0.55, fz + 0.78, 1.5, 0.5, 0.05); }
+    }
+    if (r() < 0.6) b.at(PC, hex3('#2f3e46'), cx + bw * 0.25, h + 1.0, fz - 5, 0.8, 1.6, 0.8);
+  }
+  neighbour(-25.5, -13.2, 15, BC[1], C.terra);
+  neighbour(-36.5, -25.7, 10, BC[0], C.teal);
+  neighbour(13.2, 22, 9, BC[2], C.teal);
+  neighbour(22.2, 34, 17, BC[5], C.tur);
+  neighbour(34.2, 44, 12, BC[4], hex3('#3f9ca2'));
+  neighbour(-48, -36.7, 14, BC[3], C.tur);
+
+  // ---- the city skyline beyond, with a few landmarks ----
+  var marks = [[-30, -20], [24, 38], [4, 9]];
+  function row(zc, x0, x1, hmin, hmax, wins, cols, skip) {
+    for (var bx = x0; bx < x1;) {
+      var bw = 5 + r() * 6, h = hmin + r() * (hmax - hmin), c = cols[(r() * cols.length) | 0], mx = bx + bw / 2, bz = zc - r() * 4;
+      var blocked = skip && marks.some(function (m) { return mx + bw / 2 > m[0] - 1 && mx - bw / 2 < m[1] + 1; });
+      if (!blocked) {
+        b.at(PB, c, mx, h / 2, bz, bw, h, 6);
+        b.at(PB, C.cream, mx, h + 0.15, bz, bw + 0.3, 0.3, 6.3);
+        if (wins) for (var wy = 2.5; wy < h - 1; wy += 2.4) for (var wx = mx - bw / 2 + 1; wx < mx + bw / 2 - 0.9; wx += 1.6) if (r() < 0.8) w.at(PB, C.white, wx + 0.35, wy, bz + 3.02, 0.7, 1.1, 0.05);
+        var rf = r();
+        if (rf < 0.25) b.at(PC, hex3('#2f3e46'), mx + bw * 0.2, h + 0.9, bz, 0.8, 1.5, 0.8);
+        else if (rf < 0.38) { b.at(PS, C.cream, mx, h + 0.2, bz, bw * 0.3, bw * 0.3, bw * 0.3); b.at(PCONE, C.tur, mx, h + bw * 0.3 + 0.5, bz, 0.15, 1, 0.15); }
+      }
+      bx += bw + 0.5 + r() * 2.5;
+    }
+  }
+  row(-38, -75, 75, 10, 24, true, BC, true);
+  row(-60, -120, 120, 14, 32, true, BC);
+  row(-92, -190, 190, 18, 46, false, ['#efd3c2', '#e4bfb6', '#d8c8dc', '#cfe0dc'].map(hex3));
+  // temple shikhara
+  b.at(PB, hex3('#f0c9a0'), -25, 2.5, -34, 7, 5, 7);
+  for (k = 0; k < 7; k++) b.at(PB, k % 2 ? hex3('#e8a77c') : hex3('#f0c9a0'), -25, 5.8 + k * 1.5, -34, 5.6 - k * 0.65, 1.5, 5.6 - k * 0.65);
+  b.at(PCONE, C.tur, -25, 17.3, -34, 0.9, 1.6, 0.9); b.at(PS, C.tur, -25, 18.3, -34, 0.35, 0.35, 0.35);
+  b.at(PB, C.ink, -25, 19.6, -34, 0.06, 2.2, 0.06); b.at(PB, C.mari, -24.4, 20.3, -34, 1.1, 0.6, 0.04);
+  // domed hall with minarets
+  b.at(PB, C.cream, 31, 4, -36, 12, 8, 8);
+  for (k = -1; k <= 1; k++) g.at(PB, warm, 31 + k * 3.2, 3.2, -31.97, 1.6, 3.6, 0.05);
+  b.at(PS, C.white, 31, 9.5, -36, 4.2, 4.2, 4.2); b.at(PCONE, C.tur, 31, 14.6, -36, 0.25, 1.4, 0.25);
+  [-6.5, 6.5].forEach(function (m) { b.at(PC, C.cream, 31 + m, 9, -33, 0.55, 18, 0.55); b.at(PC, C.tur, 31 + m, 14, -33, 0.75, 0.3, 0.75); b.at(PS, C.white, 31 + m, 18.4, -33, 0.7, 0.9, 0.7); b.at(PCONE, C.tur, 31 + m, 19.6, -33, 0.1, 0.7, 0.1); });
+  // clock tower
+  b.at(PB, hex3('#e8956b'), 6.5, 10, -42, 3.6, 20, 3.6);
+  b.at(PB, C.cream, 6.5, 17.5, -40.1, 3.7, 0.3, 0.3);
+  b.at(PC, C.cream, 6.5, 18.9, -40.15, 1.2, 0.1, 1.2, 0, HALF_PI);
+  b.at(PB, C.ink, 6.5, 19.2, -40.05, 0.12, 0.7, 0.05); b.at(PB, C.ink, 6.75, 18.9, -40.05, 0.55, 0.12, 0.05);
+  b.at(PCONE, C.terra, 6.5, 21.8, -42, 2.8, 3.2, 2.8);
+  // trees between the restaurant and the city
+  for (i = 0; i < 26; i++) {
+    var tx = (r() < 0.5 ? -1 : 1) * (14 + r() * 50), tz = -24 - r() * 9, th = 2.5 + r() * 2.5;
+    b.at(PC, C.chai, tx, th / 2, tz, 0.25, th, 0.25);
+    b.at(PSL, r() < 0.5 ? C.green : C.green2, tx, th + 1, tz, 1.8 + r(), 1.6 + r() * 0.8, 1.8 + r(), r() * 3);
+  }
+  // soft hills on the horizon
+  for (i = 0; i < 7; i++) b.at(PS, i % 2 ? hex3('#a9cdb5') : hex3('#9cc0b8'), -240 + i * 80 + r() * 20, 0, -170 - r() * 30, 60 + r() * 30, 18 + r() * 16, 20);
+
+  // ---- the street in front ----
+  b.at(PB, hex3('#e9d6bb'), 0, -0.09, 10.8, 900, 0.1, 3.0);
+  b.at(PB, C.cream, 0, 0.0, 12.35, 900, 0.2, 0.3);
+  b.at(PB, hex3('#6e6672'), 0, -0.07, 16.5, 900, 0.1, 8);
+  for (x = -80; x <= 80; x += 4) b.at(PB, C.cream, x, -0.015, 16.5, 2, 0.02, 0.18);
+  b.at(PB, C.cream, 0, 0.0, 20.65, 900, 0.2, 0.3);
+  [-1, 1].forEach(function (s) {
+    [15, 27, 39].forEach(function (lx2) {
+      b.at(PC, C.ink, s * lx2, 2.3, 11.4, 0.08, 4.6, 0.08); b.at(PB, C.ink, s * (lx2 - 0.4), 4.55, 11.4, 0.9, 0.07, 0.07);
+      g.at(PS, C.lit, s * (lx2 - 0.8), 4.35, 11.4, 0.22, 0.22, 0.22);
+    });
+    [20.5, 33].forEach(function (tx2) {
+      b.at(PC, C.chai, s * tx2, 1.2, 10.8, 0.22, 2.4, 0.22); b.at(PC, C.terra, s * tx2, 0.3, 10.8, 0.6, 0.6, 0.6);
+      b.at(PSL, C.green, s * tx2, 3.1, 10.8, 1.6, 1.4, 1.6, r() * 3); b.at(PSL, C.green2, s * tx2 + 0.4, 3.9, 10.9, 1.1, 1.0, 1.1, r() * 3);
+    });
+  });
+  // a low garden across the street (kept flat so it never hides the waiter)
+  b.at(PB, hex3('#a9d29a'), 0, -0.08, 45, 900, 0.1, 48);
+  b.at(PB, hex3('#e6cfae'), 0, -0.06, 30, 900, 0.1, 1.6);
+  for (x = -60; x <= 60; x += 7) for (z = 24; z <= 60; z += 9) {
+    var fc = [C.mari, C.tur, C.pink, C.terra][((x + z) / 1 | 0) & 3];
+    b.at(PD, hex3('#8cbf7c'), x, -0.02, z, 2.6, 1, 2.0); b.at(PD, fc, x, -0.01, z, 1.9, 1, 1.4); b.at(PD, C.cream, x, 0.0, z, 0.8, 1, 0.6);
+  }
+  // chai cart
+  b.at(PB, wood, -17, 1.0, 7.5, 2.4, 0.9, 1.2); b.at(PB, C.tur, -17, 1.5, 7.5, 2.5, 0.12, 1.3);
+  b.at(PC, C.dark, -17.8, 0.4, 8.15, 0.4, 0.12, 0.4, 0, HALF_PI); b.at(PC, C.dark, -16.2, 0.4, 8.15, 0.4, 0.12, 0.4, 0, HALF_PI);
+  b.at(PC, C.steel, -17.5, 1.85, 7.5, 0.3, 0.55, 0.3); b.at(PCONE, C.steel, -17.5, 2.2, 7.5, 0.2, 0.2, 0.2);
+  for (k = 0; k < 4; k++) b.at(PC, C.cream, -16.6 + k * 0.22, 1.66, 7.85, 0.07, 0.2, 0.07);
+  b.at(PB, C.chai, -18.1, 2.4, 7.5, 0.07, 1.9, 0.07); b.at(PB, C.chai, -15.9, 2.4, 7.5, 0.07, 1.9, 0.07);
+  for (k = 0; k < 6; k++) b.at(PB, k % 2 ? C.cream : C.terra, -18.0 + k * 0.4 + 0.2, 3.35, 7.5, 0.4, 0.08, 1.5);
+
+  SCENE = R.mesh(b.g); GLOW = R.mesh(g.g); WINS = R.mesh(w.g);
+})();
+var DHEADS = [hex3('#d99b6c'), hex3('#b97a4e'), hex3('#e8b48a')].map(function (skin, v) {
+  return bake(function (b) {
+    b.at(PS, skin, 0, 0, 0, 0.3, 0.32, 0.29);
+    if (v === 1) b.at(PS, C.dark, 0, 0.12, -0.05, 0.31, 0.24, 0.3);
+    else if (v === 0) { b.at(PS, C.dark, 0, 0.1, -0.06, 0.32, 0.27, 0.32); b.at(PS, C.dark, 0, 0.02, -0.28, 0.13, 0.13, 0.13); }
+    else { b.at(PS, hex3('#6a3a22'), 0, 0.08, -0.04, 0.33, 0.28, 0.33); }
+    b.at(PS, C.dark, -0.1, 0.03, 0.27, 0.04, 0.05, 0.03); b.at(PS, C.dark, 0.1, 0.03, 0.27, 0.04, 0.05, 0.03);
+    b.at(PS, hex3('#8a3a2a'), 0, -0.12, 0.27, 0.07, 0.05, 0.03);
   });
 });
 var BULB = R.mesh(gSphere(8, 6, true));
-var bulbs = [];
-for (var bi = 0; bi <= 28; bi++) { var bt = bi / 28; bulbs.push([-14 + bt * 28, 10.4 - Math.sin(bt * Math.PI * 3) * 0.0 - Math.abs(Math.sin(bt * Math.PI * 3)) * 0.9, -7.1, [C.lit, C.pink, C.mint, C.tur][bi % 4]]); }
 var CLOUD = bake(function (b) {
   var lo = hex3('#f7dccd'), hi = hex3('#fffaf2');
   b.at(PS, lo, 0, -0.6, 0.3, 3.4, 1.3, 1.8); b.at(PS, lo, 2.4, -0.7, 0.3, 2.2, 1.1, 1.6); b.at(PS, lo, -2.4, -0.7, 0.3, 2.1, 1.0, 1.5);
@@ -317,9 +513,9 @@ var KITES = [bakeKite(C.terra, C.tur), bakeKite(C.teal, C.mint), bakeKite(C.pink
 var kites = [], clouds = [], stars = [];
 (function () {
   var r = mulberry(77);
-  for (var i = 0; i < 9; i++) kites.push({ x: (i % 2 ? 1 : -1) * (5 + r() * 6), y: 13 + i * 2.0 + r() * 1.5, z: -14 - r() * 6, m: KITES[i % 4], ph: r() * 6, c: [C.tur, C.cream, C.pink, C.mint][i % 4] });
-  for (i = 0; i < 12; i++) clouds.push({ x: (r() * 2 - 1) * 16, y: 12 + i * 2.0 + r() * 2, z: -22 - r() * 8, s: 0.7 + r() * 0.6, v: 0.3 + r() * 0.4 });
-  for (i = 0; i < 70; i++) stars.push({ x: (r() * 2 - 1) * 26, y: 24 + r() * 40, z: -30, s: 0.06 + r() * 0.1, ph: r() * 6 });
+  for (var i = 0; i < 10; i++) kites.push({ x: (i % 2 ? 1 : -1) * (5 + r() * 9), y: 15 + i * 2.0 + r() * 1.5, z: -26 - r() * 6, m: KITES[i % 4], ph: r() * 6, c: [C.tur, C.cream, C.pink, C.mint][i % 4] });
+  for (i = 0; i < 14; i++) clouds.push({ x: (r() * 2 - 1) * 110, y: 22 + i * 6 + r() * 4, z: -140 - r() * 20, s: 3.5 + r() * 2.5, v: 0.8 + r() * 1.2 });
+  for (i = 0; i < 90; i++) stars.push({ x: (r() * 2 - 1) * 180, y: 40 + r() * 190, z: -235, s: 0.45 + r() * 0.8, ph: r() * 6 });
 })();
 // sky colour by camera height: restaurant, blue sky with kites, sunset, night
 var SKY_STOPS = [[0, '#fbe2bf'], [7, '#fbe2bf'], [11, '#a8dbe3'], [16, '#a8dbe3'], [20, '#f7c59f'], [24, '#e8909a'], [29, '#3d4a78'], [36, '#1f2747']].map(function (s) { return [s[0], hex3(s[1])]; });
@@ -595,7 +791,7 @@ function update(dt) {
     p.vy -= (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     if (p.rot !== undefined) p.rot += dt * 6;
   }
-  for (i = 0; i < clouds.length; i++) { clouds[i].x += clouds[i].v * dt; if (clouds[i].x > 20) clouds[i].x = -20; }
+  for (i = 0; i < clouds.length; i++) { clouds[i].x += clouds[i].v * dt; if (clouds[i].x > 130) clouds[i].x = -130; }
 
   // camera: follow the top; zoom out at the end to admire the tower
   var wantY = Math.max(3.4, topY() - 0.6);
@@ -641,27 +837,34 @@ function render() {
   TGT[0] = 0; TGT[1] = cam.y; TGT[2] = 0;
   EYE[0] = Math.sin(az) * Math.cos(el) * cam.d; EYE[1] = cam.ey; EYE[2] = Math.cos(az) * Math.cos(el) * cam.d;
   var skyY = lerp(cam.y, topY() - 1, cam.zo || 0), sky = skyAt(skyY), night = clamp((skyY - 24) / 7, 0, 1);
-  R.frame({ eye: EYE, target: TGT, fov: FOV, far: 260, fog: sky, fogNear: 50 + cam.d, fogFar: 150 + cam.d, sun: LIGHT.sun, sunCol: mix3(LIGHT.sunCol, hex3('#8f8fb0'), night * 0.6), sky: mix3(LIGHT.sky, hex3('#6f7aa0'), night * 0.5), ground: LIGHT.ground });
+  R.frame({ eye: EYE, target: TGT, fov: FOV, near: 0.3, far: 620, fog: sky, fogNear: 50 + cam.d, fogFar: 150 + cam.d, sun: LIGHT.sun, sunCol: mix3(LIGHT.sunCol, hex3('#8f8fb0'), night * 0.6), sky: mix3(LIGHT.sky, hex3('#6f7aa0'), night * 0.5), ground: LIGHT.ground });
 
-  // sky things (no fog), behind everything
-  {
-    for (i = 0; i < clouds.length; i++) { var c = clouds[i]; xf.reset().t(c.x, c.y, c.z).s(c.s); R.draw(CLOUD, mix3([1, 1, 1], sky, 0.25 + night * 0.5), 1, true, true); }
-    for (i = 0; i < kites.length; i++) {
-      var kt = kites[i], kx = kt.x + Math.sin(t * 0.7 + kt.ph) * 0.6, ky = kt.y + Math.sin(t * 1.1 + kt.ph) * 0.35, rk = Math.sin(t * 1.3 + kt.ph) * 0.18;
-      xf.reset().t(kx, ky, kt.z).rz(rk); R.draw(kt.m, null, 1, false, true);
-      for (var q = 1; q <= 4; q++) { xf.reset().t(kx + Math.sin(t * 2 + kt.ph + q) * 0.15 * q, ky - 0.9 - q * 0.42, kt.z).rz(t * 2 + q).s(0.16, 0.16, 0.04); R.draw(CUBE, kt.c, 1, true, true); }
-    }
-  }
+  // stars and moon, far behind everything (no depth writes, so the city draws over them)
   if (night > 0) {
-    R.blend(true);
+    R.blend(true); R.depthWrite(false);
     for (i = 0; i < stars.length; i++) { var st = stars[i]; xf.reset().t(st.x, st.y, st.z).rz(Math.PI / 4).s(st.s, st.s, 0.02); R.draw(CUBE, C.cream, night * (0.6 + 0.4 * Math.sin(t * 2 + st.ph)), true, true); }
-    xf.reset().t(-8, skyY + 6, -32).rx(HALF_PI).s(2.2); R.draw(DISC, hex3('#fff3cf'), night, true, true);
-    R.blend(false);
+    xf.reset().t(-70, skyY + 45, -232).rx(HALF_PI).s(11); R.draw(DISC, hex3('#fff3cf'), night, true, true);
+    R.depthWrite(true); R.blend(false);
   }
-
-  // the restaurant
-  xf.reset(); R.draw(ROOM);
+  // clouds, then the whole neighbourhood
+  var ctint = mix3([1, 1, 1], sky, 0.2 + night * 0.5);
+  for (i = 0; i < clouds.length; i++) { var c = clouds[i]; xf.reset().t(c.x, c.y, c.z).s(c.s); R.draw(CLOUD, ctint, 1, true, true); }
+  xf.reset(); R.draw(SCENE);
+  R.draw(GLOW, null, 1, true);
+  R.draw(WINS, mix3(hex3('#86aab3'), hex3('#ffd27a'), night), 1, true);
   for (i = 0; i < bulbs.length; i++) { var bl = bulbs[i], tw = 0.85 + 0.15 * Math.sin(t * 3 + i); xf.reset().t(bl[0], bl[1], bl[2]).s(0.13); R.draw(BULB, [bl[3][0] * tw, bl[3][1] * tw, bl[3][2] * tw], 1, true); }
+  // the guests turn to look up at the tower (and cheer for a tall one at the end)
+  var tY = topY(), cheerOn = (state === 'ending' || state === 'over') && stack.length > 10;
+  for (i = 0; i < diners.length; i++) {
+    var dn = diners[i], yaw = Math.atan2(-dn.x, -dn.z), pitch = clamp(Math.atan2(tY - 2, Math.hypot(dn.x, dn.z)), 0, 0.85);
+    xf.reset().t(dn.x, dn.y + (cheerOn ? Math.abs(Math.sin(t * 7 + dn.ph)) * 0.15 : 0), dn.z).ry(yaw).rx(-pitch); R.draw(DHEADS[dn.v]);
+  }
+  // kites above the rooftops
+  for (i = 0; i < kites.length; i++) {
+    var kt = kites[i], kx = kt.x + Math.sin(t * 0.7 + kt.ph) * 0.6, ky = kt.y + Math.sin(t * 1.1 + kt.ph) * 0.35, rk = Math.sin(t * 1.3 + kt.ph) * 0.18;
+    xf.reset().t(kx, ky, kt.z).rz(rk); R.draw(kt.m, null, 1, false, true);
+    for (var q = 1; q <= 4; q++) { xf.reset().t(kx + Math.sin(t * 2 + kt.ph + q) * 0.15 * q, ky - 0.9 - q * 0.42, kt.z).rz(t * 2 + q).s(0.16, 0.16, 0.04); R.draw(CUBE, kt.c, 1, true, true); }
+  }
 
   // the waiter (sways a little with the tower, knees knock when nervous)
   var shake = RM ? 0 : Math.sin(t * 38) * 0.025 * Math.max(0, nerv - 0.4);
