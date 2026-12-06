@@ -154,6 +154,11 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 **`ad_deliver_01`** · 👨 Male, lazy carefree auto driver
 > [fed up, tossing it over] Yeh pakdo, aur meri jaan chhodo!
 
+### 15. Road barrier ahead in his lane (he can jump it or swerve)
+
+**`ad_barrier_01`** · 👨 Male, lazy carefree auto driver
+> [annoyed, disbelieving] Yeh kya mazaak hai? Beech road pe!
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.

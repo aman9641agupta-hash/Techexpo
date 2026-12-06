@@ -909,6 +909,7 @@ var LINES = {
   pothole: [['ad_pothole_01', 'Yeh development dekh ke toh meri rooh kaanp jaati hai.']],
   puddle: [['ad_puddle_01', 'Yaar, kya development kar rahe ho, kasam se!']],
   jump: [['ad_jump_01', 'Aahaa! Light work!'], ['ad_jump_02', 'Redeem the codeee, sarrr!']],
+  barrier: [['ad_barrier_01', 'Yeh kya mazaak hai? Beech road pe!']],
   close: [['ad_close_01', 'Abhi ek gunaah aur ho jaata!'], ['ad_close_02', 'Aaj toh bach gaya tu, beta.']],
   gate: [['ad_gate_01', 'Aahaa... iske upar gaadi chadha doon?']],
   deliver: [['ad_deliver_01', 'Yeh pakdo, aur meri jaan chhodo!']],
@@ -919,7 +920,7 @@ var LINES = {
 };
 // [importance (a more important line may cut in), seconds before the moment may speak again, chance]
 var SAY = {
-  start: [2, 0], tiffin: [0, 9, 0.3], combo: [1, 10], petrol: [1, 6], lowfuel: [3, 0], cow: [2, 6], bus: [2, 7],
+  start: [2, 0], tiffin: [0, 9, 0.3], combo: [1, 10], petrol: [1, 6], lowfuel: [3, 0], cow: [2, 6], bus: [2, 7], barrier: [1, 8],
   crash: [3, 0], pothole: [1, 7], puddle: [1, 7], jump: [1, 8, 0.5], close: [2, 5], gate: [2, 0], deliver: [2, 0],
   cust: [2, 0], sing: [0, 0]
 };
@@ -1159,6 +1160,7 @@ function update(dt) {
     }
     if (o.fly) { o.x += o.fly.vx * dt; o.fy += o.fly.vy * dt; o.fly.vy -= 20 * dt; o.rot += o.fly.vr * dt; if (o.fy < 0) { o.fy = 0; o.fly.vy = 0; o.fly.vx *= 0.9; o.fly.vr *= 0.9; } }
     if (o.k === 'gate') { if (!o.done && dist >= o.s) deliver(o); continue; }
+    if (o.k === 'bar' && !o.said && mode === 'play' && o.lane === pl.lane && dz > 6 && dz < 22) { o.said = true; say('barrier'); }
     if (o.done || state === 'ending' || state === 'over') continue;
     var gx = Math.abs(o.x - pl.x) - (o.hx + 0.6), gz = Math.abs(dz) - (o.hz + 1.05);
     if (gz < 0 && (o.minGap === undefined || gx < o.minGap)) o.minGap = gx;
