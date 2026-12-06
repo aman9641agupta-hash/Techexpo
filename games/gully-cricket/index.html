@@ -40,12 +40,13 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipul
   font-weight:900;font-size:13px;box-shadow:0 2px 0 rgba(58,34,22,.4)}
 #strip b.f{background:#8fd3b6}#strip b.s{background:#f2b43c}#strip b.w{background:#ef7d6d;color:#fff}#strip b.e{background:rgba(40,18,8,.35);box-shadow:none}
 #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;
-  background:rgba(40,18,8,.66);color:#fff4e0;font-weight:900;font-size:18px;white-space:nowrap;opacity:0;transition:opacity .3s}
+  background:rgba(40,18,8,.66);color:#fff4e0;font-weight:900;font-size:18px;line-height:1.25;width:max-content;max-width:min(340px,92%);text-align:center;opacity:0;transition:opacity .3s}
+#hint.evt{background:#c8603a;box-shadow:0 4px 0 #8f3d22,0 10px 20px rgba(40,12,2,.35);font-size:19px;padding:11px 20px;border-radius:22px}
 #hint.show{opacity:1;animation:nudge 1.2s ease-in-out infinite}
 #pops{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .pop{position:absolute;font-weight:900;font-size:24px;color:#fff4e0;white-space:nowrap;text-shadow:var(--ol);animation:popup 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
 .pop.gold{color:#ffd36b;font-size:28px}.pop.mint{color:#b4f2d6;font-size:30px}.pop.bad{color:#ffd3c6;font-size:36px}.pop.sub{font-size:19px;color:#fff4e0}
-.pop.big{font-size:44px;color:#ffd36b;animation-duration:1.7s}.pop.huge{font-size:58px;color:#fff4e0;animation-duration:1.9s}
+.pop.big{font-size:44px;color:#ffd36b;animation-duration:1.7s}
 
 /* screens (shared bello style) */
 .screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -516,6 +517,8 @@ function kid(o) {
     b.at(PS, sk, 0, 1.42, 0, 0.2, 0.22, 0.2);
     b.at(PS, hair, 0, 1.5, 0.03, 0.21, 0.15, 0.21);
     if (o.cap) { b.at(PS, o.cap, 0, 1.55, 0.02, 0.215, 0.11, 0.215); b.at(PB, o.cap, 0, 1.55, o.capBack ? 0.24 : -0.24, 0.24, 0.03, 0.18); }
+    if (o.pigtails) [-1, 1].forEach(function (sd) { b.at(PS, hair, sd * 0.23, 1.38, 0.05, 0.08, 0.12, 0.08); b.at(PS, hex3('#ff5a8a'), sd * 0.21, 1.48, 0.05, 0.05, 0.05, 0.05); });
+    if (o.tache) b.at(PB, C.ink, 0, 1.385, -0.195, 0.16, 0.035, 0.02);
     // face on the front (-z): eyes, a smile, little ears
     b.at(PB, C.ink, -0.075, 1.45, -0.19, 0.045, 0.06, 0.02); b.at(PB, C.ink, 0.075, 1.45, -0.19, 0.045, 0.06, 0.02);
     b.at(PB, hex3('#8a3b2a'), 0, 1.35, -0.19, 0.09, 0.025, 0.02);
@@ -529,9 +532,9 @@ function kid(o) {
 function drawKid(k, x, y, z, yaw, s, pose) {
   var xf = R.xf; pose = pose || {};
   xf.reset().t(x, y + (pose.hop || 0), z).ry(yaw).s(s, s, s).rx(pose.lean || 0); R.draw(k.body);
-  var lg = pose.leg || 0;
-  xf.push().t(-0.11, 0.58, 0).rx(lg); R.draw(k.leg); xf.pop();
-  xf.push().t(0.11, 0.58, 0).rx(-lg); R.draw(k.leg); xf.pop();
+  var lg = pose.leg || 0, sit = pose.sit || 0;      // sit: both legs forward together
+  xf.push().t(-0.11, 0.58, 0).rx(sit + lg); R.draw(k.leg); xf.pop();
+  xf.push().t(0.11, 0.58, 0).rx(sit - lg); R.draw(k.leg); xf.pop();
   xf.push().t(-0.28, 1.12, 0).rx(pose.armL || 0).rz(-(pose.sprL || 0.08)); R.draw(k.arm); xf.pop();
   xf.push().t(0.28, 1.12, 0).rx(pose.armR || 0).rz(pose.sprR || 0.08); R.draw(k.arm); xf.pop();
 }
@@ -577,6 +580,57 @@ var DOG = bake(function (b) {   // a sleepy street dog; front is -z
   b.at(PB, d, 0, 0.48, 0.45, 0.06, 0.06, 0.3, 0, -0.6);
 });
 var SHARD = R.mesh(gBox());
+// guests of the random events (see "random gully events" below)
+var KPAPPU = kid({ shirt: hex3('#2f8f5a'), stripe: hex3('#fff4e0'), pants: hex3('#3b3233'), tache: true });
+var KCHHUTKI = kid({ shirt: hex3('#ff8fb1'), pants: hex3('#ff8fb1'), pigtails: true, shoe: hex3('#d2553a') });
+var KUNCLE = kid({ shirt: hex3('#9cc9e0'), pants: hex3('#5a4a42'), hair: hex3('#7a7a7a'), cap: hex3('#d2553a'), skin: C.skin2, tache: true });
+var KKULFI = kid({ shirt: hex3('#fbf3e8'), pants: hex3('#fbf3e8'), cap: hex3('#fbf3e8'), skin: C.skin2, tache: true });
+var COW = bake(function (b) {   // a calm white cow with a marigold garland; front is -z
+  var w = hex3('#f4efe6'), p = hex3('#8a5a3c'), hoof = hex3('#4a3c36');
+  b.at(PB, w, 0, 1.0, 0, 0.62, 0.62, 1.45);
+  b.at(PB, p, 0.2, 1.12, 0.25, 0.25, 0.4, 0.5); b.at(PB, p, -0.24, 0.95, -0.35, 0.18, 0.3, 0.35);
+  b.at(PB, w, 0, 1.28, -0.86, 0.42, 0.44, 0.5);
+  b.at(PB, hex3('#e9b8a8'), 0, 1.14, -1.13, 0.36, 0.22, 0.12);
+  b.at(PB, C.ink, -0.12, 1.38, -1.115, 0.06, 0.06, 0.02); b.at(PB, C.ink, 0.12, 1.38, -1.115, 0.06, 0.06, 0.02);
+  [-1, 1].forEach(function (sd) {
+    b.at(PB, hex3('#d9c7a0'), sd * 0.17, 1.6, -0.82, 0.06, 0.26, 0.06, 0, 0, -sd * 0.5);
+    b.at(PB, w, sd * 0.3, 1.4, -0.78, 0.2, 0.08, 0.12);
+    [-0.5, 0.5].forEach(function (lz) { b.at(PB, w, sd * 0.2, 0.36, lz, 0.14, 0.72, 0.14); b.at(PB, hoof, sd * 0.2, 0.04, lz, 0.15, 0.08, 0.15); });
+  });
+  for (var i = 0; i < 7; i++) { var a = -1.2 + i * 0.4; b.at(PXS, i % 2 ? C.tur : hex3('#f08a2c'), Math.sin(a) * 0.3, 1.02 - Math.cos(a) * 0.08, -0.62, 0.07, 0.07, 0.07); }
+  b.at(PB, w, 0, 1.0, 0.76, 0.05, 0.6, 0.05, 0, 0.3); b.at(PB, C.ink, 0, 0.72, 0.84, 0.08, 0.14, 0.08);
+});
+var CART = bake(function (b) {   // the kulfi cart: an ice box on wheels under a striped umbrella; rolls along z
+  b.at(PB, hex3('#fbf3e8'), 0, 0.95, 0, 0.8, 0.7, 1.2);
+  [-0.41, 0.41].forEach(function (x) { b.at(PB, C.red, x, 0.95, 0, 0.02, 0.18, 1.22); });
+  b.at(PB, C.tur, 0, 1.33, 0, 0.84, 0.08, 1.26);
+  [-0.55, 0.55].forEach(function (z) { [-0.44, 0.44].forEach(function (x) { b.at(PC, C.ink, x, 0.32, z, 0.3, 0.06, 0.3, 0, 0, HALF_PI); }); });
+  b.at(PB, C.wood, 0, 1.0, -0.75, 0.7, 0.05, 0.05); [-0.33, 0.33].forEach(function (x) { b.at(PB, C.wood, x, 1.0, -0.68, 0.05, 0.05, 0.2); });
+  b.at(PC, C.ink, 0.25, 1.95, 0.3, 0.025, 1.2, 0.025);
+  b.at(PCN8, C.red, 0.25, 2.62, 0.3, 0.95, 0.4, 0.95); b.at(PCN8, C.cream, 0.25, 2.64, 0.3, 0.6, 0.38, 0.6);
+  b.at(PXS, C.tur, -0.3, 1.45, -0.4, 0.07, 0.07, 0.07);
+  b.at(PB, hex3('#f4a6a0'), 0, 1.5, 0.3, 0.5, 0.2, 0.1); b.at(PB, hex3('#fff1d6'), 0, 1.5, 0.36, 0.4, 0.08, 0.02);
+});
+var SCOOT = bake(function (b) {   // uncle's scooter; front is -z
+  var c = hex3('#3f9ca2');
+  b.at(PB, c, 0, 0.5, 0.15, 0.42, 0.42, 1.0); b.at(PB, C.dark, 0, 0.78, 0.2, 0.36, 0.12, 0.62);
+  b.at(PB, c, 0, 0.72, -0.48, 0.4, 0.9, 0.14); b.at(PB, c, 0, 0.3, -0.25, 0.34, 0.1, 0.5);
+  b.at(PC, C.steel, 0, 1.22, -0.5, 0.03, 0.2, 0.03); b.at(PB, C.ink, 0, 1.32, -0.5, 0.75, 0.05, 0.05);
+  b.at(PS, C.bulb, 0, 1.18, -0.57, 0.09, 0.09, 0.05);
+  [-0.55, 0.55].forEach(function (z) { b.at(PC, C.ink, 0, 0.2, z, 0.2, 0.12, 0.2, 0, 0, HALF_PI); });
+});
+var MONKEY = bake(function (b) {   // a cheeky monkey sitting on the wire; front is -z
+  var f = hex3('#8a6a4a'), fc = hex3('#e8c39e');
+  b.at(PS, f, 0, 0.3, 0, 0.19, 0.25, 0.17); b.at(PS, f, 0, 0.63, -0.02, 0.16, 0.15, 0.15);
+  b.at(PS, fc, 0, 0.61, -0.13, 0.11, 0.09, 0.05);
+  b.at(PB, C.ink, -0.05, 0.65, -0.17, 0.03, 0.03, 0.01); b.at(PB, C.ink, 0.05, 0.65, -0.17, 0.03, 0.03, 0.01);
+  [-1, 1].forEach(function (sd) {
+    b.at(PS, fc, sd * 0.16, 0.67, -0.02, 0.05, 0.06, 0.03);
+    b.at(PB, f, sd * 0.2, 0.4, -0.06, 0.06, 0.32, 0.06, 0, 0, sd * 0.4);
+    b.at(PB, f, sd * 0.1, 0.08, -0.08, 0.07, 0.2, 0.07);
+  });
+  b.at(PB, f, 0, -0.1, 0.16, 0.04, 0.5, 0.04, 0, 0.4); b.at(PB, f, 0, -0.33, 0.12, 0.04, 0.16, 0.04, 0, -0.6);
+});
 
 /* ---------- the lane: houses, windows, wires, a tree and the bello house at the end ---------- */
 var WINS = [];          // glass windows the ball can smash: { side, z0, z1, y0, y1, cx, cy, broken }
@@ -733,7 +787,13 @@ var Snd = {
   out: function () { var s = this; [392, 349.2, 293.7].forEach(function (f, i) { s.note(f, 0.28, { type: 'triangle', vol: 0.1, when: i * 0.12 }); }); },
   woof: function () { this.note(300, 0.09, { type: 'sawtooth', vol: 0.05, slide: 0.55 }); this.note(280, 0.1, { type: 'sawtooth', vol: 0.05, slide: 0.55, when: 0.16 }); },
   over: function () { var s = this; [523.25, 659.25, 587.3, 783.99].forEach(function (f, i) { s.note(f, 0.4, { type: 'triangle', vol: 0.1, when: i * 0.15 }); }); },
-  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); }
+  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); },
+  honk: function (w) { this.note(415, 0.15, { type: 'square', vol: 0.05, when: w || 0 }); this.note(415, 0.22, { type: 'square', vol: 0.05, when: (w || 0) + 0.21 }); },
+  moo: function () { this.note(150, 0.9, { type: 'sawtooth', vol: 0.045, slide: 0.72 }); },
+  bell: function () { var s = this; [0, 0.18, 0.36].forEach(function (w) { s.note(1568, 0.3, { type: 'triangle', vol: 0.06, when: w }); s.note(2093, 0.2, { vol: 0.03, when: w }); }); },
+  powerOff: function () { this.note(240, 0.5, { type: 'sawtooth', vol: 0.05, slide: 0.25 }); this.noise(0.2, 900, 0.08, 1); },
+  powerOn: function () { var s = this; [392, 523.25, 659.25, 783.99].forEach(function (f, i) { s.note(f, 0.2, { type: 'triangle', vol: 0.08, when: i * 0.06 }); }); },
+  chatter: function () { for (var i = 0; i < 5; i++) this.note(900 + Math.random() * 500, 0.06, { type: 'square', vol: 0.03, when: i * 0.07 }); }
 };
 
 /* ---------- dialogue ----------
@@ -761,6 +821,33 @@ var LINES = {
   mummy: [['gc_mummy_01', 'Beta, khaana thanda ho raha hai!'], ['gc_mummy_02', 'Homework kab karega? Andar aa!']],
   mummyReply: [['gc_mummyreply_01', 'Bas ek over, mummy!'], ['gc_mummyreply_02', 'Aaya mummy, paanch minute!']],
   lastOver: [['gc_lastover_01', 'Last over! Ab dikha kuch!'], ['gc_lastover_02', 'Aakhri over, match bacha le!']],
+  // random gully events
+  cow: [['gc_cow_01', 'Arre! Gaay pitch pe aa gayi!'], ['gc_cow_02', 'Ruko ruko, gaay mata ko jagah do!']],
+  cowReply: [['gc_cowreply_01', 'Aaj gaay mata bhi fielding karengi!'], ['gc_cowreply_02', 'Ab toh team mein barah khiladi!']],
+  cowStop: [['gc_cowstop_01', 'Gaay ne rok liya! Kya fielding hai!'], ['gc_cowstop_02', 'Shot seedha gaay pe! Dot ball!']],
+  kite: [['gc_kite_01', 'Kaate! Patang loot lo!'], ['gc_kite_02', 'Woh dekho, kati patang! Meri hai!']],
+  kiteReply: [['gc_kitereply_01', 'Arre, fielding kaun karega?'], ['gc_kitereply_02', 'Patang chhodo, match chal raha hai!']],
+  kiteGot: [['gc_kitegot_01', 'Patang meri! Patang meri!'], ['gc_kitegot_02', 'Pakad li! Aaj toh lottery lag gayi!']],
+  power: [['gc_power_01', 'Light gayi! Ab ball kaise dikhegi?'], ['gc_power_02', 'Arre, phir se light chali gayi!']],
+  powerReply: [['gc_powerreply_01', 'Andhere mein meri ball aur khatarnaak hai!'], ['gc_powerreply_02', 'Koi baat nahi, ball toh chamak rahi hai!']],
+  powerBack: [['gc_powerback_01', 'Light aa gayi! Yaaay!'], ['gc_powerback_02', 'Aa gayi, aa gayi! Ab dikhega asli khel!']],
+  kulfi: [['gc_kulfi_01', 'Kulfiii! Malai kulfiii!'], ['gc_kulfi_02', 'Thandi thandi kulfi! Kesar pista kulfi!']],
+  kulfiReply: [['gc_kulfireply_01', 'Agli ball pe chhakka, toh kulfi party!'], ['gc_kulfireply_02', 'Chhakka maar! Kulfi meri taraf se!']],
+  kulfiWin: [['gc_kulfiwin_01', 'Wah beta! Aaj sabko kulfi free!'], ['gc_kulfiwin_02', 'Kya chhakka! Lo, pehli kulfi tumhari!']],
+  kulfiLose: [['gc_kulfilose_01', 'Kulfi gayi haath se!'], ['gc_kulfilose_02', 'Koi baat nahi, agli baar kulfi pakki!']],
+  scooter: [['gc_scooter_01', 'Side do bachcho! Office ke liye late ho raha hoon!'], ['gc_scooter_02', 'Arre hato hato! Yeh gully hai ya stadium?']],
+  scooterReply: [['gc_scooterreply_01', 'Uncle, jaldi niklo, over chal raha hai!'], ['gc_scooterreply_02', 'Uncle, aaj toh Sunday hai!']],
+  bhaiya: [['gc_bhaiya_01', 'Hat Golu! Ab asli bowling dekh.'], ['gc_bhaiya_02', 'Chhote, ball de. Bhaiya aa gaya!']],
+  bhaiyaReply: [['gc_bhaiyareply_01', 'Bhaiya, thoda dheere daalna!'], ['gc_bhaiyareply_02', 'Bhaiya, aap toh bade ho, yeh cheating hai!']],
+  bhaiyaHit: [['gc_bhaiyahit_01', 'Bhaiya ki bhi dhulai ho gayi!'], ['gc_bhaiyahit_02', 'Bade bhaiya ko bhi nahi chhoda!']],
+  bhaiyaBye: [['gc_bhaiyabye_01', 'Bas bhaiya, ab meri baari!'], ['gc_bhaiyabye_02', 'Bhaiya, ab ghar jao. Ball meri hai!']],
+  chhutki: [['gc_chhutki_01', 'Bhaiya, main bhi khelungi!'], ['gc_chhutki_02', 'Mujhe bhi khilao na! Please!']],
+  chhutkiReply: [['gc_chhutkireply_01', 'Theek hai, tu wahan khadi ho ja.'], ['gc_chhutkireply_02', 'Chal, tu fielding kar. Dhyaan se!']],
+  chhutkiCatch: [['gc_chhutkicatch_01', 'Maine pakda! Maine pakda!'], ['gc_chhutkicatch_02', 'Main jeet gayi! Bhaiya out!']],
+  chhutkiDrop: [['gc_chhutkidrop_01', 'Oops! Ball phisal gayi!'], ['gc_chhutkidrop_02', 'Hehe, ball bhaag gayi!']],
+  monkey: [['gc_monkey_01', 'Arre, bandar aa gaya taar pe!'], ['gc_monkey_02', 'Dekho, bandar mama match dekhne aaye!']],
+  monkeyReply: [['gc_monkeyreply_01', 'Upar mat maarna, bandar pakad lega!'], ['gc_monkeyreply_02', 'Bandar mama, aap kis team mein ho?']],
+  monkeyCatch: [['gc_monkeycatch_01', 'Bandar ne catch kar liya!'], ['gc_monkeycatch_02', 'Bandar mama ball le ke bhaag gaye!']],
   overOut: [['gc_overout_01', 'Teen out. Kal phir khelenge!']],
   overBalls: [['gc_overballs_01', 'Mummy ne bula liya. Match kal continue!']],
   best: [['gc_best_01', 'Aaj toh poori gully meri fan hai!']]
@@ -768,19 +855,33 @@ var LINES = {
 // who says each moment, and how their bubble looks
 var WHO = {
   start: 'bowl', dot: 'bowl', edge: 'bowl', wide: 'bowl', bowled: 'bowl', run: 'bat', four: 'com', six: 'com', sixAfter: 'deep',
-  caught: 'catcher', window: 'aunty', windowReply: 'bat', roof: 'com', nali: 'near', dog: 'near', mummy: 'mummy', mummyReply: 'bat', lastOver: 'com'
+  caught: 'catcher', window: 'aunty', windowReply: 'bat', roof: 'com', nali: 'near', dog: 'near', mummy: 'mummy', mummyReply: 'bat', lastOver: 'com',
+  cow: 'bowl', cowReply: 'com', cowStop: 'com', kite: 'near', kiteReply: 'bat', kiteGot: 'near', power: 'com', powerReply: 'bowl', powerBack: 'com',
+  kulfi: 'kulfi', kulfiReply: 'com', kulfiWin: 'kulfi', kulfiLose: 'com', scooter: 'uncle', scooterReply: 'bowl', bhaiya: 'pappu', bhaiyaReply: 'bat',
+  bhaiyaHit: 'com', bhaiyaBye: 'bowl', chhutki: 'chhutki', chhutkiReply: 'bowl', chhutkiCatch: 'chhutki', chhutkiDrop: 'chhutki',
+  monkey: 'com', monkeyReply: 'deep', monkeyCatch: 'near'
+};
+// a reply that always follows a line (moment: [reply, chance])
+var FOLLOW = {
+  window: ['windowReply', 1], mummy: ['mummyReply', 1], six: ['sixAfter', 0.6], cow: ['cowReply', 1], kite: ['kiteReply', 1], power: ['powerReply', 1],
+  kulfi: ['kulfiReply', 1], scooter: ['scooterReply', 1], bhaiya: ['bhaiyaReply', 1], chhutki: ['chhutkiReply', 1], monkey: ['monkeyReply', 1]
 };
 var CAST = {
   bowl: { name: 'Golu', bg: '#fffaf0' }, bat: { name: 'You', bg: '#fff1c8' }, com: { name: 'Chintu', bg: '#e6f6ef' },
-  deep: { name: 'Bittu', bg: '#e8eefc' }, catcher: { name: 'Fielder', bg: '#e8eefc' }, near: { name: 'Bittu', bg: '#e8eefc' },
-  aunty: { name: 'Aunty', bg: '#ffe3de' }, mummy: { name: 'Mummy', bg: '#fde7c4' }
+  deep: { name: 'Bunty', bg: '#e8eefc' }, catcher: { name: 'Fielder', bg: '#e8eefc' }, near: { name: 'Bittu', bg: '#e8eefc' },
+  aunty: { name: 'Aunty', bg: '#ffe3de' }, mummy: { name: 'Mummy', bg: '#fde7c4' }, pappu: { name: 'Pappu bhaiya', bg: '#e3f3e6' },
+  uncle: { name: 'Scooter uncle', bg: '#e6eef6' }, kulfi: { name: 'Kulfi wala', bg: '#fff6e0' }, chhutki: { name: 'Chhutki', bg: '#ffe6ef' }
 };
 // how chatty: [importance 0-3, seconds before this moment may speak again, chance]
 var QUIET = [9, 5, 2, 0];
 var SAY = {
   start: [3, 0], bowled: [3, 0], caught: [3, 0], window: [3, 0], roof: [3, 0], windowReply: [2, 0],
   six: [2, 0, 0.9], sixAfter: [2, 0], mummy: [2, 0], mummyReply: [2, 0], lastOver: [2, 0], dog: [2, 0],
-  four: [1, 6, 0.75], nali: [1, 10, 0.8], dot: [1, 12, 0.5], edge: [1, 12, 0.5], wide: [1, 10, 0.7], run: [0, 14, 0.35]
+  four: [1, 6, 0.75], nali: [1, 10, 0.8], dot: [1, 12, 0.5], edge: [1, 12, 0.5], wide: [1, 10, 0.7], run: [0, 14, 0.35],
+  cow: [3, 0], kite: [3, 0], power: [3, 0], kulfi: [3, 0], scooter: [3, 0], bhaiya: [3, 0], chhutki: [3, 0], monkey: [3, 0],
+  cowReply: [2, 0], kiteReply: [2, 0], powerReply: [2, 0], kulfiReply: [2, 0], scooterReply: [2, 0], bhaiyaReply: [2, 0], chhutkiReply: [2, 0], monkeyReply: [2, 0],
+  powerBack: [3, 0], kulfiWin: [3, 0], chhutkiCatch: [3, 0], monkeyCatch: [3, 0], bhaiyaBye: [3, 0],
+  cowStop: [2, 0], kulfiLose: [2, 0], bhaiyaHit: [2, 0], chhutkiDrop: [2, 0], kiteGot: [1, 0]
 };
 var Vo = {
   buf: {}, src: null, q: [], busy: 0,
@@ -846,9 +947,8 @@ function say(ev, follow, at) {
   // the grown-ups stay out for as long as they're talking
   if (who === 'aunty' && auntyWin) auntyT = Math.max(auntyT, dur + 0.8);
   if (who === 'mummy') { if (mummyT <= 0) mummyAge = 0; mummyT = Math.max(mummyT, dur + 0.8); }
-  if (ev === 'window') sayAfter = { ev: 'windowReply', until: playT + dur + 3 };
-  if (ev === 'mummy') sayAfter = { ev: 'mummyReply', until: playT + dur + 3 };
-  if (ev === 'six' && Math.random() < 0.6) sayAfter = { ev: 'sixAfter', until: playT + dur + 3 };
+  var fl = FOLLOW[ev];
+  if (fl && Math.random() < fl[1]) sayAfter = { ev: fl[0], until: playT + dur + 3 };
   return true;
 }
 function sayStop() { if (sayNow) sayGapT = playT; sayNow = null; sayEl.className = sayEl.className.replace('show', ''); Vo.stop(); }
@@ -865,6 +965,11 @@ function speakerPos(who, at) {
   if (who === 'com') return [-WALL + 0.5, 1.75, -8.4];
   if (who === 'deep') return [fielders[2].x, 1.7, fielders[2].z];
   if (who === 'mummy') return [MUMPOS[0], MUMPOS[1] + 1.95, MUMPOS[2]];
+  if (who === 'bowl' && bhaiya) { var gw = findW('golu'); if (gw) return [gw.x, 1.75, gw.z]; }
+  if (who === 'pappu') return [bowler.x, 2.15, bowler.z];
+  if (who === 'uncle') return scooter ? [scooter.x, 2.3, scooter.z] : [-1.5, 2.2, -40];
+  if (who === 'kulfi') return [-2.4, 2.2, kulfi.z - 0.95];
+  if (who === 'chhutki') { var cw = findW('chhutki') || chhutkiF(); if (cw) return [cw.x, 1.25, cw.z]; }
   if (who === 'aunty') return auntyWin ? [auntyWin.cx - auntyWin.side * 0.3, auntyWin.y0 + 1.15, auntyWin.cz] : [0, 4, -20];
   return [fielders[0].x, 1.7, fielders[0].z];
 }
@@ -885,10 +990,10 @@ function sayPlace() {
 var state = 'title', mode = 'demo', paused = false, t = 0, playT = 0;
 var runs = 0, wkts = 0, balls = 0, best = loadBest(), fours = 0, sixes = 0, smashed = 0, strip = [];
 var phase = 'wait', phaseT = 0, nextAt = 1.2, endT = 0, posted = false, lockUntil = 0, overAnim = null, shakeA = 0;
-var swingT = -1, swingAim = 0, hitDone = false, lateUntil = -1, tCross = -1, hintTxt = '', taught = 0, mummyDone = false;
+var swingT = -1, swingAim = 0, hitDone = false, lateUntil = -1, tCross = -1, hintTxt = '', taught = 0;
 var bowler = { x: -0.3, z: -26, run: 0 };
-var fielders = [{ hx: -2.2, hz: -11.5, x: -2.2, z: -11.5, k: KF[0], yaw: Math.PI, celebrate: 0, run: 0 }, { hx: 2.1, hz: -14, x: 2.1, z: -14, k: KF[1], yaw: Math.PI, celebrate: 0, run: 0 },
-  { hx: 0.8, hz: -37, x: 0.8, z: -37, k: KF[2], yaw: Math.PI, celebrate: 0, run: 0 }];
+var fielders = [{ hx: -2.2, hz: -11.5, x: -2.2, z: -11.5, k: KF[0], yaw: Math.PI, celebrate: 0, run: 0, sp: 4.4 }, { hx: 2.1, hz: -14, x: 2.1, z: -14, k: KF[1], yaw: Math.PI, celebrate: 0, run: 0, sp: 4.4 },
+  { hx: 0.8, hz: -37, x: 0.8, z: -37, k: KF[2], yaw: Math.PI, celebrate: 0, run: 0, sp: 5.4 }];
 var dog = { x: 2.6, z: -20.5, hx: 2.6, hz: -20.5, mode: 'sleep', t: 0, yaw: 0.6 };
 var ball = null, crate = { fly: 0, vx: 0, vy: 0, rz: 0, y: 0 }, parts = [], auntyWin = null, auntyT = 0, mummyT = 0, auntyAge = 0, mummyAge = 0, catcher = null;
 var W = 1, H = 1, dprScale = Math.min(2, window.devicePixelRatio || 1);
@@ -908,6 +1013,7 @@ function planBall() {
     else if (r < 0.44) { kind = 'bouncer'; zb = -10; T = rnd(0.75, 0.82); } else if (r < 0.56) { kind = 'slow'; T = rnd(1.1, 1.25); zb = -6.5; }
   }
   if (mode === 'play' && ov > 0 && Math.random() < 0.05) xa = (Math.random() < 0.5 ? -1 : 1) * 1.35;   // a wide
+  if (bhaiya) T *= 0.84;                                                                            // Pappu bhaiya bowls quick
   var x0 = bowler.x + 0.3, y0 = 2.05, z0 = -17.6, zA = HITZ, vz = (zA - z0) / T, tb = (zb - z0) / vz;
   var vy0 = (BR - y0 + 0.5 * G * tb * tb) / tb;
   return { kind: kind, T: T, x0: x0, y0: y0, z0: z0, xa: xa, sw: sw, vz: vz, tb: tb, vy0: vy0, vyb: -(vy0 - G * tb) * 0.62 };
@@ -927,6 +1033,7 @@ function newBall() {
   ball = { st: 'hand', plan: planBall(), tau: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, bounced: false, maxD: 0, decided: null, trail: [], live: 0, hidden: false };
   phase = 'runup'; phaseT = 0; swingT = -1; hitDone = false; lateUntil = -1; tCross = -1; catcher = null;
   bowler.z = -25.5; bowler.x = -0.35;
+  if (mode === 'play' && evNow && !evNow.intro && EV[evNow.id].hint) { var eb = EV[evNow.id]; hint(eb.hint + (eb.balls > 1 ? ' · ' + (evNow.left > 1 ? evNow.left + ' balls' : 'last ball') : '')); }
   fielders.forEach(function (f) { f.celebrate = 0; });
 }
 function release() { ball.st = 'bowled'; ball.tau = 0; phase = 'flight'; Snd.swish(); }
@@ -973,9 +1080,10 @@ function planFielders() {
   // predict the first landing spot (for catches), and the ball's line (for stops)
   var b = ball, tl = (b.vy + Math.sqrt(b.vy * b.vy + 2 * G * Math.max(0, b.y - BR))) / G;
   var lx = b.x + b.vx * tl, lz = b.z + b.vz * tl;
-  fielders.forEach(function (f, i) {
+  fielders.forEach(function (f) {
+    if (f.busy) return;
     var dx = lx - f.x, dz = lz - f.z, d = Math.hypot(dx, dz);
-    var reachT = d / (i === 2 ? 5.4 : 4.4);
+    var reachT = d / f.sp;
     if (b.vy > 5 && reachT < tl + 0.15) { f.tx = lx; f.tz = lz; return; }            // can get under it
     // otherwise cut off the ball's line on the ground
     var px = b.vx, pz = b.vz, pl = Math.hypot(px, pz) || 1; px /= pl; pz /= pl;
@@ -990,20 +1098,26 @@ function decide(kind, runsN, why, who) {
   ball.decided = kind; ball.deadIn = kind === 'six' ? 1.4 : 1.2;
   var isOut = kind === 'out';
   if (mode !== 'play') { phase = 'done'; nextAt = playT + 2.2; return; }
-  if (kind !== 'wide') balls++;
+  if (kind !== 'wide') { balls++; if (evNow && !evNow.intro) evNow.left--; else if (!evNow) evGap--; }
+  var kulfiBall = evNow && evNow.id === 'kulfi' && !evNow.intro, special = null;
+  if (kulfiBall) { special = kind === 'six' ? 'kulfiWin' : isOut ? null : 'kulfiLose'; if (kind === 'six') { runs += 6; kulfi.cheer = 3; Snd.bell(); } }
+  if (bhaiya && (kind === 'six' || kind === 'four')) special = 'bhaiyaHit';
   if (isOut) { wkts++; strip.push('W'); Snd.out(); buzz([40, 50, 40]); shake(0.2); }
   else if (kind === 'wide') { runs += 1; strip.push('Wd'); }
   else { runs += runsN; strip.push(runsN ? String(runsN) : '•'); if (runsN === 4) fours++; if (runsN === 6) sixes++; }
   if (strip.length > 6) strip.shift();
   updateHUD();
   // the big moment on screen
-  if (kind === 'six') { popMid('SIX!', 'huge'); Snd.cheer(true); confetti(30); say('six'); }
-  else if (kind === 'four') { popMid('FOUR!', 'big'); Snd.cheer(false); say('four'); }
+  if (kind === 'six') { popMid('SIX!', 'huge'); Snd.cheer(true); confetti(kulfiBall ? 50 : 30); if (kulfiBall) popMid('Kulfi party! +6', 'mint', 62); say(special || 'six'); }
+  else if (kind === 'four') { popMid('FOUR!', 'big'); Snd.cheer(false); say(special || 'four'); }
   else if (isOut) {
     popMid('OUT!', 'bad'); popMid(why, 'sub', 46);
-    var evs = { 'Bowled!': 'bowled', 'Caught!': 'caught', 'Window smashed!': 'window', 'On the roof!': 'roof' };
+    var evs = { 'Bowled!': 'bowled', 'Caught!': 'caught', 'Window smashed!': 'window', 'On the roof!': 'roof', 'Chhutki caught it!': 'chhutkiCatch' };
     say(evs[why] || 'bowled', false, who);
   }
+  else if (kind === 'cow') { popMid('The cow blocked it!', 'sub'); say(special || 'cowStop'); }
+  else if (kind === 'monkey') { popMid('The monkey took it!', 'sub'); say(special || 'monkeyCatch'); }
+  else if (special) { popMid(runsN ? runsN + (runsN === 1 ? ' run' : ' runs') : 'Dot ball', runsN ? 'gold' : 'sub'); say(special); }
   else if (kind === 'wide') { popMid('Wide! +1', 'mint'); say('wide'); }
   else if (kind === 'dog') { popMid(runsN + ' run', 'gold'); say('dog'); }
   else if (kind === 'nali') { popMid(runsN ? runsN + (runsN === 1 ? ' run' : ' runs') : 'Dot ball', 'gold'); say('nali'); }
@@ -1014,6 +1128,129 @@ function decide(kind, runsN, why, who) {
 }
 var endReason = '';
 function runsFor(d) { return d < 9 ? 0 : d < 19 ? 1 : d < 34 ? 2 : 3; }
+
+/* ---------- random gully events ----------
+   Now and then, between balls, something happens in the lane. Every innings shuffles the list,
+   so each game is different. Some last a few balls (the cow, the power cut...); while they do,
+   the pill at the bottom says so. Each starts with a line from its character and a reply. */
+var EV = {
+  mummy:   { intro: 3.2, balls: 0, title: '📢 Mummy is calling!' },
+  cow:     { intro: 3.4, balls: 3, title: '🐄 A cow on the pitch! It blocks shots', hint: '🐄 Cow on the pitch' },
+  kite:    { intro: 3.6, balls: 1, title: '🪁 Kati patang! The fielders run after it', hint: '🪁 No fielders: hit it anywhere!' },
+  power:   { intro: 2.8, balls: 3, title: '💡 Power cut! Bat in the dark', hint: '💡 Power cut' },
+  kulfi:   { intro: 3.4, balls: 1, title: '🍦 Kulfi challenge: hit a SIX for +6!', hint: '🍦 SIX = +6 kulfi bonus' },
+  scooter: { intro: 5.0, balls: 0, title: '🛵 Scooter coming through!' },
+  bhaiya:  { intro: 3.4, balls: 3, title: '💪 Pappu bhaiya bowls 3 fast ones!', hint: '💪 Bhaiya bowling fast' },
+  chhutki: { intro: 3.4, balls: 0, title: '🎀 Chhutki joins the fielders!' },
+  monkey:  { intro: 3.2, balls: 3, title: '🐒 A monkey on the wire! It grabs high shots', hint: '🐒 Monkey on the wire' }
+};
+var evNow = null, evPool = [], evGap = 2, night = 0, walkers = [], bhaiya = false, kite = null, scooter = null;
+var cow = { on: false, x: 0, z: -9.5, tx: 0, tz: -9.5, side: 1, yaw: 0, moving: false, leaving: false, t: 0 };
+var monkey = { on: false, x: -4, tx: 0, hold: false, leaving: false };
+var kulfi = { on: false, z: -30, tz: -19.5, leaving: false, cheer: 0 };
+var WIREZ = -24;
+function wireY(x) { return 8.2 + x * Math.sin(0.06); }
+function angTo(a, b, k) { var d = ((b - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; return a + d * k; }
+function walker(id, k, x, z, tx, tz, s) { var w = { id: id, k: k, x: x, z: z, tx: tx, tz: tz, s: s || 1, yaw: Math.PI, run: 0, sp: 2.6, moving: false, gone: false }; walkers.push(w); return w; }
+function findW(id) { for (var i = 0; i < walkers.length; i++) if (walkers[i].id === id) return walkers[i]; return null; }
+function removeW(w) { var i = walkers.indexOf(w); if (i >= 0) walkers.splice(i, 1); }
+function chhutkiF() { for (var i = 0; i < fielders.length; i++) if (fielders[i].chhutki) return fielders[i]; return null; }
+var EV_START = {
+  mummy: function () {},
+  cow: function () { cow.side = Math.random() < 0.5 ? -1 : 1; cow.on = true; cow.leaving = false; cow.x = cow.side * 1.9; cow.z = -18; cow.tx = cow.side * rnd(1.45, 1.95); cow.tz = rnd(-10.5, -8.5); Snd.moo(); },
+  kite: function () { kite = { x: rnd(-1.6, 1.6), y: 13, z: rnd(-15, -10), holder: null }; },
+  power: function () { Snd.powerOff(); },
+  kulfi: function () { kulfi.on = true; kulfi.leaving = false; kulfi.z = -30; kulfi.tz = -19.5; kulfi.cheer = 0; Snd.bell(); },
+  scooter: function () { scooter = { z: 5.2, x: -1.55, honked: false }; Snd.honk(); },
+  bhaiya: function () { bhaiya = true; walker('golu', KBOWL, bowler.x, bowler.z, -2.75, -19.5, 1); bowler.x = 2.8; bowler.z = -30; },
+  chhutki: function () { walker('chhutki', KCHHUTKI, -WALL + 0.3, -6.4, -1.4, -6.6, 0.72).sp = 1.6; },
+  monkey: function () { monkey.on = true; monkey.leaving = false; monkey.hold = false; monkey.x = -WALL - 0.6; monkey.tx = rnd(-1.3, 1.3); Snd.chatter(); }
+};
+function evStart(id) {
+  var e = EV[id];
+  evNow = { id: id, age: 0, left: e.balls, intro: true };
+  phase = 'event'; ball = null;
+  hint(e.title); hintEl.classList.add('evt');
+  EV_START[id]();
+  say(id, true);
+}
+// the event's characters have had their say: on with the game
+function evIntroDone() {
+  var id = evNow.id; evNow.intro = false;
+  if (id === 'chhutki') {
+    var c = findW('chhutki');
+    fielders.push({ hx: -1.4, hz: -6.6, x: c ? c.x : -1.4, z: c ? c.z : -6.6, tx: -1.4, tz: -6.6, k: KCHHUTKI, yaw: Math.PI, celebrate: 0, run: 0, sp: 3, s: 0.72, chhutki: true });
+    if (c) removeW(c);
+  }
+  if (evNow.left <= 0) evEnd();
+  newBall();
+}
+// returns true if someone has a closing line to say
+function evEnd() {
+  var id = evNow.id; evNow = null; evGap = 2 + ((Math.random() * 2) | 0); hint('');
+  if (id === 'cow') { cow.leaving = true; cow.tz = -48; cow.tx = cow.side * 1.7; }
+  else if (id === 'kite') { kite = null; fielders.forEach(function (f) { f.busy = false; }); }
+  else if (id === 'kulfi') { kulfi.leaving = true; kulfi.tz = -32; }
+  else if (id === 'monkey') { monkey.leaving = true; monkey.tx = WALL + 0.8; }
+  else if (id === 'power') { Snd.powerOn(); return say('powerBack', true); }
+  else if (id === 'bhaiya') {
+    bhaiya = false; walker('pappu', KPAPPU, bowler.x, bowler.z, 3.0, -34, 1.22).gone = true;
+    var g = findW('golu'); if (g) { bowler.x = g.x; bowler.z = g.z; removeW(g); }
+    return say('bhaiyaBye', true);
+  }
+  return false;
+}
+// where event business sends a fielder (or null to field as normal)
+function evTarget(f, i) {
+  f.busy = false;
+  if (kite && evNow && evNow.id === 'kite') {
+    f.busy = true;
+    if (kite.holder) return kite.holder === f ? [f.x, f.z] : [f.hx, f.hz];      // the others trudge back, sulking
+    return [kite.x + (i - 1) * 0.6, kite.z + (i === 2 ? 0.6 : 0)];
+  }
+  if (scooter && scooter.z > -42 && Math.abs(f.hx - scooter.x) < 1.3) return [f.hx < scooter.x ? -WALL + 0.55 : scooter.x + 1.4, f.hz];
+  return null;
+}
+function updateEvents(dt) {
+  var e = evNow;
+  night += clamp((e && e.id === 'power' ? 1 : 0) - night, -dt * 1.1, dt * 1.1);
+  if (phase === 'event' && e && (e.age += dt) >= EV[e.id].intro && !sayNow && !sayAfter || phase === 'event' && e && e.age > 12) evIntroDone();
+  // the cow ambles in, stands chewing, then wanders off down the lane
+  if (cow.on) {
+    var dx = cow.tx - cow.x, dz = cow.tz - cow.z, d = Math.hypot(dx, dz), sp = cow.leaving ? 1.8 : 2.4;
+    cow.moving = d > 0.05; cow.t += dt;
+    if (cow.moving) { var st = Math.min(sp * dt, d); cow.x += dx / d * st; cow.z += dz / d * st; cow.yaw = angTo(cow.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 5)); }
+    else cow.yaw = angTo(cow.yaw, cow.side * HALF_PI, Math.min(1, dt * 3));
+    if (cow.leaving && !cow.moving) cow.on = false;
+  }
+  // a cut kite drifts down; the first kid under it grabs it
+  if (kite && !kite.holder) {
+    kite.y = Math.max(0.5, kite.y - dt * 2.4); kite.x += Math.sin(t * 1.7) * dt * 0.8;
+    if (kite.y < 2.2) for (var i = 0; i < fielders.length; i++) {
+      var f = fielders[i];
+      if (Math.hypot(f.x - kite.x, f.z - kite.z) < 0.9) { kite.holder = f; f.celebrate = 1.6; say('kiteGot', false, [f.x, 1.75, f.z]); break; }
+    }
+  }
+  if (kulfi.on) {
+    kulfi.z += clamp(kulfi.tz - kulfi.z, -2.6 * dt, 2.6 * dt); if (kulfi.cheer > 0) kulfi.cheer -= dt;
+    if (kulfi.leaving && Math.abs(kulfi.tz - kulfi.z) < 0.05) kulfi.on = false;
+  }
+  if (scooter) {
+    scooter.z -= 8.5 * dt;
+    if (!scooter.honked && scooter.z < -8) { scooter.honked = true; Snd.honk(); }
+    if (scooter.z < -56) { dust(scooter.x, scooter.z, 6); scooter = null; }
+  }
+  if (monkey.on) {
+    monkey.x += clamp(monkey.tx - monkey.x, -3.2 * dt, 3.2 * dt);
+    if (monkey.leaving && Math.abs(monkey.tx - monkey.x) < 0.05) { monkey.on = false; monkey.hold = false; }
+  }
+  // people walking in and out (Golu stepping aside, Chhutki arriving, Pappu leaving)
+  for (var j = walkers.length - 1; j >= 0; j--) {
+    var w = walkers[j], wx = w.tx - w.x, wz = w.tz - w.z, wd = Math.hypot(wx, wz);
+    if (wd > 0.05) { var ws = Math.min(w.sp * dt, wd); w.x += wx / wd * ws; w.z += wz / wd * ws; w.run += dt * 7; w.moving = true; w.yaw = Math.atan2(-wx, -wz); }
+    else { w.moving = false; w.yaw = angTo(w.yaw, Math.PI, Math.min(1, dt * 4)); if (w.gone) walkers.splice(j, 1); }
+  }
+}
 
 /* ---------- effects ---------- */
 var popsEl = $('pops');
@@ -1044,21 +1281,24 @@ function updateHUD() {
   $('strip').innerHTML = s;
 }
 var hintEl = $('hint');
-function hint(txt) { if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl.textContent = txt; hintEl.classList.toggle('show', !!txt); }
+function hint(txt) { hintEl.classList.remove('evt'); if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl.textContent = txt; hintEl.classList.toggle('show', !!txt); }
 
 /* ---------- flow ---------- */
 function show(id) { ['title', 'over', 'pause'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
 function resetWorld() {
   WINS.forEach(function (w) { w.broken = false; });
-  fielders.forEach(function (f) { f.x = f.hx; f.z = f.hz; f.tx = f.hx; f.tz = f.hz; f.celebrate = 0; });
+  fielders.length = 3; fielders.forEach(function (f) { f.x = f.hx; f.z = f.hz; f.tx = f.hx; f.tz = f.hz; f.celebrate = 0; });
   dog.x = dog.hx; dog.z = dog.hz; dog.mode = 'sleep';
   crate.fly = 0; crate.y = 0; crate.rz = 0; auntyWin = null; auntyT = 0; mummyT = 0; parts = [];
+  evNow = null; night = 0; walkers = []; bhaiya = false; kite = null; scooter = null; cow.on = false; monkey.on = false; monkey.hold = false; kulfi.on = false;
+  fielders.length = 3; fielders.forEach(function (f) { f.busy = false; });
 }
 function startGame() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   state = 'play'; mode = 'play'; paused = false; show(null); $('hud').classList.add('show'); $('pz').hidden = false;
   runs = 0; wkts = 0; balls = 0; fours = 0; sixes = 0; smashed = 0; strip = []; playT = 0; posted = false; overAnim = null; shakeA = 0; endT = 0;
-  mummyDone = false; taught = 0; popsEl.innerHTML = '';
+  taught = 0; popsEl.innerHTML = '';
+  evPool = shuffle(Object.keys(EV)); evGap = 2;
   resetWorld(); updateHUD();
   sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; sayLastEv = null;
   phase = 'wait'; nextAt = 1.6; ball = null;
@@ -1148,14 +1388,16 @@ function update(dt) {
     if (endT <= 0 && state === 'play') showOver();
     updateParts(dt); return;
   }
-  // between balls: a short pause, sometimes mummy calls from the balcony
-  if (phase === 'wait' || phase === 'done') {
-    if (playT >= nextAt) {
+  // between balls: a short pause; an event that has run its course ends; sometimes a new one starts
+  if ((phase === 'wait' || phase === 'done') && playT >= nextAt) {
+    if (mode === 'play' && evNow && !evNow.intro && evNow.left <= 0 && evEnd()) { phase = 'wait'; nextAt = playT + 2.4; }
+    else {
       if (mode === 'play' && phase === 'done' && balls === 12 && !sayNow) say('lastOver');
-      if (mode === 'play' && !mummyDone && phase === 'done' && balls >= 5 && balls <= 13 && Math.random() < 0.3 && !sayNow && say('mummy', true)) { mummyDone = true; nextAt = playT + 3.2; phase = 'wait'; }
+      if (mode === 'play' && phase === 'done' && !evNow && evGap <= 0 && balls <= 15 && evPool.length && !sayNow && Math.random() < 0.6) evStart(evPool.pop());
       else newBall();
     }
   }
+  if (mode === 'play' || evNow) updateEvents(dt);
   if (mummyT > 0) { mummyT -= dt; mummyAge += dt; }
   if (auntyT > 0) { auntyT -= dt; auntyAge += dt; }
 
@@ -1229,14 +1471,27 @@ function updateBall(dt) {
       else { b.z = END + BR; b.vz = -b.vz * 0.35; if (!b.decided) decide('four', 4); }
     }
     if (b.z > 3 && b.st === 'hit' && !b.decided) { b.st = 'stop'; decide('dot', 0); }
+    // the cow: a shot into her just stops dead
+    if (cow.on && !cow.leaving && !cow.moving && b.st === 'hit' && !b.decided && b.y < 1.5 && Math.abs(b.x - cow.x) < 0.85 && Math.abs(b.z - cow.z) < 0.5) {
+      b.x = cow.x - cow.side * 0.95; b.y = BR; b.vx = b.vy = b.vz = 0; b.st = 'stop'; Snd.moo(); dust(b.x, b.z, 5); decide('cow', 0);
+    }
+    // the monkey on the wire snatches a high ball flying past
+    if (monkey.on && !monkey.leaving && !monkey.hold && b.st === 'hit' && !b.decided && Math.abs(b.z - WIREZ) < 0.9 && Math.abs(b.x - monkey.x) < 1.15 && Math.abs(b.y - wireY(monkey.x) - 0.4) < 1.1) {
+      monkey.hold = true; b.st = 'monkey'; Snd.chatter(); decide('monkey', 0);
+    }
   }
   if (b.st !== 'hit') return;
   // fielders: a catch before it bounces, or a stop on the ground
   for (var j = 0; j < fielders.length && b.st === 'hit'; j++) {
     var f = fielders[j], d = Math.hypot(b.x - f.x, b.z - f.z);
-    if (b.chance && !b.bounced && b.y < 2.4 && b.y > 0.3 && d < 0.95 && !b.decided) {
+    if (f.busy) continue;
+    if (b.chance && !b.bounced && b.y < (f.chhutki ? 1.7 : 2.4) && b.y > 0.3 && d < 0.95 && !b.decided) {
+      if (f.chhutki && Math.random() < 0.5) {      // little sister fumbles half of them
+        b.chance = false; b.vx *= 0.3; b.vz *= 0.3; b.vy = -0.5; popAt('Dropped!', f.x, 1.5, f.z, 'sub'); say('chhutkiDrop', true, [f.x, 1.25, f.z]);
+        continue;
+      }
       b.st = 'caught'; catcher = f; f.celebrate = 2.2; Snd.catchIt();
-      decide('out', 0, 'Caught!', [f.x, 1.75, f.z]);
+      decide('out', 0, f.chhutki ? 'Chhutki caught it!' : 'Caught!', [f.x, f.chhutki ? 1.25 : 1.75, f.z]);
     } else if (b.bounced && b.y < 0.6 && d < 0.85 && !b.decided) {
       var sp = Math.hypot(b.vx, b.vz);
       if (sp < 15 || d < 0.45) { b.st = 'caught'; catcher = f; decide('field', runsFor(b.maxD)); }
@@ -1254,28 +1509,30 @@ function tickDead(dt) {
   if (!ball) return;
   if (ball.st === 'caught' && catcher) { ball.x = catcher.x; ball.z = catcher.z - 0.25; ball.y = catcher.celebrate > 0 ? 1.9 + Math.sin(t * 10) * 0.1 : 1.0; }
   if (ball.st === 'dog') { ball.x = dog.x; ball.z = dog.z - 0.6; ball.y = 0.45; }
+  if (ball.st === 'monkey') { ball.x = monkey.x; ball.z = WIREZ - 0.18; ball.y = wireY(monkey.x) + 0.95; ball.hidden = !monkey.on; }
   if (ball.st === 'stop' && !ball.hidden) { /* resting where it stopped */ }
 }
 
 function updatePeople(dt) {
   // bowler walks back to his mark between balls
-  if (phase === 'flight' || phase === 'live' || phase === 'done' || phase === 'wait' || phase === 'end') {
-    var tz = phase === 'flight' ? -17.4 : -21, tx = -0.35;
+  if (phase === 'flight' || phase === 'live' || phase === 'done' || phase === 'wait' || phase === 'end' || phase === 'event') {
+    var tz = phase === 'flight' ? -17.4 : -21, tx = scooter && scooter.z > -42 ? 1.3 : -0.35;
     bowler.z += clamp(tz - bowler.z, -3 * dt, 3 * dt); bowler.x += clamp(tx - bowler.x, -dt, dt);
   }
-  fielders.forEach(function (f) {
+  fielders.forEach(function (f, i) {
     var tx = f.tx === undefined ? f.hx : f.tx, tz = f.tz === undefined ? f.hz : f.tz;
-    if (phase === 'wait' || (phase === 'runup')) { tx = f.hx; tz = f.hz; f.tx = f.hx; f.tz = f.hz; }
+    if (phase === 'wait' || phase === 'runup' || phase === 'event') { tx = f.hx; tz = f.hz; f.tx = f.hx; f.tz = f.hz; }
     if (phase === 'live' && reactT > 0) { tx = f.x; tz = f.z; }
-    var dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz), sp = (phase === 'live' ? (f === fielders[2] ? 5.4 : 4.4) : 2.4) * dt;
+    var ov = mode === 'play' ? evTarget(f, i) : null; if (ov) { tx = ov[0]; tz = ov[1]; }
+    var dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz), sp = (phase === 'live' || ov ? f.sp : 2.4) * dt;
     if (d > 0.05) { f.x += dx / d * Math.min(sp, d); f.z += dz / d * Math.min(sp, d); f.run += dt * (sp / dt) * 1.6; f.moving = true; f.yaw = Math.atan2(-dx, -dz); }
-    else { f.moving = false; f.yaw = lerp(f.yaw, Math.PI, Math.min(1, dt * 4)); }
+    else { f.moving = false; f.yaw = angTo(f.yaw, Math.PI, Math.min(1, dt * 4)); }
     if (f.celebrate > 0) f.celebrate -= dt;
   });
   if (reactT > 0) { reactT -= dt; if (reactT <= 0 && ball && ball.st === 'hit') planFielders(); }
   if (ball && ball.st === 'hit' && phase === 'live' && reactT <= 0) {
     // keep chasing a ground ball
-    fielders.forEach(function (f) { if (ball.bounced) { f.tx = clamp(ball.x + ball.vx * 0.3, -WALL + 0.6, WALL - 0.6); f.tz = ball.z + ball.vz * 0.3; } });
+    fielders.forEach(function (f) { if (ball.bounced && !f.busy) { f.tx = clamp(ball.x + ball.vx * 0.3, -WALL + 0.6, WALL - 0.6); f.tz = ball.z + ball.vz * 0.3; } });
   }
   // the dog
   if (dog.mode === 'chase' && ball) { var ddx = ball.x - dog.x, ddz = ball.z - dog.z, dd = Math.hypot(ddx, ddz); if (dd > 0.01) { dog.x += ddx / dd * Math.min(7 * dt, dd); dog.z += ddz / dd * Math.min(7 * dt, dd); dog.yaw = Math.atan2(-ddx, -ddz); } dog.t += dt; }
@@ -1295,7 +1552,8 @@ function updateParts(dt) {
 }
 
 /* ---------- render ---------- */
-var EYE = [0, 0, 0], TGT = [0, 0, 0];
+var EYE = [0, 0, 0], TGT = [0, 0, 0], WHITE = [1, 1, 1];
+var NIGHT = { fog: hex3('#3b3a5e'), sun: hex3('#4a4a74'), sky: hex3('#5560a0'), ground: hex3('#2e2838'), off: hex3('#3a3440'), skyTint: hex3('#3c4280') };
 function render() {
   var xf = R.xf, i;
   // camera behind the batter; it follows a big hit down the lane and comes back
@@ -1307,11 +1565,14 @@ function render() {
   var sx = shakeA ? rnd(-1, 1) * shakeA : 0, sy = shakeA ? rnd(-1, 1) * shakeA : 0;
   EYE[0] = camE[0] + sx; EYE[1] = camE[1] + sy; EYE[2] = camE[2];
   TGT[0] = camT[0]; TGT[1] = camT[1]; TGT[2] = camT[2];
-  R.frame({ eye: EYE, target: TGT, fov: 56 * Math.PI / 180, far: 260, fog: FOG, fogNear: 45, fogFar: 125, sun: LIGHT.sun, sunCol: LIGHT.sunCol, sky: LIGHT.sky, ground: LIGHT.ground });
+  // a power cut turns the warm dusk into a blue night: lights out, the sign goes dark
+  var nk = night, dark = nk > 0 && nk < 0.5 && Math.random() < 0.3;   // the lights flicker on the way out
+  R.frame({ eye: EYE, target: TGT, fov: 56 * Math.PI / 180, far: 260, fog: nk ? mix3(FOG, NIGHT.fog, nk) : FOG, fogNear: 45, fogFar: 125, sun: LIGHT.sun,
+    sunCol: nk ? mix3(LIGHT.sunCol, NIGHT.sun, nk) : LIGHT.sunCol, sky: nk ? mix3(LIGHT.sky, NIGHT.sky, nk) : LIGHT.sky, ground: nk ? mix3(LIGHT.ground, NIGHT.ground, nk) : LIGHT.ground });
 
   xf.reset(); R.draw(SCENE);
-  xf.reset(); R.draw(SIGN, null, 1, true, true);
-  for (i = 0; i < LAMPS.length; i++) { var lp = LAMPS[i], tw = 0.75 + 0.25 * Math.sin(t * 2.5 + i); xf.reset().t(lp[0], lp[1], lp[2]); R.draw(LAMPM, mix3(LAMPC[lp[3]], C.cream, 1 - tw), 1, true); }
+  xf.reset(); R.draw(SIGN, nk ? mix3(WHITE, NIGHT.off, dark ? 1 : nk) : null, 1, true, true);
+  for (i = 0; i < LAMPS.length; i++) { var lp = LAMPS[i], tw = 0.75 + 0.25 * Math.sin(t * 2.5 + i), lc = mix3(LAMPC[lp[3]], C.cream, 1 - tw); xf.reset().t(lp[0], lp[1], lp[2]); R.draw(LAMPM, nk ? mix3(lc, NIGHT.off, dark ? 1 : nk) : lc, 1, true); }
   // broken windows: a dark hole with a jagged edge
   for (i = 0; i < WINS.length; i++) {
     var w = WINS[i]; if (!w.broken) continue;
@@ -1333,19 +1594,43 @@ function render() {
 
   // bowler: run-up, the windmill arm, then follow-through
   var bp = phase === 'runup' ? bowler.run : 0, bArm = phase === 'runup' ? (bowler.run > 0.85 ? -Math.min(1, (bowler.run - 0.85) / 0.3) * 3.2 : -0.3) : (phase === 'flight' ? -3.6 : 0.1);
-  drawKid(KBOWL, bowler.x, 0, bowler.z, Math.PI, 1, { leg: phase === 'runup' ? Math.sin(bp * 14) * 0.7 : 0, armR: bArm, armL: phase === 'runup' ? Math.sin(bp * 14) * 0.6 : 0.1, lean: phase === 'flight' ? 0.25 : 0, hop: phase === 'runup' ? Math.abs(Math.sin(bp * 14)) * 0.06 : 0 });
+  drawKid(bhaiya ? KPAPPU : KBOWL, bowler.x, 0, bowler.z, Math.PI, bhaiya ? 1.22 : 1, { leg: phase === 'runup' ? Math.sin(bp * 14) * 0.7 : 0, armR: bArm, armL: phase === 'runup' ? Math.sin(bp * 14) * 0.6 : 0.1, lean: phase === 'flight' ? 0.25 : 0, hop: phase === 'runup' ? Math.abs(Math.sin(bp * 14)) * 0.06 : 0 });
   // fielders: crouched and ready, running, or jumping for joy after a catch
   fielders.forEach(function (f) {
     var c = f.celebrate > 0, mv = f.moving;
-    drawKid(f.k, f.x, 0, f.z, f.yaw, 0.95, { leg: mv ? Math.sin(f.run * 2) * 0.8 : 0, armL: c ? -3 : mv ? Math.sin(f.run * 2) * 0.6 : -0.5, armR: c ? -3 : mv ? -Math.sin(f.run * 2) * 0.6 : -0.5, sprL: c ? 0.3 : 0.15, sprR: c ? 0.3 : 0.15, hop: c ? Math.abs(Math.sin(t * 9)) * 0.35 : 0, lean: mv ? 0.2 : 0.18 });
+    drawKid(f.k, f.x, 0, f.z, f.yaw, f.s || 0.95, { leg: mv ? Math.sin(f.run * 2) * 0.8 : 0, armL: c ? -3 : mv ? Math.sin(f.run * 2) * 0.6 : -0.5, armR: c ? -3 : mv ? -Math.sin(f.run * 2) * 0.6 : -0.5, sprL: c ? 0.3 : 0.15, sprR: c ? 0.3 : 0.15, hop: c ? Math.abs(Math.sin(t * 9)) * 0.35 : 0, lean: mv ? 0.2 : 0.18 });
   });
   // the commentator on his step, swinging his legs
-  drawKid(KCOM, -WALL + 0.45, 0.4, -8.4, -HALF_PI, 0.9, { leg: -1.3 + Math.sin(t * 3) * 0.2, armL: -0.4, armR: sayNow && sayNow.who === 'com' ? -2.6 + Math.sin(t * 12) * 0.3 : -0.4 });
+  drawKid(KCOM, -WALL + 0.45, 0.4, -8.4, -HALF_PI, 0.9, { sit: -1.35, leg: Math.sin(t * 3) * 0.2, armL: -0.4, armR: sayNow && sayNow.who === 'com' ? -2.6 + Math.sin(t * 12) * 0.3 : -0.4 });
   // the dog
   var dmove = dog.mode === 'chase' || dog.mode === 'flee';
   xf.reset().t(dog.x, dmove ? Math.abs(Math.sin(dog.t * 14)) * 0.1 : 0, dog.z).ry(dog.yaw);
   if (!dmove) xf.s(1, 0.7, 1);
   R.draw(DOG);
+  // event guests
+  for (i = 0; i < walkers.length; i++) {
+    var wk = walkers[i], wr = wk.moving ? Math.sin(wk.run) : 0;
+    drawKid(wk.k, wk.x, 0, wk.z, wk.yaw, wk.s, { leg: wr * 0.7, armL: wk.moving ? wr * 0.5 : -0.2, armR: wk.moving ? -wr * 0.5 : (wk.id === 'golu' ? -0.9 : -0.2) });
+  }
+  if (cow.on) { xf.reset().t(cow.x, cow.moving ? Math.abs(Math.sin(cow.t * 5)) * 0.05 : 0, cow.z).ry(cow.yaw); if (!cow.moving) xf.rx(Math.sin(cow.t * 1.3) * 0.015); R.draw(COW); }
+  if (kite) {
+    var kh = kite.holder, kx = kh ? kh.x : kite.x, ky = kh ? 2.35 + Math.sin(t * 8) * 0.08 : kite.y, kz = kh ? kh.z : kite.z;
+    xf.reset().t(kx, ky, kz).rz(Math.sin(t * 3) * 0.35).s(0.55); R.draw(KITE);
+    xf.reset().t(kx + 0.1, ky - 0.7, kz).rz(0.15).s(0.012, 1.1, 0.012); R.draw(CUBE, C.cream);
+  }
+  if (kulfi.on) {
+    var kc = kulfi.cheer > 0, km = Math.abs(kulfi.tz - kulfi.z) > 0.05;
+    xf.reset().t(-2.4, 0, kulfi.z); R.draw(CART);
+    drawKid(KKULFI, -2.4, 0, kulfi.z - 0.95, Math.PI, 1.22, { leg: km ? Math.sin(t * 7) * 0.6 : 0, armL: kc ? -3 : -1.3, armR: kc ? -3 : (km ? -1.3 : -2.4 + Math.sin(t * 9) * 0.5), hop: kc ? Math.abs(Math.sin(t * 9)) * 0.25 : 0 });
+  }
+  if (scooter) {
+    xf.reset().t(scooter.x, Math.sin(t * 30) * 0.01, scooter.z); R.draw(SCOOT);
+    drawKid(KUNCLE, scooter.x, 0.2, scooter.z + 0.2, 0, 1.15, { sit: -1.45, armL: -1.25, armR: -1.25, sprL: 0.25, sprR: 0.25, lean: 0.1 });
+  }
+  if (monkey.on) {
+    var mmv = Math.abs(monkey.tx - monkey.x) > 0.05;
+    xf.reset().t(monkey.x, wireY(monkey.x) + (mmv ? Math.abs(Math.sin(t * 16)) * 0.1 : 0), WIREZ).ry(mmv ? (monkey.tx > monkey.x ? -HALF_PI : HALF_PI) : Math.PI + Math.sin(t * 1.7) * 0.4).s(1.7); R.draw(MONKEY);
+  }
   // the aunty at her broken window, waving a rolling pin
   if (auntyWin && auntyT > 0) {
     var a = auntyWin, pop = Math.min(1, auntyAge * 3) * Math.min(1, auntyT * 3);
@@ -1360,7 +1645,7 @@ function render() {
   }
   // the ball, a bright taped tennis ball, with a fading trail when it's flying
   if (ball && !ball.hidden && ball.st !== 'dead') {
-    xf.reset().t(ball.x, ball.y, ball.z).ry(t * 8).s(BR); R.draw(BALLMESH);
+    xf.reset().t(ball.x, ball.y, ball.z).ry(t * 8).s(BR); R.draw(BALLMESH, null, 1, night > 0.3);   // in the dark the ball glows
     if (ball.st === 'hit' || ball.st === 'gone' || ball.st === 'bowled') {
       R.blend(true);
       for (i = 0; i < ball.trail.length; i++) { var tr = ball.trail[i]; xf.reset().t(tr[0], tr[1], tr[2]).s(BR * (0.4 + i * 0.08)); R.draw(SPH, C.ball, 0.12 + i * 0.04, true); }
@@ -1377,13 +1662,15 @@ function render() {
     xf.s(p.size, p.size, p.k === 'conf' || p.k === 'shard' ? p.size * 0.2 : p.size); R.draw(CUBE, p.col, 1, p.k === 'spark');
   }
   // sky: dome, low sun, a kite, then soft shadows and dust (see-through things last)
-  xf.reset().t(EYE[0], 0, EYE[2]).s(230, 230, 230); R.draw(SKY, null, 1, true, true);
-  xf.reset().t(-30, 22, END - 120).s(9); R.draw(SUN, null, 1, true, true);
+  xf.reset().t(EYE[0], 0, EYE[2]).s(230, 230, 230); R.draw(SKY, nk ? mix3(WHITE, NIGHT.skyTint, nk) : null, 1, true, true);
+  xf.reset().t(-30, 22, END - 120).s(9); R.draw(SUN, nk ? mix3(WHITE, NIGHT.skyTint, nk * 0.6) : null, 1, true, true);
   xf.reset().t(6 + Math.sin(t * 0.5) * 2, 19 + Math.sin(t * 0.9) * 1, -80).rz(Math.sin(t * 1.3) * 0.3); R.draw(KITE, null, 1, true);
   R.blend(true); R.depthWrite(false);
   function sh(x, z, s, a) { xf.reset().t(x, 0.02, z).s(s, 1, s); R.draw(DISC, C.shadow, a || 0.28, true); }
   if (ball && !ball.hidden && ball.st !== 'dead' && ball.st !== 'hand') sh(ball.x, ball.z, BR * clamp(1.4 - ball.y * 0.08, 0.6, 1.4), clamp(0.5 - ball.y * 0.03, 0.15, 0.5));
-  sh(BATX, BATZ, 0.42); sh(bowler.x, bowler.z, 0.4); fielders.forEach(function (f) { sh(f.x, f.z, 0.38); }); sh(dog.x, dog.z, 0.55);
+  sh(BATX, BATZ, 0.42); sh(bowler.x, bowler.z, 0.4); fielders.forEach(function (f) { sh(f.x, f.z, 0.38 * (f.s || 0.95) / 0.95); }); sh(dog.x, dog.z, 0.55);
+  walkers.forEach(function (w) { sh(w.x, w.z, 0.38 * w.s); });
+  if (cow.on) sh(cow.x, cow.z, 0.9, 0.24); if (kulfi.on) sh(-2.4, kulfi.z - 0.3, 0.95, 0.24); if (scooter) sh(scooter.x, scooter.z, 0.6);
   for (i = 0; i < parts.length; i++) {
     var q = parts[i]; if (q.k !== 'puff') continue;
     var kq = q.life / q.max; xf.reset().t(q.x, q.y, q.z).s(q.size * (0.6 + (1 - kq) * 1.6)); R.draw(SPH, q.col, 0.7 * kq, false);

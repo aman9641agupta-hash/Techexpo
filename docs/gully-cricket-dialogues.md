@@ -13,16 +13,21 @@ The lines in the tables are **starter lines I wrote**. Replace any of them with 
 
 ---
 
-## The cast (6 voices)
+## The cast (11 voices)
 
 | Who | Bubble name | Voice idea |
 |---|---|---|
 | Bowler | **Golu** | Boy, 12–14. Show-off fast bowler and loud trash-talker; thinks he's a star. |
 | Commentator | **Chintu** | Boy, 10–12, sits on a step. Over-excited TV-commentator energy. |
-| Fielders | **Bittu** | Boy, 11–13. Lazy, complains about fetching the ball. |
+| Near fielder | **Bittu** | Boy, 11–13. Lazy, complains about fetching the ball. |
+| Deep fielder | **Bunty** | Boy, 11–13. Bittu's best friend; can share Bittu's voice. |
 | Batter | **You** | Kid, 12–14 (the player). Cheeky, makes excuses. |
 | Aunty | **Aunty** | Woman, 45–55, at the window you just smashed. Furious, dramatic. |
 | Mummy | **Mummy** | Woman, 35–45, on her balcony. Loving but strict. |
+| Big brother | **Pappu bhaiya** | Teen, 16–17, voice just broken. Thinks he's a pro. |
+| Little sister | **Chhutki** | Girl, 6–7. Sweet, giggly, very proud of herself. |
+| Scooter rider | **Scooter uncle** | Man, 45–55. Always late for office, always grumbling. |
+| Kulfi seller | **Kulfi wala** | Man, 50–60. Sing-song street-seller voice. |
 
 ---
 
@@ -97,7 +102,7 @@ When: the ball sails over the end house. Confetti. Almost always speaks.
 | `gc_six_02` | Upar se gayi! Kya maara hai! |
 | `gc_six_03` | Yeh toh chaand tak gayi! |
 
-### 9. After a six: who'll fetch it? (Bittu, deep fielder)
+### 9. After a six: who'll fetch it? (Bunty, deep fielder)
 When: right after Chintu's six line, about 6 times in 10.
 
 | id | Line |
@@ -154,7 +159,7 @@ When: a slow ball rolls past the sleeping dog. He wakes up, grabs it and runs of
 | `gc_dog_02` | Moti ball le ke bhaag gaya! |
 
 ### 16. Mummy calls from the balcony (Mummy)
-When: once per innings, somewhere in the middle (between balls 6 and 14). She pops out on her balcony and waves.
+When: one of the random events (see below), so not every innings. She pops out on her balcony and waves.
 
 | id | Line |
 |---|---|
@@ -187,4 +192,218 @@ When: the start of over 3, before its first ball.
 
 ---
 
-**Total:** 21 moments and 41 starter lines. Write as many or as few as you like, one situation at a time.
+## Random gully events
+
+Now and then, between balls, something happens in the lane. Each innings shuffles them, so every game is different; you usually get 3 or 4 per innings, never two at once. Mummy calling from the balcony (moments 16–17 above) is one of these events too.
+
+Each event starts with an orange pill at the bottom that says what's going on, then its character's line and a reply. While a longer event lasts, the pill counts the balls left.
+
+### 🐄 Gaay on the pitch (lasts 3 balls)
+A cow wanders in from down the lane and stands chewing beside the pitch, with a marigold garland round her neck. Any shot into her stops dead: a dot ball.
+
+**22. Golu spots her**
+
+| id | Line |
+|---|---|
+| `gc_cow_01` | Arre! Gaay pitch pe aa gayi! |
+| `gc_cow_02` | Ruko ruko, gaay mata ko jagah do! |
+
+**23. Chintu's reply**
+
+| id | Line |
+|---|---|
+| `gc_cowreply_01` | Aaj gaay mata bhi fielding karengi! |
+| `gc_cowreply_02` | Ab toh team mein barah khiladi! |
+
+**24. Your shot hits the cow (Chintu)**
+
+| id | Line |
+|---|---|
+| `gc_cowstop_01` | Gaay ne rok liya! Kya fielding hai! |
+| `gc_cowstop_02` | Shot seedha gaay pe! Dot ball! |
+
+### 🪁 Kati patang (lasts 1 ball)
+A cut kite floats down into the lane. All the fielders run after it, so for one ball nobody fields: free runs! The first kid under it grabs it and waves it about.
+
+**25. Bittu shouts**
+
+| id | Line |
+|---|---|
+| `gc_kite_01` | Kaate! Patang loot lo! |
+| `gc_kite_02` | Woh dekho, kati patang! Meri hai! |
+
+**26. Your reply**
+
+| id | Line |
+|---|---|
+| `gc_kitereply_01` | Arre, fielding kaun karega? |
+| `gc_kitereply_02` | Patang chhodo, match chal raha hai! |
+
+**27. A fielder grabs the kite**
+
+| id | Line |
+|---|---|
+| `gc_kitegot_01` | Patang meri! Patang meri! |
+| `gc_kitegot_02` | Pakad li! Aaj toh lottery lag gayi! |
+
+### 💡 Light gayi: power cut (lasts 3 balls)
+The fairy lights flicker and die, the bello sign goes dark and the lane turns blue. The ball glows so you can still see it.
+
+**28. Chintu**
+
+| id | Line |
+|---|---|
+| `gc_power_01` | Light gayi! Ab ball kaise dikhegi? |
+| `gc_power_02` | Arre, phir se light chali gayi! |
+
+**29. Golu's reply**
+
+| id | Line |
+|---|---|
+| `gc_powerreply_01` | Andhere mein meri ball aur khatarnaak hai! |
+| `gc_powerreply_02` | Koi baat nahi, ball toh chamak rahi hai! |
+
+**30. The light comes back (Chintu)**
+
+| id | Line |
+|---|---|
+| `gc_powerback_01` | Light aa gayi! Yaaay! |
+| `gc_powerback_02` | Aa gayi, aa gayi! Ab dikhega asli khel! |
+
+### 🍦 Kulfi challenge (lasts 1 ball)
+The kulfi wala pushes his cart in, ringing his bell. Hit a SIX on the next ball for +6 bonus runs and a kulfi party.
+
+**31. Kulfi wala calls out**
+
+| id | Line |
+|---|---|
+| `gc_kulfi_01` | Kulfiii! Malai kulfiii! |
+| `gc_kulfi_02` | Thandi thandi kulfi! Kesar pista kulfi! |
+
+**32. Chintu sets the challenge**
+
+| id | Line |
+|---|---|
+| `gc_kulfireply_01` | Agli ball pe chhakka, toh kulfi party! |
+| `gc_kulfireply_02` | Chhakka maar! Kulfi meri taraf se! |
+
+**33. You hit the six (Kulfi wala)**
+
+| id | Line |
+|---|---|
+| `gc_kulfiwin_01` | Wah beta! Aaj sabko kulfi free! |
+| `gc_kulfiwin_02` | Kya chhakka! Lo, pehli kulfi tumhari! |
+
+**34. You miss the six (Chintu)**
+
+| id | Line |
+|---|---|
+| `gc_kulfilose_01` | Kulfi gayi haath se! |
+| `gc_kulfilose_02` | Koi baat nahi, agli baar kulfi pakki! |
+
+### 🛵 Scooter uncle
+Honk honk! Uncle rides his scooter right through the pitch. The kids jump aside.
+
+**35. Uncle**
+
+| id | Line |
+|---|---|
+| `gc_scooter_01` | Side do bachcho! Office ke liye late ho raha hoon! |
+| `gc_scooter_02` | Arre hato hato! Yeh gully hai ya stadium? |
+
+**36. Golu's reply**
+
+| id | Line |
+|---|---|
+| `gc_scooterreply_01` | Uncle, jaldi niklo, over chal raha hai! |
+| `gc_scooterreply_02` | Uncle, aaj toh Sunday hai! |
+
+### 💪 Pappu bhaiya bowls (lasts 3 balls)
+Golu's big brother pushes him aside and bowls 3 faster balls. Golu sulks by the wall.
+
+**37. Pappu bhaiya**
+
+| id | Line |
+|---|---|
+| `gc_bhaiya_01` | Hat Golu! Ab asli bowling dekh. |
+| `gc_bhaiya_02` | Chhote, ball de. Bhaiya aa gaya! |
+
+**38. Your reply**
+
+| id | Line |
+|---|---|
+| `gc_bhaiyareply_01` | Bhaiya, thoda dheere daalna! |
+| `gc_bhaiyareply_02` | Bhaiya, aap toh bade ho, yeh cheating hai! |
+
+**39. You hit him for 4 or 6 (Chintu)**
+
+| id | Line |
+|---|---|
+| `gc_bhaiyahit_01` | Bhaiya ki bhi dhulai ho gayi! |
+| `gc_bhaiyahit_02` | Bade bhaiya ko bhi nahi chhoda! |
+
+**40. Golu takes the ball back**
+
+| id | Line |
+|---|---|
+| `gc_bhaiyabye_01` | Bas bhaiya, ab meri baari! |
+| `gc_bhaiyabye_02` | Bhaiya, ab ghar jao. Ball meri hai! |
+
+### 🎀 Chhutki joins in (rest of the innings)
+Your little sister skips out of her door and becomes a fielder, close to you. She catches half the edges she gets to and drops the other half.
+
+**41. Chhutki**
+
+| id | Line |
+|---|---|
+| `gc_chhutki_01` | Bhaiya, main bhi khelungi! |
+| `gc_chhutki_02` | Mujhe bhi khilao na! Please! |
+
+**42. Golu's reply**
+
+| id | Line |
+|---|---|
+| `gc_chhutkireply_01` | Theek hai, tu wahan khadi ho ja. |
+| `gc_chhutkireply_02` | Chal, tu fielding kar. Dhyaan se! |
+
+**43. She catches you out (Chhutki)**
+
+| id | Line |
+|---|---|
+| `gc_chhutkicatch_01` | Maine pakda! Maine pakda! |
+| `gc_chhutkicatch_02` | Main jeet gayi! Bhaiya out! |
+
+**44. She drops it (Chhutki)**
+
+| id | Line |
+|---|---|
+| `gc_chhutkidrop_01` | Oops! Ball phisal gayi! |
+| `gc_chhutkidrop_02` | Hehe, ball bhaag gayi! |
+
+### 🐒 Bandar on the wire (lasts 3 balls)
+A monkey scampers along the electric wire and sits there. A high shot that flies past him gets snatched: no runs.
+
+**45. Chintu spots him**
+
+| id | Line |
+|---|---|
+| `gc_monkey_01` | Arre, bandar aa gaya taar pe! |
+| `gc_monkey_02` | Dekho, bandar mama match dekhne aaye! |
+
+**46. Bunty's reply**
+
+| id | Line |
+|---|---|
+| `gc_monkeyreply_01` | Upar mat maarna, bandar pakad lega! |
+| `gc_monkeyreply_02` | Bandar mama, aap kis team mein ho? |
+
+**47. The monkey grabs your shot (Bittu)**
+
+| id | Line |
+|---|---|
+| `gc_monkeycatch_01` | Bandar ne catch kar liya! |
+| `gc_monkeycatch_02` | Bandar mama ball le ke bhaag gaye! |
+
+---
+
+**Total:** 47 moments and 96 starter lines. Write as many or as few as you like, one situation at a time.
