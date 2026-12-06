@@ -1019,7 +1019,8 @@ function hit(o) {
   if (o.k === 'cow') { o.flee = true; pop3('Moo!', o.x, 2.6, dist - o.s, 'bad'); Snd.moo(); }
   else if (o.k === 'bus') { pop3('Honk!', pl.x, 3, -1, 'bad'); Snd.crash(); Snd.honk(); }
   else { o.fly = { vx: (o.x - pl.x || rnd(-1, 1)) > 0 ? 4 : -4, vy: 7, vr: rnd(-8, 8) }; o.fy = 0; o.rot = 0; pop3('Crash!', pl.x, 2.8, 0, 'bad'); Snd.crash(); }
-  singT = 0; say('crash');
+  singT = 0; if (sayNow && sayNow.ev === 'sing') sayStop();   // the crash ends his song mid-note
+  say('crash');
   if (lives <= 0) endGame('crash');
 }
 function collect(o) {
@@ -1058,7 +1059,7 @@ function nearMiss(o) { scoreF += 15; pop3('Close one! +15', pl.x, 3.2, 0, 'gold'
    the driver. Recorded clips go in voice/<clip id>.mp3 next to this file: set
    VOICE_ON to true once they are there, and each line plays its clip when sound is on.
    A moment with no lines yet simply stays quiet. Full script: docs/my-dialogues.md */
-var VOICE_ON = false, VOICE_DIR = 'voice/';
+var VOICE_ON = true, VOICE_DIR = 'voice/';
 var LINES = {
   start: [['ad_start_01', 'Chalo janaab, aaj ki mazdoori shuru karte hain!'],
     ['ad_start_02', 'Arre, already start kar diya? Mujhe theek se sone toh dete!'],
@@ -1066,7 +1067,10 @@ var LINES = {
     ['ad_start_04', 'Aaj toh pakka accident karke hi maanunga main!'],
     ['ad_start_05', 'Yaar, bina chai piye rickshaw chalana achha nahi lagta.']],
   tiffin: [['ad_tiffin_01', 'Aaja, meri gaadi mein baith ja!'], ['ad_tiffin_02', 'Tu bhi aaja!'], ['ad_tiffin_03', 'Chal, gaadi mein!']],
-  combo: [['ad_combo_01', 'Tu bhi! Tu bhi! Tu bhi!']],
+  combo: [['ad_combo_01', 'Tu bhi! Tu bhi! Tu bhi!'],
+    ['ad_combo_02', 'Ek, do, teen... arre sab aa jao, jagah bahut hai!'],
+    ['ad_combo_03', 'Aaj toh bumper kamaai hai! Chalo chalo chalo!'],
+    ['ad_combo_04', 'Yeh auto hai ya railway ka general dabba?']],
   petrol: [['ad_petrol_01', 'Aahaa! Yeh petrol hai ya ganne ka juice?'],
     ['ad_petrol_02', 'Achha hua petrol mil gaya. Varna main ganne ke juice se bhi kaam chala leta.'],
     ['ad_petrol_03', 'Thoda petrol gaadi mein... aur thoda meri gaadi mein.']],
@@ -1074,19 +1078,52 @@ var LINES = {
     ['ad_lowfuel_02', 'Agar tanki khaali ho gayi, toh yeh saare tiffin main khud kha jaunga.'],
     ['ad_lowfuel_03', 'Arre, abhi bahut petrol hai.']],
   cow: [['ad_cow_01', 'Arre, yeh kiski mausi hain?'], ['ad_cow_02', 'Arre, kapde pehen lo behen ji!'], ['ad_cow_03', 'Mmmm... yaar, doodh bhi lena hai abhi.']],
-  bus: [['ad_bus_01', 'Chalana aata nahi hai, aur aa jaate hain road pe!'], ['ad_bus_02', 'Abeee! Dekh ke chalaaaa!']],
-  crash: [['ad_crash_01', 'Chalo, kam se kam iss baar police ne nahi pakda.']],
-  pothole: [['ad_pothole_01', 'Yeh development dekh ke toh meri rooh kaanp jaati hai.']],
-  puddle: [['ad_puddle_01', 'Yaar, kya development kar rahe ho, kasam se!']],
+  bus: [['ad_bus_01', 'Chalana aata nahi hai, aur aa jaate hain road pe!'], ['ad_bus_02', 'Abeee! Dekh ke chalaaaa!'],
+    ['ad_bus_03', 'Arre bhai, side de! Bus hai toh kya, road tere baap ki hai?']],
+  crash: [['ad_crash_01', 'Chalo, kam se kam iss baar police ne nahi pakda.'],
+    ['ad_crash_02', 'Arre kuch nahi hua, bas thodi si duniya ghoom rahi hai.'],
+    ['ad_crash_03', 'Koi baat nahi, gaadi pe pehle se itne dent hain. Ek aur sahi!'],
+    ['ad_crash_04', 'Aah! Meri kamar! Chalo, gaadi toh theek hai.']],
+  pothole: [['ad_pothole_01', 'Yeh development dekh ke toh meri rooh kaanp jaati hai.'],
+    ['ad_pothole_02', 'Yeh sadak hai ya oont ki sawaari?'],
+    ['ad_pothole_03', 'Chaand pe jaane ki kya zaroorat? Chaand ki zameen toh yahin hai!'],
+    ['ad_pothole_04', 'Haaye, meri ek-ek haddi bol rahi hai... development, development!']],
+  puddle: [['ad_puddle_01', 'Yaar, kya development kar rahe ho, kasam se!'],
+    ['ad_puddle_02', 'Chhee! Munh mein chala gaya! Yeh paani hai ya nagar nigam ka sharbat?'],
+    ['ad_puddle_03', 'Chalo, aaj nahaane ka jhanjhat khatam.'],
+    ['ad_puddle_04', 'Smart city hai bhai, swimming pool bhi free mein!']],
   jump: [['ad_jump_01', 'Aahaa! Light work!'], ['ad_jump_02', 'Redeem the codeee, sarrr!']],
-  barrier: [['ad_barrier_01', 'Yeh kya mazaak hai? Beech road pe!']],
+  barrier: [['ad_barrier_01', 'Yeh kya mazaak hai? Beech road pe!'],
+    ['ad_barrier_02', 'Kaun rakh gaya yeh yahan? Kal tak toh nahi tha!'],
+    ['ad_barrier_03', 'Waah! Ab road pe deewar bhi bana do. Poori Great Wall bana do!'],
+    ['ad_barrier_04', 'Har saal naya kaam, har saal naya khamba!']],
   close: [['ad_close_01', 'Abhi ek gunaah aur ho jaata!'], ['ad_close_02', 'Aaj toh bach gaya tu, beta.']],
-  gate: [['ad_gate_01', 'Aahaa... iske upar gaadi chadha doon?']],
-  deliver: [['ad_deliver_01', 'Yeh pakdo, aur meri jaan chhodo!']],
-  cust: [['ad_cust_01', 'Ajeeb rickshaw wala hai!']],
-  overCrash: [['ad_over_crash_01', 'Arre, yeh meri gaadi ruk kyun gayi? Lagta hai kisi ki nazar lag gayi.']],
-  overFuel: [['ad_over_fuel_01', 'Ab dhakka dena padega, yaar.']],
-  best: [],
+  gate: [['ad_gate_01', 'Aahaa... iske upar gaadi chadha doon?'],
+    ['ad_gate_02', 'Lagta hai yahi ghar hai. Ya shaayad agla waala... koi nahi, yahi sahi.'],
+    ['ad_gate_03', 'Brake toh hai nahi, toh rukne ka sawaal hi nahi uthta.'],
+    ['ad_gate_04', 'Aunty ji, tiffin pakdo! Main rukne waala nahi hoon.']],
+  deliver: [['ad_deliver_01', 'Yeh pakdo, aur meri jaan chhodo!'],
+    ['ad_deliver_02', 'Lo, garma garam khaana! Waise ab tak thanda ho gaya hoga.'],
+    ['ad_deliver_03', 'Catch! Arre waah, kya catch hai aunty!'],
+    ['ad_deliver_04', 'Tip online bhej dena, number wahi hai.'],
+    ['ad_deliver_05', 'Dabba pahunch gaya. Ab daal giri hai toh meri galti nahi hai.']],
+  cust: [['ad_cust_01', 'Ajeeb rickshaw wala hai!'],
+    ['ad_cust_02', 'Arre ruko, chhutta toh le ja!'],
+    ['ad_cust_03', 'Saari daal gira di! Ek star doongi, ek star!'],
+    ['ad_cust_04', 'Haaye! Mere gamle pe chadha diya!'],
+    ['ad_cust_05', 'Tumhari mummy ko phone karoongi main!'],
+    ['ad_cust_06', 'Sharma ji ka beta hota toh ruk ke deta!']],
+  overCrash: [['ad_over_crash_01', 'Arre, yeh meri gaadi ruk kyun gayi? Lagta hai kisi ki nazar lag gayi.'],
+    ['ad_over_crash_02', 'Zindagi bhi auto jaisi hai yaar, kabhi bhi ruk jaati hai.'],
+    ['ad_over_crash_03', 'Chalo, achha hua. Waise bhi neend aa rahi thi.']],
+  overFuel: [['ad_over_fuel_01', 'Ab dhakka dena padega, yaar.'],
+    ['ad_over_fuel_02', 'Koi hai? Bhaiya, zara dhakka laga do, chai pilaunga!'],
+    ['ad_over_fuel_03', 'Petrol bhi khatam, ganne ka juice bhi khatam. Aaj ka din hi kharaab hai.']],
+  best: [['ad_best_01', 'Dekha? Bina chai piye bhi record tod diya!'],
+    ['ad_best_02', 'Record-vecord sab theek hai. Ab do ghante so jaata hoon.'],
+    ['ad_best_03', 'Aaj maa hoti toh kitna khush hoti... meter bhi chalta hota toh!'],
+    ['ad_best_04', 'Arre, itna toh main neend mein bhi kar leta hoon.'],
+    ['ad_best_05', 'Isko frame karwa ke rickshaw ke peeche chipka doonga!']],
   // his love songs to his auto (original lyrics)
   sing: [['ad_sing_01', '♪ Na brake hai, na meter hai... phir bhi tu sabse better hai! ♫'],
     ['ad_sing_02', '♪ O meri peeli rani, teri chaal mastaani... tu petrol pee ke chale, main chai pee ke! ♫'],
@@ -1099,7 +1136,7 @@ var LINES = {
 // pass in silence. Each moment: [importance 0-3, seconds before it may speak again, chance].
 // QUIET is how many seconds of silence a moment needs after the last line, by importance:
 // small moments wait a while, the delivery waits a little, crashes and the fuel warning never wait.
-// Only importance 3 may cut into a line; a delivery line that can't speak waits its turn briefly.
+// Nothing cuts into a line; a delivery or fuel warning that can't speak waits its turn briefly.
 var QUIET = [12, 8, 4, 0];
 var SAY = {
   start: [3, 0], lowfuel: [3, 0], crash: [3, 20],
@@ -1110,14 +1147,24 @@ var SAY = {
 };
 var Vo = {
   buf: {}, src: null,
-  load: function (id) {
-    if (!VOICE_ON || !Snd.ac || !window.fetch || id in this.buf) return;
+  q: [], busy: 0,
+  load: function (id, done) {
+    if (!VOICE_ON || !Snd.ac || !window.fetch || id in this.buf) { if (done) done(); return; }
     var self = this; self.buf[id] = null;
     fetch(VOICE_DIR + id + '.mp3').then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
       .then(function (b) { return new Promise(function (ok, no) { Snd.ac.decodeAudioData(b, ok, no); }); })
-      .then(function (a) { self.buf[id] = a; })['catch'](function () { /* no clip: the bubble still shows */ });
+      .then(function (a) { self.buf[id] = a; })['catch'](function () { /* no clip: the bubble still shows */ })
+      .then(function () { if (done) done(); });
   },
-  loadAll: function () { var self = this; Object.keys(LINES).forEach(function (k) { LINES[k].forEach(function (l) { self.load(l[0]); }); }); },
+  // fetch the clips a few at a time, the round-start lines first, so a phone on mobile data isn't swamped
+  loadAll: function () {
+    var self = this, order = ['start', 'crash', 'overCrash', 'overFuel', 'best'];
+    if (!VOICE_ON || self.q.length || self.busy) return;
+    Object.keys(LINES).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    order.forEach(function (k) { (LINES[k] || []).forEach(function (l) { if (!(l[0] in self.buf)) self.q.push(l[0]); }); });
+    function next() { var id = self.q.shift(); if (!id) { self.busy--; return; } self.load(id, next); }
+    for (var i = 0; i < 3; i++) { self.busy++; next(); }
+  },
   play: function (id) {
     this.stop();
     if (!VOICE_ON || !Snd.on || !Snd.ac) return 0;
@@ -1125,10 +1172,13 @@ var Vo = {
     try {
       var s = Snd.ac.createBufferSource(), g = Snd.ac.createGain();
       g.gain.value = 0.9; s.buffer = b; s.connect(g); g.connect(Snd.ac.destination); s.start(); this.src = s;
+      this.duck(true); var self = this; s.onended = function () { if (self.src === s) { self.src = null; self.duck(false); } };
       return b.duration;
     } catch (e) { return 0; }
   },
-  stop: function () { if (this.src) { try { this.src.stop(); } catch (e) { /* already done */ } this.src = null; } }
+  stop: function () { if (this.src) { try { this.src.stop(); } catch (e) { /* already done */ } this.src = null; this.duck(false); } },
+  // the engine and effects step back a little while he talks
+  duck: function (on) { if (Snd.m) Snd.m.gain.setTargetAtTime(on ? 0.26 : 0.45, Snd.ac.currentTime, 0.08); }
 };
 var sayEl = $('say'), sayNow = null, sayW = 200, sayH = 50, sayNext = {}, sayBags = {}, sayLast = {}, sayGapT = -9, sayAfter = null, sayLastEv = null;
 var singT = 0, singAt = 24;
@@ -1143,9 +1193,10 @@ function say(ev, follow) {
   var cfg = SAY[ev] || [1, 0], pri = cfg[0];
   if (mode !== 'play' || !LINES[ev] || !LINES[ev].length) return false;
   if (sayNext[ev] > playT) return false;
-  if (sayNow && pri === 3 && sayNow.pri < 3) sayAfter = null;   // a crash cuts in: forget what was waiting
-  if (sayNow && (pri < 3 || sayNow.pri >= 3)) {
-    if (pri === 2 && !sayAfter && (!cfg[2] || Math.random() < cfg[2])) sayAfter = { ev: ev, until: playT + sayNow.left + 1.5 };
+  // never talk over himself: a recorded line that gets cut off mid-word sounds broken.
+  // While he talks, a delivery or the fuel warning waits its turn; anything else (a crash too) passes.
+  if (sayNow) {
+    if ((pri === 2 || ev === 'lowfuel') && !sayAfter && (!cfg[2] || Math.random() < cfg[2])) sayAfter = { ev: ev, until: playT + sayNow.left + 1.5 };
     return false;
   }
   if (!follow && !sayNow && playT - sayGapT < QUIET[pri]) return false;

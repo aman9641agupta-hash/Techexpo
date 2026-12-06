@@ -4,11 +4,11 @@
 
 **Export:** MP3, mono, 32 kbps. Save each clip **named after its id**, for example `ad_start_01.mp3`. Put all the files in `games/auto-dash/voice/`.
 
-The game shows every line as a speech bubble, so a clip you haven't recorded yet just shows the bubble silently.
+The game shows every line as a speech bubble too, so the jokes land even with sound off.
 
 ---
 
-## 👨 Voice 1: Auto driver (29 lines)
+## 👨 Voice 1: Auto driver (64 lines)
 
 **Voice:** male, 35–45. A lazy, sleepy, carefree desi auto driver with a thick street accent. Nothing scares him and nothing excites him much.
 
@@ -45,6 +45,43 @@ The game shows every line as a speech bubble, so a clip you haven't recorded yet
 | `ad_over_crash_01` | [puzzled, then superstitious] Arre, yeh meri gaadi ruk kyun gayi? [pause] Lagta hai kisi ki nazar lag gayi. |
 | `ad_over_fuel_01` | [long sigh, defeated] Ab dhakka dena padega, yaar. |
 
+**Added with your recordings** (32 lines, recorded with your own tags; text typed up from the clips):
+
+| id | Line |
+|---|---|
+| `ad_barrier_02` | Kaun rakh gaya yeh yahan? Kal tak toh nahi tha! |
+| `ad_barrier_03` | Waah! Ab road pe deewar bhi bana do. Poori Great Wall bana do! |
+| `ad_barrier_04` | Har saal naya kaam, har saal naya khamba! |
+| `ad_best_01` | Dekha? Bina chai piye bhi record tod diya! |
+| `ad_best_02` | Record-vecord sab theek hai. Ab do ghante so jaata hoon. |
+| `ad_best_03` | Aaj maa hoti toh kitna khush hoti... meter bhi chalta hota toh! |
+| `ad_best_04` | Arre, itna toh main neend mein bhi kar leta hoon. |
+| `ad_best_05` | Isko frame karwa ke rickshaw ke peeche chipka doonga! |
+| `ad_bus_03` | Arre bhai, side de! Bus hai toh kya, road tere baap ki hai? |
+| `ad_combo_02` | Ek, do, teen... arre sab aa jao, jagah bahut hai! |
+| `ad_combo_03` | Aaj toh bumper kamaai hai! Chalo chalo chalo! |
+| `ad_combo_04` | Yeh auto hai ya railway ka general dabba? |
+| `ad_crash_02` | Arre kuch nahi hua, bas thodi si duniya ghoom rahi hai. |
+| `ad_crash_03` | Koi baat nahi, gaadi pe pehle se itne dent hain. Ek aur sahi! |
+| `ad_crash_04` | Aah! Meri kamar! Chalo, gaadi toh theek hai. |
+| `ad_deliver_02` | Lo, garma garam khaana! Waise ab tak thanda ho gaya hoga. |
+| `ad_deliver_03` | Catch! Arre waah, kya catch hai aunty! |
+| `ad_deliver_04` | Tip online bhej dena, number wahi hai. |
+| `ad_deliver_05` | Dabba pahunch gaya. Ab daal giri hai toh meri galti nahi hai. |
+| `ad_gate_02` | Lagta hai yahi ghar hai. Ya shaayad agla waala... koi nahi, yahi sahi. |
+| `ad_gate_03` | Brake toh hai nahi, toh rukne ka sawaal hi nahi uthta. |
+| `ad_gate_04` | Aunty ji, tiffin pakdo! Main rukne waala nahi hoon. |
+| `ad_over_crash_02` | Zindagi bhi auto jaisi hai yaar, kabhi bhi ruk jaati hai. |
+| `ad_over_crash_03` | Chalo, achha hua. Waise bhi neend aa rahi thi. |
+| `ad_over_fuel_02` | Koi hai? Bhaiya, zara dhakka laga do, chai pilaunga! |
+| `ad_over_fuel_03` | Petrol bhi khatam, ganne ka juice bhi khatam. Aaj ka din hi kharaab hai. |
+| `ad_pothole_02` | Yeh sadak hai ya oont ki sawaari? |
+| `ad_pothole_03` | Chaand pe jaane ki kya zaroorat? Chaand ki zameen toh yahin hai! |
+| `ad_pothole_04` | Haaye, meri ek-ek haddi bol rahi hai... development, development! |
+| `ad_puddle_02` | Chhee! Munh mein chala gaya! Yeh paani hai ya nagar nigam ka sharbat? |
+| `ad_puddle_03` | Chalo, aaj nahaane ka jhanjhat khatam. |
+| `ad_puddle_04` | Smart city hai bhai, swimming pool bhi free mein! |
+
 **Same driver, heavier Indian-English accent** for these two (add "strong Indian-English accent" to the voice prompt, or just exaggerate the "sarrr"):
 
 | id | Line to paste |
@@ -72,22 +109,23 @@ Use the same driver voice.
 
 ---
 
-## 👩 Voice 2: Customer aunty (1 line)
+## 👩 Voice 2: Customer aunty (6 lines)
 
 **Voice:** female, 40s–50s. A sharp, judgy aunty in a pink saree, unimpressed by everything.
 
 | id | Line to paste |
 |---|---|
 | `ad_cust_01` | [bewildered, shouting after him] Ajeeb rickshaw wala hai! |
+| `ad_cust_02` | Arre ruko, chhutta toh le ja! |
+| `ad_cust_03` | Saari daal gira di! Ek star doongi, ek star! |
+| `ad_cust_04` | Haaye! Mere gamle pe chadha diya! |
+| `ad_cust_05` | Tumhari mummy ko phone karoongi main! |
+| `ad_cust_06` | Sharma ji ka beta hota toh ruk ke deta! |
 
 ---
 
-## ✍️ Still to write (the game is ready for these)
+## ✅ Status
 
-The ids continue from what's already there.
+All 76 lines are recorded and in the game (`games/auto-dash/voice/`), and the voice is on.
 
-| Moment | What happens on screen | Next id |
-|---|---|---|
-| **New best score** | A green "New best!" sticker pops up on the score card, and his quote shows under it. | `ad_best_01` |
-| **More of any moment above** | More lines for a moment means less repetition. The crash, pothole, puddle, gate, delivery, barrier and combo moments have only one line each. | `ad_crash_02`, `ad_pothole_02` … |
-| **More customer shouts** | She shouts as he zooms through the delivery gate without stopping. | `ad_cust_02` |
+To add a line later: record it, name the file with the next id for its moment (for example `ad_tiffin_04.mp3`), put it in `games/auto-dash/voice/`, add it to `LINES` in `src/auto-dash.html`, and run `python3 tools/build.py`.
