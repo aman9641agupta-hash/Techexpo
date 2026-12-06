@@ -1048,7 +1048,7 @@ function deliver(o) {
   popMid('Delivered! +' + bonus, 'big');
   if (n >= 6) setTimeout(function () { popMid(n >= 12 ? 'Shaandaar!' : 'Wah wah!', 'huge', -50); }, 250);
   confetti(RM ? 16 : 36); Snd.deliver(); buzz(30);
-  if (say('deliver')) sayAfter = 'cust'; else say('cust');
+  say('deliver');
   for (var i = 0; i < Math.min(n, 6); i++) part({ k: 'tifly', x: pl.x, y: 2.5 + i * 0.2, s: dist, vx: (4.6 - pl.x) / 0.6, vy: 5, vs: 2.5, life: 0.6, size: 0.5, g: 14, rot: 0 });
 }
 function nearMiss(o) { scoreF += 15; pop3('Close one! +15', pl.x, 3.2, 0, 'gold'); Snd.whoosh(); say('close'); }
@@ -1095,11 +1095,18 @@ var LINES = {
     ['ad_sing_05', '♪ Duniya bole dhakka maar, main bolun pyaar... meri auto, tu hi mera parivaar! ♫'],
     ['ad_sing_06', '♪ Chaand bhi dekhe, sooraj bhi dekhe... jab meri auto bole pom pom! ♫']]
 };
-// [importance (a more important line may cut in), seconds before the moment may speak again, chance]
+// How chatty he is. He should feel like a character, not a commentator, so most moments
+// pass in silence. Each moment: [importance 0-3, seconds before it may speak again, chance].
+// QUIET is how many seconds of silence a moment needs after the last line, by importance:
+// small moments wait a while, the delivery waits a little, crashes and the fuel warning never wait.
+// Only importance 3 may cut into a line; a delivery line that can't speak waits its turn briefly.
+var QUIET = [12, 8, 4, 0];
 var SAY = {
-  start: [2, 0], tiffin: [0, 9, 0.3], combo: [1, 10], petrol: [1, 6], lowfuel: [3, 0], cow: [2, 6], bus: [2, 7], barrier: [1, 8],
-  crash: [3, 0], pothole: [1, 7], puddle: [1, 7], jump: [1, 8, 0.5], close: [2, 5], gate: [2, 0], deliver: [2, 0],
-  cust: [2, 0], sing: [0, 0]
+  start: [3, 0], lowfuel: [3, 0], crash: [3, 20],
+  deliver: [2, 40, 0.8], cust: [2, 0], gate: [1, 50, 0.6],
+  cow: [1, 20, 0.7], bus: [1, 25, 0.6], barrier: [1, 25, 0.5], close: [1, 20, 0.6], combo: [1, 30, 0.6],
+  petrol: [1, 25, 0.6], pothole: [1, 30, 0.5], puddle: [1, 30, 0.5],
+  tiffin: [0, 30, 0.25], jump: [0, 30, 0.4], sing: [0, 0]
 };
 var Vo = {
   buf: {}, src: null,
@@ -1123,7 +1130,7 @@ var Vo = {
   },
   stop: function () { if (this.src) { try { this.src.stop(); } catch (e) { /* already done */ } this.src = null; } }
 };
-var sayEl = $('say'), sayNow = null, sayW = 200, sayH = 50, sayNext = {}, sayBags = {}, sayLast = {}, sayGapT = -9, sayAfter = null;
+var sayEl = $('say'), sayNow = null, sayW = 200, sayH = 50, sayNext = {}, sayBags = {}, sayLast = {}, sayGapT = -9, sayAfter = null, sayLastEv = null;
 var singT = 0, singAt = 24;
 function linePick(ev) {
   var L = LINES[ev]; if (!L || !L.length) return null;
@@ -1131,15 +1138,21 @@ function linePick(ev) {
   if (!b || !b.length) { b = sayBags[ev] = shuffle(L.slice()); if (b.length > 1 && b[b.length - 1] === sayLast[ev]) { var q = b[0]; b[0] = b[b.length - 1]; b[b.length - 1] = q; } }
   return (sayLast[ev] = b.pop());
 }
-function say(ev) {
-  var cfg = SAY[ev] || [1, 0];
+// follow: this line answers the one just said (the customer after the delivery), so it skips the quiet time
+function say(ev, follow) {
+  var cfg = SAY[ev] || [1, 0], pri = cfg[0];
   if (mode !== 'play' || !LINES[ev] || !LINES[ev].length) return false;
   if (sayNext[ev] > playT) return false;
-  if (sayNow && cfg[0] <= sayNow.pri) { if (cfg[0] >= 2 && !cfg[1] && !sayAfter) sayAfter = ev; return false; }
-  if (!sayNow && cfg[0] < 2 && playT - sayGapT < 1.2) return false;   // a little breathing room between small lines
-  if (cfg[2] && Math.random() > cfg[2]) return false;
+  if (sayNow && pri === 3 && sayNow.pri < 3) sayAfter = null;   // a crash cuts in: forget what was waiting
+  if (sayNow && (pri < 3 || sayNow.pri >= 3)) {
+    if (pri === 2 && !sayAfter && (!cfg[2] || Math.random() < cfg[2])) sayAfter = { ev: ev, until: playT + sayNow.left + 1.5 };
+    return false;
+  }
+  if (!follow && !sayNow && playT - sayGapT < QUIET[pri]) return false;
+  if (!follow && pri < 3 && ev === sayLastEv) return false;   // never the same moment twice running
+  if (!follow && cfg[2] && Math.random() > cfg[2]) return false;
   var line = linePick(ev);
-  sayNext[ev] = playT + cfg[1];
+  sayNext[ev] = playT + cfg[1] * (LINES[ev].length === 1 ? 2 : 1); sayLastEv = ev;   // a moment with one line repeats less
   var dur = clamp(1.1 + line[1].split(/\s+/).length * 0.3, 1.9, ev === 'sing' ? 5 : 4), vd = Vo.play(line[0]);
   if (vd) dur = Math.max(dur, vd + 0.35);
   sayNow = { ev: ev, pri: cfg[0], left: dur };
@@ -1147,13 +1160,14 @@ function say(ev) {
   sayEl.className = 'show' + (ev === 'sing' ? ' sing' : ev === 'cust' ? ' cust' : '');
   sayW = sayEl.offsetWidth || 200; sayH = sayEl.offsetHeight || 50;
   sayPlace();
+  if (ev === 'deliver') sayAfter = { ev: 'cust', until: playT + dur + 3 };   // the aunty answers him
   return true;
 }
 function sayStop() { if (sayNow) sayGapT = playT; sayNow = null; sayEl.className = ''; Vo.stop(); }
 function sayUpdate(dt) {
   if (!sayNow) return;
   sayNow.left -= dt;
-  if (sayNow.left <= 0) { sayStop(); if (sayAfter) { var q = sayAfter; sayAfter = null; say(q); } }
+  if (sayNow.left <= 0) { sayStop(); if (sayAfter) { var q = sayAfter; sayAfter = null; if (playT <= q.until) say(q.ev, true); } }
 }
 function sayPlace() {
   if (!sayNow) return;
@@ -1192,7 +1206,7 @@ function startGame() {
   hud = { score: -1, m: -1, fuel: -1, tif: -1, low: null, banner: null };
   updateHearts(); hint(steerTaught ? '' : 'Swipe or tap to steer');
   popsEl.innerHTML = '';
-  sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; singT = 0; singAt = rnd(20, 26);
+  sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; sayLastEv = null; singT = 0; singAt = rnd(20, 26);
   say('start');
 }
 function endGame(reason) {

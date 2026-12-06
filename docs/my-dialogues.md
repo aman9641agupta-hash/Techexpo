@@ -23,6 +23,14 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 
 **To add or change a line:** edit the `LINES` list in `src/auto-dash.html`.
 
+**How often he talks:** he's a character, not a commentator, so most moments pass in silence.
+- He speaks about once every 10–15 seconds.
+- Small moments need 12 seconds of quiet first. Only a crash or the low-fuel warning can cut in.
+- The same moment never speaks twice in a row.
+- A moment with only one line waits twice as long before repeating, so writing more lines for a moment makes him more varied.
+
+The `QUIET` and `SAY` settings next to `LINES` control all this.
+
 **Still to write:**
 - a new best score (`best`). Until then, a new best shows the normal round-over line.
 
