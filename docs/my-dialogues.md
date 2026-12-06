@@ -121,6 +121,11 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_close_02`** · 👨 Male, lazy carefree auto driver
 > [menacing, filmy villain] Aaj toh bach gaya tu, beta.
 
+### 13. Delivery gate comes into view (a few seconds before reaching it)
+
+**`ad_gate_01`** · 👨 Male, lazy carefree auto driver
+> [mischievous] Aahaa... iske upar gaadi chadha doon?
+
 ### 14. Delivered (drives through the gate, all tiffins handed over)
 
 **`ad_deliver_01`** · 👨 Male, lazy carefree auto driver
