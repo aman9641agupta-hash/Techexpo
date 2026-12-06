@@ -165,6 +165,11 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 **`ad_barrier_01`** · 👨 Male, lazy carefree auto driver
 > [annoyed, disbelieving] Yeh kya mazaak hai? Beech road pe!
 
+### 16. Round over: out of lives (third crash; shows on the score card)
+
+**`ad_over_crash_01`** · 👨 Male, lazy carefree auto driver
+> [puzzled, then superstitious] Arre, yeh meri gaadi ruk kyun gayi? [pause] Lagta hai kisi ki nazar lag gayi.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
