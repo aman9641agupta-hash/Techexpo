@@ -24,10 +24,7 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 **To add or change a line:** edit the `LINES` list in `src/auto-dash.html`.
 
 **Still to write:**
-- the customer shouting as you zoom past (`cust`);
-- what he says when the round ends (`overCrash`, `overFuel`);
-- a new best score (`best`);
-- the song lyrics (`sing`; for now he hums *"La la laa..."*).
+- a new best score (`best`). Until then, a new best shows the normal round-over line.
 
 ## Voices
 
@@ -175,11 +172,29 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 **`ad_over_fuel_01`** · 👨 Male, lazy carefree auto driver
 > [long sigh, defeated] Ab dhakka dena padega, yaar.
 
-### 🎵 Driver sings while driving (to do)
+### 🎵 Driver sings to his auto (after 20–30 seconds without crashing; a crash cuts him off)
 
-Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
+These are original lyrics in a 90s filmy love-song style. He sings to his auto as if it's his heroine.
 
-- Use original lyrics only, never real Bollywood songs, because of copyright.
-- Voice option: ElevenLabs v3 with `[sings]` or `[hums]`, 1–2 short lines each.
-- Music option: a short original "auto radio" filmy instrumental from a music generator, used as background music.
-- Lyrics: **to write**.
+Tips for ElevenLabs:
+- Start each line with `[sings]`.
+- If v3 speaks it flat instead of singing, try `[singing softly]` or `[humming, then singing]`.
+- Slightly off-key is fine. He's an auto driver, not Kishore Kumar.
+
+**`ad_sing_01`** · 👨 Male, lazy carefree auto driver
+> [sings, dreamy, slightly off-key] Na brake hai, na meter hai... phir bhi tu sabse better hai!
+
+**`ad_sing_02`** · 👨 Male, lazy carefree auto driver
+> [sings, romantic, dramatic] O meri peeli rani, teri chaal mastaani... tu petrol pee ke chale, main chai pee ke!
+
+**`ad_sing_03`** · 👨 Male, lazy carefree auto driver
+> [sings, filmy, full of feeling] O meri auto, tu hi meri jaan... teen pahiyon pe chale mera armaan!
+
+**`ad_sing_04`** · 👨 Male, lazy carefree auto driver
+> [sings, swaying] Gaddhe mein bhi tu, chhapaak mein bhi tu... har signal pe yaad aaye bas tu!
+
+**`ad_sing_05`** · 👨 Male, lazy carefree auto driver
+> [sings, emotional, over the top] Duniya bole dhakka maar, main bolun pyaar... meri auto, tu hi mera parivaar!
+
+**`ad_sing_06`** · 👨 Male, lazy carefree auto driver
+> [sings, building up, then honks] Chaand bhi dekhe, sooraj bhi dekhe... jab meri auto bole pom pom!

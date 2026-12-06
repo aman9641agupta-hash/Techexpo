@@ -913,13 +913,17 @@ var LINES = {
   close: [['ad_close_01', 'Abhi ek gunaah aur ho jaata!'], ['ad_close_02', 'Aaj toh bach gaya tu, beta.']],
   gate: [['ad_gate_01', 'Aahaa... iske upar gaadi chadha doon?']],
   deliver: [['ad_deliver_01', 'Yeh pakdo, aur meri jaan chhodo!']],
-  // still to write: the customer shouting as he zooms past, the round ending, a new best
   cust: [['ad_cust_01', 'Ajeeb rickshaw wala hai!']],
   overCrash: [['ad_over_crash_01', 'Arre, yeh meri gaadi ruk kyun gayi? Lagta hai kisi ki nazar lag gayi.']],
   overFuel: [['ad_over_fuel_01', 'Ab dhakka dena padega, yaar.']],
   best: [],
-  // placeholder hum until the song lyrics are written
-  sing: [['ad_sing_01', '♪ La la laa... la la laa... ♫']]
+  // his love songs to his auto (original lyrics)
+  sing: [['ad_sing_01', '♪ Na brake hai, na meter hai... phir bhi tu sabse better hai! ♫'],
+    ['ad_sing_02', '♪ O meri peeli rani, teri chaal mastaani... tu petrol pee ke chale, main chai pee ke! ♫'],
+    ['ad_sing_03', '♪ O meri auto, tu hi meri jaan... teen pahiyon pe chale mera armaan! ♫'],
+    ['ad_sing_04', '♪ Gaddhe mein bhi tu, chhapaak mein bhi tu... har signal pe yaad aaye bas tu! ♫'],
+    ['ad_sing_05', '♪ Duniya bole dhakka maar, main bolun pyaar... meri auto, tu hi mera parivaar! ♫'],
+    ['ad_sing_06', '♪ Chaand bhi dekhe, sooraj bhi dekhe... jab meri auto bole pom pom! ♫']]
 };
 // [importance (a more important line may cut in), seconds before the moment may speak again, chance]
 var SAY = {
@@ -966,7 +970,7 @@ function say(ev) {
   if (cfg[2] && Math.random() > cfg[2]) return false;
   var line = linePick(ev);
   sayNext[ev] = playT + cfg[1];
-  var dur = clamp(1.1 + line[1].split(/\s+/).length * 0.3, 1.9, 4), vd = Vo.play(line[0]);
+  var dur = clamp(1.1 + line[1].split(/\s+/).length * 0.3, 1.9, ev === 'sing' ? 5 : 4), vd = Vo.play(line[0]);
   if (vd) dur = Math.max(dur, vd + 0.35);
   sayNow = { ev: ev, pri: cfg[0], left: dur };
   sayEl.textContent = line[1];
@@ -983,7 +987,8 @@ function sayUpdate(dt) {
 }
 function sayPlace() {
   if (!sayNow) return;
-  var p = sayNow.ev === 'cust' ? { x: W * 0.72, y: H * 0.62 } : R.project(pl.x, 0, 1.5);
+  var p = R.project(pl.x, 0, 1.5);
+  if (p && sayNow.ev === 'cust') p = { x: W * 0.7, y: p.y };   // she shouts from the right side of the road
   if (!p) return;
   var cx = clamp(p.x, sayW / 2 + 8, W - sayW / 2 - 8), tx = clamp(p.x - cx + sayW / 2, 20, sayW - 20);
   var top = Math.min(p.y + 16, H - sayH - (hintTxt ? 84 : 14));
