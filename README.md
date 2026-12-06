@@ -14,7 +14,7 @@ window.parent.postMessage({ type: 'bello-game-over', game: 'GAME-ID', score: SCO
 |---|------|----|--------|
 | 1 | ☕ Chai Pour | `chai-pour` | [games/chai-pour/index.html](games/chai-pour/index.html) |
 | 2 | 🔥 Tandoor Timing | `tandoor-timing` | to do |
-| 3 | 🍽️ Thali Stack | `thali-stack` | to do |
+| 3 | 🍽️ Thali Stack (3D) | `thali-stack` | [games/thali-stack/index.html](games/thali-stack/index.html) |
 | 4 | 🥟 Momo Catch | `momo-catch` | to do |
 | 5 | 🥙 Gol Gappa Rush | `gol-gappa-rush` | to do |
 | 6 | 🌶️ Spice Sort | `spice-sort` | to do |

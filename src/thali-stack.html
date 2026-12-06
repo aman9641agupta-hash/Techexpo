@@ -1,0 +1,740 @@
+<!-- bello-game
+id: thali-stack
+name: Thali Stack
+tagline: Stack the thalis sky-high, but keep the waiter calm!
+emoji: 🍽️
+round: 45–120 seconds
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fbe2bf">
+<meta name="color-scheme" content="light">
+<title>Thali Stack · bello</title>
+<style>
+*{box-sizing:border-box}
+:root{--ol:2px 2px 0 #3a2216,-2px 2px 0 #3a2216,2px -2px 0 #3a2216,-2px -2px 0 #3a2216,0 3px 0 #3a2216,0 -2px 0 #3a2216,2px 0 0 #3a2216,-2px 0 0 #3a2216}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1a12}
+body{display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#6b4a3a 0%,#2a1a12 75%);
+  font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:#4a2a18;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-text-size-adjust:100%}
+#app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;overflow:hidden;background:#fbe2bf;box-shadow:0 0 80px rgba(0,0,0,.55)}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+
+#hud{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud.show{opacity:1}
+.mid{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);text-align:center}
+#score{font-weight:900;font-size:46px;line-height:1.05;color:#fff4e0;text-shadow:var(--ol),0 6px 12px rgba(40,15,5,.3);font-variant-numeric:tabular-nums}
+#height{display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:4px 12px;border-radius:999px;background:rgba(40,18,8,.55);color:#fff4e0;font-weight:900;font-size:15px}
+#streak{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%) scale(.6);opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);
+  padding:5px 14px;border-radius:999px;background:#f2b43c;color:#5a3410;font-weight:900;font-size:16px;box-shadow:0 3px 0 #b77f1c;white-space:nowrap}
+#streak.show{opacity:1;transform:translateX(-50%) scale(1)}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;
+  background:rgba(40,18,8,.62);color:#fff4e0;font-weight:900;font-size:19px;white-space:nowrap;opacity:0;transition:opacity .3s}
+#hint.show{opacity:1;animation:nudge 1.2s ease-in-out infinite}
+#pops{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.pop{position:absolute;font-weight:900;font-size:24px;color:#fff4e0;white-space:nowrap;text-shadow:var(--ol);animation:popup 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
+.pop.gold{color:#ffd36b;font-size:30px}.pop.mint{color:#b4f2d6}.pop.bad{color:#ffd3c6;font-size:30px}
+.pop.huge{font-size:42px;color:#fff4e0;animation-duration:1.4s}
+
+.screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+.screen.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
+#title{justify-content:space-between}
+.logo{margin:6px 0 0;padding:0 46px;font-weight:900;font-size:clamp(34px,11vw,56px);line-height:1;color:#fff4e0;
+  text-shadow:0 3px 0 #a14b2b,0 6px 0 #7a3519,0 12px 20px rgba(0,0,0,.3);animation:bob 3.2s ease-in-out infinite}
+.logo b{color:#f2b43c}
+.tag{margin:8px 0 0;font-weight:800;font-size:17px;line-height:1.3;color:#fff4e0;text-shadow:var(--ol)}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
+.how{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(40,18,8,.62);
+  font-weight:800;font-size:16px;color:#fff4e0;white-space:nowrap}
+.best{font-weight:800;font-size:15px;color:#fff4e0;text-shadow:var(--ol)}
+.best:empty{display:none}
+.small{font-weight:800;font-size:12px;letter-spacing:.4px;color:#fff4e0;text-shadow:0 1px 0 rgba(40,15,5,.8),0 0 6px rgba(40,15,5,.6)}
+.big{appearance:none;-webkit-appearance:none;border:0;font-weight:900;font-size:25px;color:#fff8ec;
+  background:linear-gradient(#e8845a,#c8603a 60%,#b85430);padding:16px 40px;border-radius:999px;min-width:230px;min-height:64px;
+  box-shadow:0 6px 0 #8f3d22,0 14px 24px rgba(40,12,2,.45),inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 2px 0 rgba(110,35,10,.55);transition:transform .08s ease,box-shadow .08s ease}
+.big.pulse{animation:pulse 1.7s ease-in-out infinite}
+.big:active{transform:translateY(5px) scale(.98);box-shadow:0 1px 0 #8f3d22,0 6px 12px rgba(40,12,2,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+.big:focus-visible{outline:4px solid #f2b43c;outline-offset:4px}
+#over,#pause{justify-content:center;background:rgba(28,12,6,.4)}
+.card{width:min(330px,100%);padding:22px 22px 24px;border-radius:30px;color:#4a2a18;background:linear-gradient(#fffaf0,#f7e4c4);
+  box-shadow:0 8px 0 #d6b182,0 26px 50px rgba(20,6,0,.55),inset 0 2px 0 #fff;transform:translateY(34px) scale(.9);transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+.screen.show .card{transform:none}
+#over{justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(rgba(28,12,6,0) 30%,rgba(28,12,6,.45))}
+.ohead{font-weight:900;font-size:29px;color:#c8603a;text-shadow:0 2px 0 #fbd9b8}
+.stars{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
+.stars svg{width:44px;height:44px;overflow:visible}
+.stars path{fill:#ecd5b0;stroke:#c9a06a;stroke-width:2.5;stroke-linejoin:round}
+.stars .on path{fill:#f2b43c;stroke:#a8700f}
+.stars .on{animation:starpop .55s cubic-bezier(.2,1.8,.4,1) both}
+.slabel{margin-top:4px;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a0714a}
+.score{font-weight:900;font-size:58px;line-height:1.02;font-variant-numeric:tabular-nums}
+.newbest{display:inline-block;margin:2px 0 4px;padding:4px 12px;border-radius:999px;background:#8fd3b6;color:#1d4a3a;font-weight:900;font-size:14px;transform:rotate(-3deg);box-shadow:0 3px 0 #5fa889}
+.newbest[hidden]{display:none}
+.obest{font-weight:800;font-size:16px;color:#7a4a2a}
+.stats{margin-top:4px;font-weight:700;font-size:14px;color:#a0714a}
+.line{margin:10px 4px 16px;font-weight:800;font-size:17px;line-height:1.3;color:#5a341e}
+.card .big{width:100%}
+#snd{position:absolute;z-index:10;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:48px;height:48px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,244,224,.94);box-shadow:0 4px 0 rgba(120,60,30,.55),0 8px 16px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+#snd:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,60,30,.55)}
+#snd svg{width:26px;height:26px;fill:none;stroke:#4a2a18;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#snd .spk{fill:#4a2a18}#snd .on{display:none}#snd.is-on .on{display:inline}#snd.is-on .off{display:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes popup{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-62%) scale(1.15);opacity:1}30%{transform:translate(-50%,-70%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+@keyframes nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-4px)}}
+@media (max-width:350px){.how{font-size:14px;padding:6px 12px}}
+@media (max-height:640px){.bottom{gap:8px}.big{min-height:56px;padding:12px 32px;font-size:22px}.tag{font-size:15px}.score{font-size:48px}.line{margin:6px 4px 12px}}
+@media (prefers-reduced-motion: reduce){.logo,.big.pulse,#hint.show{animation:none}.card{transition:none}.stars .on{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" role="img" aria-label="Thali Stack game"></canvas>
+
+  <div id="hud" aria-hidden="true">
+    <div class="mid"><div id="score">0</div><div id="height">0 thalis</div></div>
+    <div id="streak">Perfect ×2</div>
+    <div id="hint"></div>
+  </div>
+  <div id="pops"></div>
+
+  <button id="snd" aria-label="Sound off" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3.5 9.2h3.6l4.6-3.9v13.4l-4.6-3.9H3.5z"/><path class="on" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/><path class="off" d="M15.8 9.6l4.8 4.8m0-4.8l-4.8 4.8"/></svg>
+  </button>
+
+  <div id="title" class="screen show">
+    <div>
+      <h1 class="logo">Thali <b>Stack</b></h1>
+      <p class="tag">Stack the thalis sky-high,<br>but keep the waiter calm!</p>
+    </div>
+    <div class="bottom">
+      <div class="how">Tap to drop · Line it up for Perfect!</div>
+      <button id="play" class="big pulse">Tap to play</button>
+      <div class="best" id="tBest"></div>
+      <div class="small">A bello game · Play while you wait</div>
+    </div>
+  </div>
+
+  <div id="over" class="screen" aria-live="polite">
+    <div class="card">
+      <div class="ohead" id="oHead">Whoops, it slipped!</div>
+      <div class="stars" id="stars"></div>
+      <div class="slabel">Score</div>
+      <div class="score" id="oScore">0</div>
+      <div class="newbest" id="oNew" hidden>New best!</div>
+      <div class="obest">Best: <span id="oBest">0</span></div>
+      <div class="stats" id="oStats"></div>
+      <p class="line" id="oLine"></p>
+      <button id="again" class="big">Play again</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen">
+    <div class="card">
+      <div class="ohead">Paused</div>
+      <p class="line">The waiter is holding very, very still.</p>
+      <button id="resume" class="big">Tap to continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+//@@MINI3D@@
+
+/* =========================================================================
+   Thali Stack: a 3D stacking game. A thali slides left and right above the
+   tower; tap to drop it. Whatever hangs over the edge falls off, so the next
+   thali is narrower. Perfect drops keep the width (and grow it after a
+   streak). The waiter holding it all gets more nervous as it rises, and the
+   sky behind changes from the restaurant to kites, sunset and stars.
+   World: x = left/right (the swing axis), y = up, camera looks along -z.
+   ========================================================================= */
+
+var $ = function (id) { return document.getElementById(id); };
+var BEST_KEY = 'bello-thali-stack-best';
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(a) { return a[(Math.random() * a.length) | 0]; }
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function loadBest() { try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* storage blocked */ } }
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* unsupported */ } }
+
+var app = $('app'), cv = $('c');
+var R = Mini3D(cv);
+if (!R) {
+  document.querySelector('#title .how').textContent = 'Sorry, this phone can\'t show 3D games.';
+  $('play').hidden = true;
+  return;
+}
+
+/* ---------- palette ---------- */
+var C = {
+  cream: hex3('#fff4e0'), tur: hex3('#f2b43c'), terra: hex3('#c8603a'), chai: hex3('#7a4a2a'), mint: hex3('#8fd3b6'),
+  pink: hex3('#f4a6a0'), teal: hex3('#1f5a63'), dark: hex3('#2e2a2b'), white: hex3('#fbf3e8'), skin: hex3('#d99b6c'),
+  steel: hex3('#cdd5dd'), steelHi: hex3('#eef2f5'), brass: hex3('#e0b25a'), brassHi: hex3('#f3d48c'), green: hex3('#6fb36b'),
+  green2: hex3('#8ccc7c'), mari: hex3('#f39a2b'), lit: hex3('#ffd99a'), blue: hex3('#8fd0ea'), red: hex3('#d2553a'),
+  shadow: hex3('#3a2418'), ink: hex3('#3b3233'), wall: hex3('#eaa47c'), sky: hex3('#bfe5e0')
+};
+var HALF_PI = Math.PI / 2;
+
+/* ---------- geometry constants ---------- */
+// RANGE is wider than a full thali, so a careless drop at the end of the swing misses completely
+var W0 = 2.4, D = 2.0, PH = 0.42, RANGE = 2.75, TRAY_TOP = 3.42, EL = 0.3;
+
+/* ---------- primitive shapes and baked models ---------- */
+var PB = gBox(), PC = gCyl(1, 1, 16, true), PCONE = gCyl(0, 1, 12, true), PS = gSphere(12, 8, true), PSL = gSphere(7, 5, false), PD = gDisc(24);
+function bake(fn) { var b = new Builder(); fn(b); return R.mesh(b.g); }
+var BALL = R.mesh(PSL), CUBE = R.mesh(PB), DISC = R.mesh(PD), SPH = R.mesh(PS);
+
+// the foods: tray band colour, food colour and what is sprinkled on top
+var FOODS = [
+  { n: 'Dal', band: C.terra, top: hex3('#f2b43c'), g: 'speck', gc: [hex3('#d2553a'), C.green] },
+  { n: 'Rice', band: C.mint, top: hex3('#fff6e6'), g: 'grain', gc: [C.mari, hex3('#fffdf6')] },
+  { n: 'Sabzi', band: C.tur, top: hex3('#8ccc7c'), g: 'cube', gc: [C.mari, hex3('#f2d36b')] },
+  { n: 'Raita', band: C.teal, top: hex3('#f6f2e6'), g: 'disc', gc: [hex3('#b9dfa0'), C.green] },
+  { n: 'Gulab jamun', band: C.pink, top: hex3('#f7c08a'), g: 'jamun', gc: [hex3('#7a3a1e'), hex3('#8f4524')] },
+  { n: 'Paneer', band: hex3('#d9576b'), top: hex3('#e8956b'), g: 'cube', gc: [hex3('#fff4e0'), hex3('#fbe7c6')] }
+];
+
+// a thali tray of width w filled with one food; origin at the bottom centre
+function bakeThali(w, f, seed) {
+  var r = mulberry(seed), b = new Builder(), F = FOODS[f];
+  b.at(PB, C.steel, 0, 0.15, 0, w, 0.3, D);
+  b.at(PB, C.steelHi, 0, 0.315, 0, w, 0.05, D);
+  b.at(PB, F.band, 0, 0.14, D / 2 + 0.006, w, 0.1, 0.012);
+  b.at(PB, F.band, 0, 0.14, -D / 2 - 0.006, w, 0.1, 0.012);
+  b.at(PB, F.top, 0, 0.33, 0, Math.max(0.02, w - 0.12), 0.1, D - 0.12);
+  var n = Math.round(w * D * (F.g === 'jamun' ? 1.1 : 3.2)), hw = Math.max(0, w / 2 - 0.16), hd = D / 2 - 0.16;
+  for (var i = 0; i < n; i++) {
+    var x = (r() * 2 - 1) * hw, z = (r() * 2 - 1) * hd, c = F.gc[(r() * F.gc.length) | 0];
+    if (F.g === 'speck') b.at(PSL, c, x, 0.385, z, 0.06, 0.03, 0.06);
+    else if (F.g === 'grain') b.at(PB, c, x, 0.39, z, 0.14, 0.04, 0.05, r() * 3);
+    else if (F.g === 'cube') b.at(PB, c, x, 0.4, z, 0.13, 0.1, 0.13, r() * 3);
+    else if (F.g === 'disc') b.at(PC, c, x, 0.385, z, 0.1, 0.02, 0.1);
+    else if (F.g === 'jamun') { b.at(PS, c, x, 0.42, z, 0.17, 0.15, 0.17); b.at(PS, hex3('#c47a52'), x - 0.05, 0.5, z + 0.07, 0.04, 0.03, 0.04); }
+  }
+  return R.mesh(b.g);
+}
+
+// the waiter's brass tray
+var TRAY = bake(function (b) {
+  b.at(PB, C.brass, 0, TRAY_TOP - 0.07, 0, W0, 0.14, D);
+  b.at(PB, C.brassHi, 0, TRAY_TOP - 0.005, 0, W0 + 0.08, 0.04, D + 0.08);
+  [-1, 1].forEach(function (s) { b.at(PB, C.brass, s * (W0 / 2 + 0.16), TRAY_TOP - 0.05, 0, 0.12, 0.08, 0.7); });
+});
+
+// the waiter: body (static) and head (face is drawn live so it can react)
+var BODY = bake(function (b) {
+  b.at(PB, hex3('#4a3a3a'), -0.22, 0.55, 0, 0.3, 1.1, 0.32); b.at(PB, hex3('#4a3a3a'), 0.22, 0.55, 0, 0.3, 1.1, 0.32);
+  b.at(PB, C.dark, -0.22, 0.06, 0.08, 0.34, 0.12, 0.5); b.at(PB, C.dark, 0.22, 0.06, 0.08, 0.34, 0.12, 0.5);
+  b.at(PC, C.cream, 0, 1.55, 0, 0.56, 1.1, 0.42);
+  b.at(PC, C.cream, 0, 1.0, 0, 0.6, 0.18, 0.46);
+  b.at(PB, C.terra, 0, 1.68, 0.12, 0.98, 0.86, 0.36);
+  b.at(PB, C.cream, 0, 1.75, 0.31, 0.16, 0.74, 0.02);
+  for (var k = 0; k < 3; k++) b.at(PS, C.tur, 0, 1.95 - k * 0.22, 0.33, 0.045, 0.045, 0.03);
+  b.at(PB, C.tur, 0.3, 1.85, 0.31, 0.16, 0.05, 0.02);
+  b.at(PC, C.skin, 0, 2.18, 0, 0.16, 0.16, 0.16);
+  // arms up to the tray, with a towel over one arm
+  [-1, 1].forEach(function (s) {
+    b.at(PB, C.cream, s * 0.68, 2.3, 0, 0.24, 0.9, 0.26, 0, 0, s * -0.35);
+    b.at(PB, C.skin, s * 0.86, 2.95, 0, 0.18, 0.55, 0.2, 0, 0, s * -0.12);
+    b.at(PS, C.skin, s * 0.9, 3.24, 0, 0.16, 0.12, 0.16);
+  });
+  b.at(PB, C.white, -0.72, 2.1, 0.16, 0.34, 0.5, 0.04, 0, 0, 0.35);
+});
+var HEAD = bake(function (b) {
+  b.at(PS, C.skin, 0, 0, 0, 0.42, 0.44, 0.4);
+  b.at(PS, C.dark, 0, 0.17, -0.05, 0.43, 0.3, 0.41);
+  b.at(PS, C.skin, -0.41, 0, 0, 0.08, 0.12, 0.08); b.at(PS, C.skin, 0.41, 0, 0, 0.08, 0.12, 0.08);
+  b.at(PS, hex3('#c98858'), 0, -0.04, 0.4, 0.07, 0.07, 0.06);
+  b.at(PB, C.dark, -0.1, -0.13, 0.37, 0.18, 0.05, 0.05, 0, 0, 0.25); b.at(PB, C.dark, 0.1, -0.13, 0.37, 0.18, 0.05, 0.05, 0, 0, -0.25);
+  b.at(PS, hex3('#e98a7a'), -0.26, -0.08, 0.3, 0.08, 0.05, 0.03); b.at(PS, hex3('#e98a7a'), 0.26, -0.08, 0.3, 0.08, 0.05, 0.03);
+});
+
+/* ---------- the restaurant behind, and the sky above it ---------- */
+var ROOM = bake(function (b) {
+  // checked floor
+  for (var x = -15; x < 15; x += 1.5) for (var z = -7.5; z < 9; z += 1.5) {
+    b.at(PB, ((x + z) / 1.5) % 2 === 0 ? hex3('#f6e4c8') : hex3('#e9b48e'), x + 0.75, -0.05, z + 0.75, 1.5, 0.1, 1.5);
+  }
+  b.at(PB, hex3('#eed0ae'), 0, -0.13, 0, 400, 0.1, 400);
+  // back wall with arched windows
+  b.at(PB, C.wall, 0, 6, -7.75, 90, 12, 0.5);
+  b.at(PB, C.cream, 0, 12.1, -7.45, 90, 0.5, 0.5);
+  b.at(PB, hex3('#c8603a'), 0, 0.5, -7.45, 90, 1.0, 0.15);
+  for (var ax = -40; ax <= 40; ax += 4) {
+    b.at(PB, C.cream, ax, 4.3, -7.48, 2.4, 3.6, 0.04);
+    b.at(PC, C.cream, ax, 6.1, -7.48, 1.2, 0.04, 1.2, 0, HALF_PI);
+    b.at(PB, C.sky, ax, 4.3, -7.45, 2.0, 3.4, 0.04);
+    b.at(PC, C.sky, ax, 6.0, -7.45, 1.0, 0.04, 1.0, 0, HALF_PI);
+    b.at(PB, C.cream, ax, 4.6, -7.42, 0.08, 4.4, 0.03);
+    b.at(PB, C.cream, ax, 2.5, -7.3, 2.6, 0.12, 0.3);
+    b.at(PC, C.terra, ax - 0.6, 2.85, -7.3, 0.22, 0.5, 0.22); b.at(PSL, C.green, ax - 0.6, 3.25, -7.3, 0.35, 0.3, 0.35);
+    b.at(PC, C.terra, ax + 0.6, 2.85, -7.3, 0.22, 0.5, 0.22); b.at(PSL, C.green2, ax + 0.6, 3.25, -7.3, 0.35, 0.3, 0.35);
+  }
+  // hanging lanterns
+  [-6, 6].forEach(function (lx) {
+    b.at(PB, C.ink, lx, 10.6, -5, 0.03, 2.8, 0.03);
+    b.at(PC, C.terra, lx, 8.9, -5, 0.45, 0.7, 0.45); b.at(PC, C.lit, lx, 8.5, -5, 0.38, 0.12, 0.38); b.at(PCONE, C.terra, lx, 9.45, -5, 0.5, 0.4, 0.5);
+  });
+  // big plants in pots by the wall
+  [-9.5, 9.5].forEach(function (px) {
+    b.at(PC, C.terra, px, 0.6, -6, 0.6, 1.2, 0.6); b.at(PC, C.tur, px, 1.0, -6, 0.62, 0.12, 0.62);
+    b.at(PSL, C.green, px, 2.0, -6, 1.0, 1.1, 1.0); b.at(PSL, C.green2, px + 0.3, 2.8, -5.8, 0.7, 0.8, 0.7);
+  });
+});
+var BULB = R.mesh(gSphere(8, 6, true));
+var bulbs = [];
+for (var bi = 0; bi <= 28; bi++) { var bt = bi / 28; bulbs.push([-14 + bt * 28, 10.4 - Math.sin(bt * Math.PI * 3) * 0.0 - Math.abs(Math.sin(bt * Math.PI * 3)) * 0.9, -7.1, [C.lit, C.pink, C.mint, C.tur][bi % 4]]); }
+var CLOUD = bake(function (b) {
+  var lo = hex3('#f7dccd'), hi = hex3('#fffaf2');
+  b.at(PS, lo, 0, -0.6, 0.3, 3.4, 1.3, 1.8); b.at(PS, lo, 2.4, -0.7, 0.3, 2.2, 1.1, 1.6); b.at(PS, lo, -2.4, -0.7, 0.3, 2.1, 1.0, 1.5);
+  b.at(PS, hi, 0, 0.1, 0, 3, 1.8, 1.8); b.at(PS, hi, 2.3, -0.2, 0, 2.1, 1.4, 1.6); b.at(PS, hi, -2.3, -0.3, 0, 2, 1.3, 1.4); b.at(PS, hi, 0.9, 1.0, 0, 1.8, 1.4, 1.4);
+});
+// kites: a diamond with a cross, a tail of bows
+function bakeKite(c1, c2) {
+  return bake(function (b) {
+    b.at(PB, c1, 0, 0, 0, 1.3, 1.3, 0.04, 0, 0, Math.PI / 4);
+    b.at(PB, c2, 0, -0.42, 0.01, 0.6, 0.6, 0.04, 0, 0, Math.PI / 4);
+    b.at(PB, C.cream, 0, 0, 0.03, 0.04, 1.84, 0.02); b.at(PB, C.cream, 0, 0.2, 0.03, 1.5, 0.04, 0.02);
+  });
+}
+var KITES = [bakeKite(C.terra, C.tur), bakeKite(C.teal, C.mint), bakeKite(C.pink, C.terra), bakeKite(C.tur, C.teal)];
+var kites = [], clouds = [], stars = [];
+(function () {
+  var r = mulberry(77);
+  for (var i = 0; i < 9; i++) kites.push({ x: (i % 2 ? 1 : -1) * (5 + r() * 6), y: 13 + i * 2.0 + r() * 1.5, z: -14 - r() * 6, m: KITES[i % 4], ph: r() * 6, c: [C.tur, C.cream, C.pink, C.mint][i % 4] });
+  for (i = 0; i < 12; i++) clouds.push({ x: (r() * 2 - 1) * 16, y: 12 + i * 2.0 + r() * 2, z: -22 - r() * 8, s: 0.7 + r() * 0.6, v: 0.3 + r() * 0.4 });
+  for (i = 0; i < 70; i++) stars.push({ x: (r() * 2 - 1) * 26, y: 24 + r() * 40, z: -30, s: 0.06 + r() * 0.1, ph: r() * 6 });
+})();
+// sky colour by camera height: restaurant, blue sky with kites, sunset, night
+var SKY_STOPS = [[0, '#fbe2bf'], [7, '#fbe2bf'], [11, '#a8dbe3'], [16, '#a8dbe3'], [20, '#f7c59f'], [24, '#e8909a'], [29, '#3d4a78'], [36, '#1f2747']].map(function (s) { return [s[0], hex3(s[1])]; });
+function skyAt(y) {
+  for (var i = 1; i < SKY_STOPS.length; i++) if (y < SKY_STOPS[i][0]) { var a = SKY_STOPS[i - 1], b = SKY_STOPS[i]; return mix3(a[1], b[1], (y - a[0]) / (b[0] - a[0])); }
+  return SKY_STOPS[SKY_STOPS.length - 1][1];
+}
+
+/* ---------- sound (generated, off by default) ---------- */
+var Snd = {
+  on: false, ac: null, m: null, nb: null,
+  init: function () {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      var ac = new AC(); this.ac = ac; this.m = ac.createGain(); this.m.gain.value = 0.45; this.m.connect(ac.destination);
+      var len = (ac.sampleRate * 0.6) | 0, nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.nb = nb;
+    } catch (e) { this.ac = null; }
+  },
+  toggle: function () {
+    this.on = !this.on;
+    if (this.on) { if (!this.ac) this.init(); if (this.ac && this.ac.state === 'suspended') this.ac.resume(); }
+    return this.on && !!this.ac;
+  },
+  note: function (freq, dur, o) {
+    if (!this.on || !this.ac) return; o = o || {};
+    var ac = this.ac, t = ac.currentTime + (o.when || 0), osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(freq, t);
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * o.slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(this.m); osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noise: function (dur, freq, vol, q, when) {
+    if (!this.on || !this.ac) return;
+    var ac = this.ac, t = ac.currentTime + (when || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = this.nb; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.m); s.start(t); s.stop(t + dur + 0.02);
+  },
+  // a soft steel "tonk", pitched a little higher as the tower grows
+  land: function (h) { var f = 330 + Math.min(h, 40) * 6; this.note(f, 0.22, { type: 'triangle', vol: 0.13 }); this.note(f * 2.76, 0.12, { vol: 0.03 }); this.noise(0.05, 2500, 0.04, 2); },
+  perfect: function (n) { var sc = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5], f = sc[Math.min(n - 1, 7)]; this.note(f, 0.35, { type: 'triangle', vol: 0.13 }); this.note(f * 1.5, 0.3, { vol: 0.05, when: 0.06 }); },
+  cut: function () { this.noise(0.18, 1500, 0.07, 0.8); },
+  clatter: function () { for (var i = 0; i < 3; i++) this.note(900 + Math.random() * 900, 0.08, { type: 'square', vol: 0.02, when: i * 0.07 }); },
+  grow: function () { this.note(392, 0.3, { slide: 1.6, vol: 0.1, type: 'triangle' }); },
+  miss: function () { this.note(700, 0.9, { slide: 0.3, vol: 0.12, type: 'triangle' }); },
+  over: function () { var s = this; [523.25, 440, 392, 523.25].forEach(function (f, i) { s.note(f, 0.45, { type: 'triangle', vol: 0.11, when: i * 0.15 }); }); },
+  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); }
+};
+
+/* ---------- state ---------- */
+var state = 'title', mode = 'demo', paused = false, t = 0;
+var stack = [], cur = null, falls = [], parts = [], score = 0, best = loadBest(), streak = 0, perfects = 0, bestStreak = 0;
+var sway = 0, swayV = 0, nerv = 0, shock = 0, foodI = 0, overT = 0, posted = false, lockUntil = 0, overAnim = null, taught = false, lastFood = -1;
+var cam = { y: 3, ey: 8, d: 18, az: 0.3, zoomOut: 0 }, W = 1, H = 1, dprScale = Math.min(2, window.devicePixelRatio || 1), needD = 18;
+var demoAim = 0;
+
+function topY() { return TRAY_TOP + (stack.length - 1) * PH; }   // the top surface of the tower (tray is stack[0])
+function freeStack() { stack.forEach(function (p) { if (p.mesh) R.free(p.mesh); }); falls.forEach(function (f) { R.free(f.mesh); }); if (cur) R.free(cur.mesh); }
+function resetTower() {
+  freeStack();
+  stack = [{ x: 0, w: W0, mesh: null, sq: 0 }]; falls = []; cur = null; parts = [];
+  streak = 0; perfects = 0; bestStreak = 0; score = 0; sway = 0; swayV = 0; nerv = 0; shock = 0; foodI = (Math.random() * FOODS.length) | 0;
+}
+function nextFood() { var f; do { f = (Math.random() * FOODS.length) | 0; } while (f === lastFood); lastFood = f; return f; }
+function spawn() {
+  var n = stack.length - 1, prev = stack[stack.length - 1], f = nextFood(), side = n % 2 ? 1 : -1;
+  var spd = Math.min(7.2, (mode === 'demo' ? 3.4 : 2.6) + n * 0.11);
+  var rg = n < 4 ? 2.1 : RANGE;   // the first few can't miss completely
+  cur = { x: side * rg, rg: rg, dir: -side, w: prev.w, f: f, seed: (Math.random() * 1e9) | 0, y: topY() + 1.5, vy: 0, dropping: false, spd: spd, born: t };
+  cur.mesh = bakeThali(cur.w, f, cur.seed);
+  demoAim = rnd(-0.16, 0.16) * (Math.random() < 0.15 ? 3 : 1);
+}
+
+/* ---------- effects ---------- */
+function part(o) { if (parts.length < (RM ? 40 : 110)) { o.max = o.life; parts.push(o); } }
+function sparkle(x, y, n, cols) { for (var i = 0; i < n; i++) part({ k: 'spark', x: x + rnd(-1.2, 1.2), y: y, z: rnd(-0.9, 0.9), vx: rnd(-2, 2), vy: rnd(2, 5), vz: rnd(-1, 1.5), life: rnd(0.5, 0.8), size: rnd(0.1, 0.17), col: pick(cols), rot: Math.random() * 3, g: 7 }); }
+var popsEl = $('pops');
+function popEl(text, x, y, cls) {
+  var el = document.createElement('div'); el.className = 'pop ' + (cls || ''); el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px'; popsEl.appendChild(el);
+  setTimeout(function () { el.remove(); }, 1600);
+  return el;
+}
+var cheerEl = null;
+function pop3(text, x, y, z, cls) { var p = R.project(x, y, z); if (p) return popEl(text, clamp(p.x, 70, W - 70), clamp(p.y, 130, H - 60), cls); }
+function cheer(text, x, y, cls) { if (cheerEl) cheerEl.remove(); cheerEl = pop3(text, x, y, 0, cls); }
+var hintEl = $('hint'), hintTxt = '';
+function hint(txt) { if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl.textContent = txt; hintEl.classList.toggle('show', !!txt); }
+var streakEl = $('streak');
+function showStreak() { if (streak >= 2) { streakEl.textContent = 'Perfect ×' + streak; streakEl.classList.add('show'); } else streakEl.classList.remove('show'); }
+
+/* ---------- dropping and cutting ---------- */
+function drop() {
+  if (!cur || cur.dropping || state !== 'play') return;
+  if (t - cur.born < 0.15) return;
+  cur.dropping = true; cur.vy = -6;
+  if (!taught) { taught = true; hint(''); }
+}
+function land() {
+  var prev = stack[stack.length - 1], n = stack.length, isPlay = mode === 'play';
+  var tol = isPlay ? (n <= 5 ? 0.2 : 0.13) : 0.16;
+  var dx = cur.x - prev.x, y0 = topY();
+  if (Math.abs(dx) <= tol) {
+    // perfect: snap on top
+    cur.x = prev.x; streak++; perfects++; bestStreak = Math.max(bestStreak, streak);
+    var w = cur.w, grew = false;
+    if (streak >= 3 && w < W0 - 0.01) { w = Math.min(W0, w + 0.22); grew = true; }
+    if (w !== cur.w) { R.free(cur.mesh); cur.w = w; cur.mesh = bakeThali(w, cur.f, cur.seed); }
+    stack.push({ x: cur.x, w: cur.w, f: cur.f, mesh: cur.mesh, sq: 1 });
+    var pts = 10 + 10 + 5 * Math.min(streak - 1, 4);
+    if (isPlay) {
+      score += pts;
+      var words = ['Perfect!', 'Perfect!', 'Shaandaar!', 'Wah wah!', 'Kya baat!', 'Superb!'];
+      cheer(streak >= 2 ? words[Math.min(streak, words.length - 1)] : 'Perfect!', cur.x, y0 + PH + 1.0, streak >= 3 ? 'huge' : 'gold');
+      if (grew && streak === 3) setTimeout(function () { pop3('Wider!', 0, topY() + 0.3, 1.2, 'mint'); }, 220);
+      showStreak(); buzz(15);
+    }
+    Snd.perfect(streak); if (grew) Snd.grow();
+    sparkle(cur.x, y0 + PH, RM ? 6 : 14, [C.tur, C.cream, C.mint, C.pink]);
+    part({ k: 'ring', x: cur.x, y: y0 + PH - 0.02, z: 0, w: cur.w, life: 0.55, vx: 0, vy: 0, vz: 0 });
+    swayV += (Math.random() - 0.5) * 0.02;
+  } else {
+    var l = Math.max(cur.x - cur.w / 2, prev.x - prev.w / 2), r = Math.min(cur.x + cur.w / 2, prev.x + prev.w / 2), ov = r - l;
+    streak = 0; showStreak();
+    if (ov <= 0.02) { missed(); return; }
+    // keep the overlap, drop the overhang
+    var side = dx > 0 ? 1 : -1, cutW = cur.w - ov, keepX = (l + r) / 2, cutX = side > 0 ? r + cutW / 2 : l - cutW / 2;
+    var keep = bakeThali(ov, cur.f, cur.seed), cutM = bakeThali(cutW, cur.f, cur.seed + 1);
+    R.free(cur.mesh);
+    stack.push({ x: keepX, w: ov, f: cur.f, mesh: keep, sq: 1 });
+    falls.push({ mesh: cutM, x: cutX, y: y0, vx: side * rnd(1, 2), vy: 1.2, rz: 0, vr: -side * rnd(2.5, 4), life: 3 });
+    if (isPlay) { score += 10; cheer(ov / cur.w > 0.8 ? 'Nice!' : 'Oops!', keepX, y0 + PH + 1.0, ''); }
+    Snd.cut(); Snd.clatter();
+    swayV += side * Math.min(0.06, cutW * 0.05);
+    shock = Math.min(1, shock + cutW * 0.4);
+    for (var i = 0; i < (RM ? 3 : 8); i++) part({ k: 'crumb', x: cutX, y: y0 + 0.4, z: rnd(-0.8, 0.8), vx: side * rnd(0.5, 3), vy: rnd(1, 4), vz: rnd(-1, 1), life: rnd(0.5, 0.9), size: rnd(0.07, 0.13), col: pick(FOODS[cur.f].gc.concat([FOODS[cur.f].top])), rot: 0, g: 12 });
+  }
+  Snd.land(n);
+  cur = null;
+  if (mode === 'demo' && stack.length > 14) { var dm = stack.length; setTimeout(function () { if (mode === 'demo' && stack.length === dm) { resetTower(); spawn(); } }, 900); return; }
+  if (mode !== 'idle') spawn();
+}
+function missed() {
+  // the whole thali slides past the tower and falls
+  var side = cur.x - stack[stack.length - 1].x > 0 ? 1 : -1;
+  falls.push({ mesh: cur.mesh, x: cur.x, y: cur.y, vx: side * 2.5, vy: 0.5, rz: 0, vr: -side * 4, life: 3.5 });
+  cur = null; swayV += side * 0.05; shock = 1; Snd.miss();
+  if (mode === 'demo') { setTimeout(function () { if (mode === 'demo' && state === 'title') { resetTower(); spawn(); } }, 1500); return; }
+  endGame();
+}
+
+/* ---------- flow ---------- */
+function show(id) { ['title', 'over', 'pause'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
+function startGame() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  state = 'play'; mode = 'play'; paused = false; show(null); $('hud').classList.add('show');
+  resetTower(); spawn(); posted = false; overAnim = null; cam.zoomOut = 0;
+  popsEl.innerHTML = ''; hud.score = -1; hud.h = -1; showStreak();
+  hint(taught ? '' : 'Tap to drop the thali');
+}
+function endGame() {
+  state = 'ending'; mode = 'idle'; overT = 1.9; hint(''); streakEl.classList.remove('show');
+  pop3('Oh no!', 0, topY() + 1.2, 0, 'bad'); buzz([50, 40, 60]);
+}
+function showOver() {
+  state = 'over'; $('hud').classList.remove('show');
+  var h = stack.length - 1, newBest = score > best && score > 0;
+  if (newBest) { best = score; saveBest(best); }
+  var stars3 = score >= 800 ? 3 : score >= 400 ? 2 : score >= 150 ? 1 : 0;
+  var lines = ['Steady hands come with practice. One more go?', 'Nice stacking! The waiter is impressed.',
+    'What a tower! The whole kitchen is watching.', 'Shaandaar! A thali tower for the record books.'];
+  var starSvg = '<svg viewBox="0 0 48 48"><path d="M24 4l6 13 14 1.6-10.5 9.5 3 14L24 35l-12.5 7.1 3-14L4 18.6 18 17z"/></svg>', s = '';
+  for (var i = 0; i < 3; i++) s += '<span class="' + (i < stars3 ? 'on' : '') + '" style="animation-delay:' + (0.45 + i * 0.18) + 's">' + starSvg + '</span>';
+  $('stars').innerHTML = s; $('stars').setAttribute('aria-label', stars3 + ' of 3 stars');
+  $('oHead').textContent = h >= 25 ? 'What a tower!' : 'Whoops, it slipped!';
+  $('oScore').textContent = '0'; $('oBest').textContent = best; $('oNew').hidden = !newBest;
+  $('oStats').textContent = h + (h === 1 ? ' thali' : ' thalis') + ' tall · ' + perfects + ' perfect' + (perfects === 1 ? '' : 's');
+  $('oLine').textContent = lines[stars3];
+  overAnim = { t: -0.3, dur: Math.min(1.4, 0.5 + score / 900), score: score };
+  lockUntil = performance.now() + 700;
+  show('over'); Snd.over();
+  if (!posted) {
+    posted = true;
+    try { window.parent.postMessage({ type: 'bello-game-over', game: 'thali-stack', score: score }, '*'); } catch (e) { /* ignore */ }
+  }
+}
+function pauseGame() { if (state !== 'play' || paused) return; paused = true; show('pause'); }
+function resume() { if (!paused) return; paused = false; show(null); last = performance.now(); }
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown', function (e) { e.preventDefault(); if (state === 'play' && !paused) drop(); });
+cv.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+window.addEventListener('keydown', function (e) {
+  var k = e.code || e.key;
+  if (e.target && e.target.tagName === 'BUTTON' && state !== 'play' && (k === 'Space' || k === 'Enter')) return;
+  if (k !== 'Space' && k !== 'Enter' && k !== 'ArrowDown') return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (paused) { resume(); return; }
+  if (state === 'title') { startGame(); return; }
+  if (state === 'over') { if (performance.now() >= lockUntil) startGame(); return; }
+  if (state === 'play') drop();
+});
+$('play').addEventListener('click', function () { Snd.click(); startGame(); });
+$('again').addEventListener('click', function () { if (performance.now() < lockUntil) return; Snd.click(); startGame(); });
+$('pause').addEventListener('click', resume);
+$('snd').addEventListener('click', function () {
+  var on = Snd.toggle(), b = $('snd');
+  b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+  if (on) Snd.click();
+});
+document.addEventListener('visibilitychange', function () { if (document.hidden) pauseGame(); });
+cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pauseGame(); });
+cv.addEventListener('webglcontextrestored', function () { location.reload(); });
+var FOV = 44 * Math.PI / 180;
+function resize() {
+  var r = app.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); R.size(W, H, dprScale);
+  // back the camera off far enough that the whole swing fits across the screen
+  var hHalf = Math.atan(Math.tan(FOV / 2) * W / H), needW = 2 * (RANGE + W0 / 2) + 0.6;
+  needD = Math.max(15, needW / 2 / Math.tan(hHalf));
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function () { setTimeout(resize, 150); });
+
+/* ---------- update ---------- */
+var hud = { score: -1, h: -1 };
+function update(dt) {
+  t += dt;
+  var i, p;
+
+  if (cur) {
+    if (!cur.dropping) {
+      cur.x += cur.dir * cur.spd * dt;
+      if (cur.x > cur.rg) { cur.x = cur.rg; cur.dir = -1; } else if (cur.x < -cur.rg) { cur.x = -cur.rg; cur.dir = 1; }
+      cur.y += (topY() + 1.5 - cur.y) * Math.min(1, dt * 8);
+      // the title-screen waiter-helper drops on its own (mostly well)
+      if (mode === 'demo' && t - cur.born > 0.6 && Math.abs(cur.x - (stack[stack.length - 1].x + demoAim)) < cur.spd * dt * 1.2) { cur.dropping = true; cur.vy = -6; }
+    } else {
+      cur.vy -= 40 * dt; cur.y += cur.vy * dt;
+      if (cur.y <= topY()) { cur.y = topY(); land(); }
+    }
+  }
+
+  // falling pieces
+  for (i = falls.length - 1; i >= 0; i--) {
+    var f = falls[i];
+    f.vy -= 20 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rz += f.vr * dt; f.life -= dt;
+    if (f.y < 0.15) { f.y = 0.15; f.vy = Math.abs(f.vy) * 0.25; f.vx *= 0.6; f.vr *= 0.5; }
+    if (f.life <= 0) { R.free(f.mesh); falls.splice(i, 1); }
+  }
+
+  // tower sway (a spring around the tray) and squash on landing
+  var h = stack.length - 1;
+  var k = 30 / (1 + h * 0.04);
+  swayV += (-sway * k - swayV * 3.2) * dt; sway += swayV * dt;
+  if (!RM) sway += Math.sin(t * 1.3) * 0.0004 * Math.min(h, 30) * dt * 10;
+  for (i = 0; i < stack.length; i++) stack[i].sq = Math.max(0, stack[i].sq - dt * 5);
+  shock = Math.max(0, shock - dt * 0.8);
+  nerv += (clamp(h / 22, 0, 1) * 0.85 + shock * 0.6 + (state === 'ending' || state === 'over' ? 1 : 0) - nerv) * Math.min(1, dt * 3);
+  nerv = clamp(nerv, 0, 1.2);
+  if (nerv > 0.45 && Math.random() < dt * nerv * 2.2) part({ k: 'sweat', x: rnd(-0.3, 0.3), y: 2.95, z: 0.35, vx: rnd(-1, 1), vy: rnd(0.5, 1.5), vz: 0.3, life: 0.7, size: 0.07, col: C.blue, g: 9 });
+
+  // particles
+  for (i = parts.length - 1; i >= 0; i--) {
+    p = parts[i]; p.life -= dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    p.vy -= (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.rot !== undefined) p.rot += dt * 6;
+  }
+  for (i = 0; i < clouds.length; i++) { clouds[i].x += clouds[i].v * dt; if (clouds[i].x > 20) clouds[i].x = -20; }
+
+  // camera: follow the top; zoom out at the end to admire the tower
+  var wantY = Math.max(3.4, topY() - 0.6);
+  if (state === 'ending' || state === 'over') cam.zoomOut = Math.min(1, cam.zoomOut + dt * 0.8);
+  var zo = cam.zoomOut * cam.zoomOut * (3 - 2 * cam.zoomOut);
+  // end view: eye near the floor, tilted so feet-to-top fills 5%..38% from the top of the screen
+  // (the score card covers the rest). Solve for the distance by bisection, then the tilt.
+  var tf = Math.tan(FOV / 2), EY = 1.6, top = topY() + 1.5, want = Math.atan(0.9 * tf) - Math.atan(0.24 * tf), lo = needD, hi = 400;
+  for (var it = 0; it < 30; it++) { var mid = (lo + hi) / 2; if (Math.atan((top - EY) / mid) + Math.atan(EY / mid) > want) lo = mid; else hi = mid; }
+  var fullD = lo, pitch = Math.atan(-EY / fullD) - Math.atan(0.24 * tf), fullY = EY + fullD * Math.tan(pitch);
+  var playEye = wantY + Math.sin(EL) * needD * 0.55;
+  var ty = lerp(wantY, fullY, zo), td = lerp(needD, fullD, zo), te = lerp(playEye, EY, zo); cam.zo = zo;
+  var kc = Math.min(1, dt * (state === 'play' ? 4 : 2.5));
+  cam.y += (ty - cam.y) * kc; cam.ey += (te - cam.ey) * kc;
+  cam.d += (td - cam.d) * Math.min(1, dt * 3);
+  cam.az = state === 'title' ? 0.3 + Math.sin(t * 0.25) * 0.25 : cam.az + (0.22 - cam.az) * Math.min(1, dt * 2);
+
+  if (state === 'play') {
+    if (score !== hud.score) { hud.score = score; $('score').textContent = score; }
+    if (h !== hud.h) { hud.h = h; $('height').textContent = h + (h === 1 ? ' thali' : ' thalis'); }
+  }
+  if (state === 'ending') { overT -= dt; if (overT <= 0) showOver(); }
+  if (overAnim) {
+    overAnim.t += dt;
+    var kk = clamp(overAnim.t / overAnim.dur, 0, 1);
+    $('oScore').textContent = Math.round(overAnim.score * (1 - Math.pow(1 - kk, 3)));
+    if (kk >= 1) overAnim = null;
+  }
+}
+
+/* ---------- render ---------- */
+var EYE = [0, 0, 0], TGT = [0, 0, 0], LIGHT = { sun: [-0.5, 0.9, 0.7], sunCol: hex3('#c4ad90'), sky: hex3('#8a929c'), ground: hex3('#7a6250') };
+var MOUTH_N = 7;
+function drawTowerPiece(mesh, x, y, sq) {
+  var xf = R.xf;
+  xf.reset().t(0, TRAY_TOP, 0).rz(sway).t(0, -TRAY_TOP, 0).t(x, y, 0);
+  if (sq > 0) xf.s(1 + sq * 0.06, 1 - sq * 0.18, 1 + sq * 0.06);
+  R.draw(mesh);
+}
+function render() {
+  var xf = R.xf, i, p;
+  var el = EL, az = cam.az;
+  TGT[0] = 0; TGT[1] = cam.y; TGT[2] = 0;
+  EYE[0] = Math.sin(az) * Math.cos(el) * cam.d; EYE[1] = cam.ey; EYE[2] = Math.cos(az) * Math.cos(el) * cam.d;
+  var skyY = lerp(cam.y, topY() - 1, cam.zo || 0), sky = skyAt(skyY), night = clamp((skyY - 24) / 7, 0, 1);
+  R.frame({ eye: EYE, target: TGT, fov: FOV, far: 260, fog: sky, fogNear: 50 + cam.d, fogFar: 150 + cam.d, sun: LIGHT.sun, sunCol: mix3(LIGHT.sunCol, hex3('#8f8fb0'), night * 0.6), sky: mix3(LIGHT.sky, hex3('#6f7aa0'), night * 0.5), ground: LIGHT.ground });
+
+  // sky things (no fog), behind everything
+  {
+    for (i = 0; i < clouds.length; i++) { var c = clouds[i]; xf.reset().t(c.x, c.y, c.z).s(c.s); R.draw(CLOUD, mix3([1, 1, 1], sky, 0.25 + night * 0.5), 1, true, true); }
+    for (i = 0; i < kites.length; i++) {
+      var kt = kites[i], kx = kt.x + Math.sin(t * 0.7 + kt.ph) * 0.6, ky = kt.y + Math.sin(t * 1.1 + kt.ph) * 0.35, rk = Math.sin(t * 1.3 + kt.ph) * 0.18;
+      xf.reset().t(kx, ky, kt.z).rz(rk); R.draw(kt.m, null, 1, false, true);
+      for (var q = 1; q <= 4; q++) { xf.reset().t(kx + Math.sin(t * 2 + kt.ph + q) * 0.15 * q, ky - 0.9 - q * 0.42, kt.z).rz(t * 2 + q).s(0.16, 0.16, 0.04); R.draw(CUBE, kt.c, 1, true, true); }
+    }
+  }
+  if (night > 0) {
+    R.blend(true);
+    for (i = 0; i < stars.length; i++) { var st = stars[i]; xf.reset().t(st.x, st.y, st.z).rz(Math.PI / 4).s(st.s, st.s, 0.02); R.draw(CUBE, C.cream, night * (0.6 + 0.4 * Math.sin(t * 2 + st.ph)), true, true); }
+    xf.reset().t(-8, skyY + 6, -32).rx(HALF_PI).s(2.2); R.draw(DISC, hex3('#fff3cf'), night, true, true);
+    R.blend(false);
+  }
+
+  // the restaurant
+  xf.reset(); R.draw(ROOM);
+  for (i = 0; i < bulbs.length; i++) { var bl = bulbs[i], tw = 0.85 + 0.15 * Math.sin(t * 3 + i); xf.reset().t(bl[0], bl[1], bl[2]).s(0.13); R.draw(BULB, [bl[3][0] * tw, bl[3][1] * tw, bl[3][2] * tw], 1, true); }
+
+  // the waiter (sways a little with the tower, knees knock when nervous)
+  var shake = RM ? 0 : Math.sin(t * 38) * 0.025 * Math.max(0, nerv - 0.4);
+  xf.reset().t(shake, 0, 0).rz(sway * 0.35); R.draw(BODY);
+  var hx = shake + Math.sin(t * 1.6) * 0.03, hy = 2.65;
+  xf.reset().t(hx, hy, 0.02).rz(sway * 0.5 + Math.sin(t * 1.2) * 0.04).rx(-0.12 - nerv * 0.08);
+  R.draw(HEAD);
+  // eyes look up at the tower, brows worry, the smile wobbles away
+  var look = 0.05 + nerv * 0.02, wide = 1 + nerv * 0.35;
+  [-1, 1].forEach(function (s) {
+    xf.push().t(s * 0.15, 0.08, 0.36).s(0.1 * wide, 0.12 * wide, 0.06); R.draw(SPH, C.white, 1, true); xf.pop();
+    xf.push().t(s * 0.15 + Math.sin(t * 0.9) * 0.015, 0.08 + look, 0.41).s(0.055); R.draw(SPH, C.dark, 1, true); xf.pop();
+    xf.push().t(s * 0.16, 0.27 + nerv * 0.05, 0.37).rz(s * (-0.1 + nerv * -0.45)).s(0.16, 0.035, 0.03); R.draw(CUBE, C.dark); xf.pop();
+  });
+  var curve = lerp(0.9, -0.9, clamp(nerv, 0, 1)), wob = Math.max(0, nerv - 0.55) * 0.05;
+  for (i = 0; i < MOUTH_N; i++) {
+    var mx = (i / (MOUTH_N - 1) - 0.5) * 0.24, my = -0.22 + curve * mx * mx * 1.6 - curve * 0.02 + Math.sin(i * 2.2 + t * 18) * wob;
+    xf.push().t(mx, my, 0.385).s(0.028); R.draw(SPH, hex3('#7a3a2a'), 1, true); xf.pop();
+  }
+
+  // the tray and the tower
+  drawTowerPiece(TRAY, 0, 0, 0);
+  for (i = 1; i < stack.length; i++) drawTowerPiece(stack[i].mesh, stack[i].x, TRAY_TOP + (i - 1) * PH, stack[i].sq);
+  if (cur) {
+    xf.reset().t(cur.x, cur.y, 0); R.draw(cur.mesh);
+  }
+  for (i = 0; i < falls.length; i++) { var f = falls[i]; xf.reset().t(f.x, f.y, 0).rz(f.rz).t(0, 0, 0); R.draw(f.mesh); }
+
+  // particles
+  for (i = 0; i < parts.length; i++) {
+    p = parts[i]; var k = p.life / p.max;
+    if (p.k === 'spark') { xf.reset().t(p.x, p.y, p.z).ry(p.rot).rx(p.rot).s(p.size * k); R.draw(CUBE, p.col, 1, true); }
+    else if (p.k === 'crumb') { xf.reset().t(p.x, p.y, p.z).ry(p.rot).s(p.size); R.draw(CUBE, p.col); }
+    else if (p.k === 'sweat') { xf.reset().t(hx + p.x, hy + (p.y - 2.65), p.z + 0.1).s(p.size, p.size * 1.3, p.size); R.draw(SPH, p.col, 1, true); }
+  }
+
+  // soft blob shadows + glow outline for perfect drops + guide shadow under the moving thali
+  R.blend(true); R.depthWrite(false);
+  xf.reset().t(0, 0.02, 0.1).s(1.3, 1, 0.8); R.draw(DISC, C.shadow, 0.3, true);
+  for (i = 0; i < falls.length; i++) { xf.reset().t(falls[i].x, 0.02, 0).s(0.9, 1, 0.8); R.draw(DISC, C.shadow, clamp(0.3 - falls[i].y * 0.02, 0, 0.3), true); }
+  if (cur && mode === 'play' && stack.length < 6) {
+    // a faint ghost on the tower top shows where the thali would land (early on only)
+    xf.reset().t(0, TRAY_TOP, 0).rz(sway).t(0, -TRAY_TOP, 0).t(cur.x, topY() + 0.02, 0).s(cur.w, 0.02, D); R.draw(CUBE, C.shadow, 0.18, true);
+  }
+  for (i = 0; i < parts.length; i++) {
+    p = parts[i]; if (p.k !== 'ring') continue;
+    var kr = 1 - p.life / p.max, a = (1 - kr) * 0.8, gw = p.w + kr * 1.2, gd = D + kr * 1.2;
+    xf.reset().t(0, TRAY_TOP, 0).rz(sway).t(0, -TRAY_TOP, 0).t(p.x, p.y, 0);
+    [[0, gd / 2, gw, 0.08], [0, -gd / 2, gw, 0.08], [gw / 2, 0, 0.08, gd], [-gw / 2, 0, 0.08, gd]].forEach(function (e) {
+      xf.push().t(e[0], 0, e[1]).s(e[2], 0.05, e[3]); R.draw(CUBE, C.lit, a, true); xf.pop();
+    });
+  }
+  R.depthWrite(true); R.blend(false);
+}
+
+/* ---------- main loop ---------- */
+var last = performance.now(), perfAcc = 0, perfN = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  var raw = (now - last) / 1000, dt = raw; last = now;
+  if (!(dt > 0)) dt = 0; if (dt > 0.05) dt = 0.05;
+  if (paused) return;
+  update(dt); render();
+  if (raw > 0 && raw < 0.2) { perfAcc += raw; perfN++; }
+  if (perfN >= 90) {
+    if (perfAcc / perfN > 0.024 && dprScale > 1) { dprScale = Math.max(1, dprScale - 0.25); resize(); }
+    perfAcc = 0; perfN = 0;
+  }
+}
+resize(); resetTower(); spawn();
+if (best > 0) $('tBest').textContent = 'Best: ' + best;
+requestAnimationFrame(function (n) { last = n; loop(n); });
+})();
+</script>
+</body>
+</html>
