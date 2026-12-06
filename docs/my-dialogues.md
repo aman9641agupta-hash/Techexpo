@@ -6,6 +6,29 @@ These are ready to paste into ElevenLabs (Eleven v3):
 - Export MP3, mono, 32 kbps.
 - Name each file after its id, for example `ad_start_01.mp3`.
 
+## In the game
+
+Auto Dash already uses these lines.
+
+- Each line pops up in a speech bubble under the auto when its moment happens, so the jokes land even with sound off.
+- The bubble sits under the auto so it never hides what's coming down the road.
+
+**To add the voice clips:**
+
+1. Export each line as an MP3 named after its id, for example `ad_start_01.mp3`.
+2. Put the files in `games/auto-dash/voice/`.
+3. In `src/auto-dash.html`, set `VOICE_ON = true` and run `python3 tools/build.py`.
+
+Each line then plays its clip whenever the player has sound on. A missing clip just shows the bubble.
+
+**To add or change a line:** edit the `LINES` list in `src/auto-dash.html`.
+
+**Still to write:**
+- the customer shouting as you zoom past (`cust`);
+- what he says when the round ends (`overCrash`, `overFuel`);
+- a new best score (`best`);
+- the song lyrics (`sing`; for now he hums *"La la laa..."*).
+
 ## Voices
 
 | Character | Voice |

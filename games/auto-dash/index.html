@@ -105,9 +105,20 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipul
 @keyframes popup{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-62%) scale(1.15);opacity:1}30%{transform:translate(-50%,-70%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
 @keyframes blink{50%{opacity:.45}}
 @keyframes nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-4px)}}
+/* driver speech bubble */
+#say{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:max-content;max-width:min(290px,84%);padding:9px 15px 10px;border-radius:18px;
+  background:#fffaf0;border:3px solid #3a2216;color:#3a2216;font-weight:900;font-size:17px;line-height:1.25;text-align:center;
+  box-shadow:0 4px 0 rgba(58,34,22,.3);opacity:0;transform:translate(-50%,0) scale(.6);transform-origin:var(--tx,50%) 0;
+  transition:opacity .18s,transform .28s cubic-bezier(.2,1.6,.4,1)}
+#say.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#say::after,#say::before{content:'';position:absolute;left:var(--tx,50%);border-style:solid;border-color:transparent;border-top:0}
+#say::after{top:-14px;margin-left:-10px;border-width:0 10px 13px;border-bottom-color:#3a2216}
+#say::before{top:-9px;margin-left:-6px;border-width:0 6px 9px;border-bottom-color:#fffaf0;z-index:1}
+#say.sing{font-style:italic;background:#e6f6ef}#say.sing::before{border-bottom-color:#e6f6ef}
+#say.cust{background:#ffe3de}#say.cust::before{border-bottom-color:#ffe3de}
 @media (max-width:350px){.how{font-size:14px;padding:6px 12px}.bar{width:72px}}
-@media (max-height:640px){.bottom{gap:8px}.big{min-height:56px;padding:12px 32px;font-size:22px}.tag{font-size:15px}}
-@media (prefers-reduced-motion: reduce){.logo,.big.pulse,#hint.show,.fuel.low{animation:none}.card{transition:none}.stars .on{animation-duration:.01s}}
+@media (max-height:640px){#say{font-size:15px;padding:7px 12px 8px}.bottom{gap:8px}.big{min-height:56px;padding:12px 32px;font-size:22px}.tag{font-size:15px}}
+@media (prefers-reduced-motion: reduce){#say{transition:opacity .18s}.logo,.big.pulse,#hint.show,.fuel.low{animation:none}.card{transition:none}.stars .on{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -131,6 +142,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipul
     <div id="hint"></div>
   </div>
   <div id="pops"></div>
+  <div id="say" aria-live="polite"></div>
 
   <button id="snd" aria-label="Sound off" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3.5 9.2h3.6l4.6-3.9v13.4l-4.6-3.9H3.5z"/><path class="on" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/><path class="off" d="M15.8 9.6l4.8 4.8m0-4.8l-4.8 4.8"/></svg>
@@ -818,7 +830,7 @@ function steer(d) {
 }
 function hop() {
   if (pl.y > 0.05 || state !== 'play') return;
-  pl.vy = 8.6; pl.sqv -= 2.5; Snd.hop();
+  pl.vy = 8.6; pl.sqv -= 2.5; Snd.hop(); say('jump');
   if (!hopTaught) { hopTaught = true; hint(''); }
 }
 var hintEl = $('hint'), hintTxt = '';
@@ -826,9 +838,9 @@ function hint(txt) { if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl
 
 function hit(o) {
   o.hit = true;
-  if (o.k === 'pot') { pop3('Bump!', pl.x, 2.8, 0, 'bad'); fuel = Math.max(0, fuel - 10); pl.vy = 4.2; shake(0.2); Snd.bump(); chain = 0; return; }
+  if (o.k === 'pot') { pop3('Bump!', pl.x, 2.8, 0, 'bad'); fuel = Math.max(0, fuel - 10); pl.vy = 4.2; shake(0.2); Snd.bump(); chain = 0; say('pothole'); return; }
   if (o.k === 'pud') {
-    pop3('Splash!', pl.x, 2.8, 0, 'mint'); fuel = Math.max(0, fuel - 6); Snd.splash(); pl.spin = 0.5;
+    pop3('Splash!', pl.x, 2.8, 0, 'mint'); fuel = Math.max(0, fuel - 6); Snd.splash(); pl.spin = 0.5; say('puddle');
     for (var i = 0; i < 12; i++) part({ k: 'drop', x: pl.x + rnd(-0.8, 0.8), y: 0.3, s: dist + rnd(-1, 1), vx: rnd(-3, 3), vy: rnd(3, 6), vs: rnd(-2, 2), life: 0.8, size: rnd(0.08, 0.15), col: C.blue, g: 16 });
     return;
   }
@@ -837,6 +849,7 @@ function hit(o) {
   if (o.k === 'cow') { o.flee = true; pop3('Moo!', o.x, 2.6, dist - o.s, 'bad'); Snd.moo(); }
   else if (o.k === 'bus') { pop3('Honk!', pl.x, 3, -1, 'bad'); Snd.crash(); Snd.honk(); }
   else { o.fly = { vx: (o.x - pl.x || rnd(-1, 1)) > 0 ? 4 : -4, vy: 7, vr: rnd(-8, 8) }; o.fy = 0; o.rot = 0; pop3('Crash!', pl.x, 2.8, 0, 'bad'); Snd.crash(); }
+  singT = 0; say('crash');
   if (lives <= 0) endGame('crash');
 }
 function collect(o) {
@@ -849,9 +862,10 @@ function collect(o) {
     else carried = Math.min(6, carried + 1);
     sparkle(o.x, o.y + 0.5, o.s, 6, [C.tur, C.cream, C.mint]);
     Snd.collect(chain); pl.sqv += 1.2;
+    if (mode === 'play') { if (chain === 3) say('combo'); else say('tiffin'); }
   } else {
     fuel = Math.min(100, fuel + 30);
-    if (mode === 'play') pop3('+Petrol', pl.x, 2.9 + pl.y, z, 'mint');
+    if (mode === 'play') { pop3('+Petrol', pl.x, 2.9 + pl.y, z, 'mint'); say('petrol'); }
     sparkle(o.x, o.y + 0.5, o.s, 6, [C.red, C.tur]);
     Snd.glug();
   }
@@ -864,9 +878,113 @@ function deliver(o) {
   popMid('Delivered! +' + bonus, 'big');
   if (n >= 6) setTimeout(function () { popMid(n >= 12 ? 'Shaandaar!' : 'Wah wah!', 'huge', -50); }, 250);
   confetti(RM ? 16 : 36); Snd.deliver(); buzz(30);
+  if (say('deliver')) sayAfter = 'cust'; else say('cust');
   for (var i = 0; i < Math.min(n, 6); i++) part({ k: 'tifly', x: pl.x, y: 2.5 + i * 0.2, s: dist, vx: (4.6 - pl.x) / 0.6, vy: 5, vs: 2.5, life: 0.6, size: 0.5, g: 14, rot: 0 });
 }
-function nearMiss(o) { scoreF += 15; pop3('Close one! +15', pl.x, 3.2, 0, 'gold'); Snd.whoosh(); }
+function nearMiss(o) { scoreF += 15; pop3('Close one! +15', pl.x, 3.2, 0, 'gold'); Snd.whoosh(); say('close'); }
+
+/* ---------- driver dialogue ----------
+   Every moment has a list of [clip id, line]. The line shows in a speech bubble over
+   the driver. Recorded clips go in voice/<clip id>.mp3 next to this file: set
+   VOICE_ON to true once they are there, and each line plays its clip when sound is on.
+   A moment with no lines yet simply stays quiet. Full script: docs/my-dialogues.md */
+var VOICE_ON = false, VOICE_DIR = 'voice/';
+var LINES = {
+  start: [['ad_start_01', 'Chalo janaab, aaj ki mazdoori shuru karte hain!'],
+    ['ad_start_02', 'Arre, already start kar diya? Mujhe theek se sone toh dete!'],
+    ['ad_start_03', 'Abe yaar, aaj phir brake fail ho gaya. Chalo, koi nahi.'],
+    ['ad_start_04', 'Aaj toh pakka accident karke hi maanunga main!'],
+    ['ad_start_05', 'Yaar, bina chai piye rickshaw chalana achha nahi lagta.']],
+  tiffin: [['ad_tiffin_01', 'Aaja, meri gaadi mein baith ja!'], ['ad_tiffin_02', 'Tu bhi aaja!'], ['ad_tiffin_03', 'Chal, gaadi mein!']],
+  combo: [['ad_combo_01', 'Tu bhi! Tu bhi! Tu bhi!']],
+  petrol: [['ad_petrol_01', 'Aahaa! Yeh petrol hai ya ganne ka juice?'],
+    ['ad_petrol_02', 'Achha hua petrol mil gaya. Varna main ganne ke juice se bhi kaam chala leta.'],
+    ['ad_petrol_03', 'Thoda petrol gaadi mein... aur thoda meri gaadi mein.']],
+  lowfuel: [['ad_lowfuel_01', 'Arreee! Meri tanki khaali ho rahi hai! Ab main kya karoon!'],
+    ['ad_lowfuel_02', 'Agar tanki khaali ho gayi, toh yeh saare tiffin main khud kha jaunga.'],
+    ['ad_lowfuel_03', 'Arre, abhi bahut petrol hai.']],
+  cow: [['ad_cow_01', 'Arre, yeh kiski mausi hain?'], ['ad_cow_02', 'Arre, kapde pehen lo behen ji!'], ['ad_cow_03', 'Mmmm... yaar, doodh bhi lena hai abhi.']],
+  bus: [['ad_bus_01', 'Chalana aata nahi hai, aur aa jaate hain road pe!'], ['ad_bus_02', 'Abeee! Dekh ke chalaaaa!']],
+  crash: [['ad_crash_01', 'Chalo, kam se kam iss baar police ne nahi pakda.']],
+  pothole: [['ad_pothole_01', 'Yeh development dekh ke toh meri rooh kaanp jaati hai.']],
+  puddle: [['ad_puddle_01', 'Yaar, kya development kar rahe ho, kasam se!']],
+  jump: [['ad_jump_01', 'Aahaa! Light work!'], ['ad_jump_02', 'Redeem the codeee, sarrr!']],
+  close: [['ad_close_01', 'Abhi ek gunaah aur ho jaata!'], ['ad_close_02', 'Aaj toh bach gaya tu, beta.']],
+  gate: [['ad_gate_01', 'Aahaa... iske upar gaadi chadha doon?']],
+  deliver: [['ad_deliver_01', 'Yeh pakdo, aur meri jaan chhodo!']],
+  // still to write: the customer shouting as he zooms past, the round ending, a new best
+  cust: [], overCrash: [], overFuel: [], best: [],
+  // placeholder hum until the song lyrics are written
+  sing: [['ad_sing_01', '♪ La la laa... la la laa... ♫']]
+};
+// [importance (a more important line may cut in), seconds before the moment may speak again, chance]
+var SAY = {
+  start: [2, 0], tiffin: [0, 9, 0.3], combo: [1, 10], petrol: [1, 6], lowfuel: [3, 0], cow: [2, 6], bus: [2, 7],
+  crash: [3, 0], pothole: [1, 7], puddle: [1, 7], jump: [1, 8, 0.5], close: [2, 5], gate: [2, 0], deliver: [2, 0],
+  cust: [2, 0], sing: [0, 0]
+};
+var Vo = {
+  buf: {}, src: null,
+  load: function (id) {
+    if (!VOICE_ON || !Snd.ac || !window.fetch || id in this.buf) return;
+    var self = this; self.buf[id] = null;
+    fetch(VOICE_DIR + id + '.mp3').then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { Snd.ac.decodeAudioData(b, ok, no); }); })
+      .then(function (a) { self.buf[id] = a; })['catch'](function () { /* no clip: the bubble still shows */ });
+  },
+  loadAll: function () { var self = this; Object.keys(LINES).forEach(function (k) { LINES[k].forEach(function (l) { self.load(l[0]); }); }); },
+  play: function (id) {
+    this.stop();
+    if (!VOICE_ON || !Snd.on || !Snd.ac) return 0;
+    var b = this.buf[id]; if (!b) { this.load(id); return 0; }
+    try {
+      var s = Snd.ac.createBufferSource(), g = Snd.ac.createGain();
+      g.gain.value = 0.9; s.buffer = b; s.connect(g); g.connect(Snd.ac.destination); s.start(); this.src = s;
+      return b.duration;
+    } catch (e) { return 0; }
+  },
+  stop: function () { if (this.src) { try { this.src.stop(); } catch (e) { /* already done */ } this.src = null; } }
+};
+var sayEl = $('say'), sayNow = null, sayW = 200, sayH = 50, sayNext = {}, sayBags = {}, sayLast = {}, sayGapT = -9, sayAfter = null;
+var singT = 0, singAt = 24;
+function linePick(ev) {
+  var L = LINES[ev]; if (!L || !L.length) return null;
+  var b = sayBags[ev];
+  if (!b || !b.length) { b = sayBags[ev] = shuffle(L.slice()); if (b.length > 1 && b[b.length - 1] === sayLast[ev]) { var q = b[0]; b[0] = b[b.length - 1]; b[b.length - 1] = q; } }
+  return (sayLast[ev] = b.pop());
+}
+function say(ev) {
+  var cfg = SAY[ev] || [1, 0];
+  if (mode !== 'play' || !LINES[ev] || !LINES[ev].length) return false;
+  if (sayNext[ev] > playT) return false;
+  if (sayNow && cfg[0] <= sayNow.pri) { if (cfg[0] >= 2 && !cfg[1] && !sayAfter) sayAfter = ev; return false; }
+  if (!sayNow && cfg[0] < 2 && playT - sayGapT < 1.2) return false;   // a little breathing room between small lines
+  if (cfg[2] && Math.random() > cfg[2]) return false;
+  var line = linePick(ev);
+  sayNext[ev] = playT + cfg[1];
+  var dur = clamp(1.1 + line[1].split(/\s+/).length * 0.3, 1.9, 4), vd = Vo.play(line[0]);
+  if (vd) dur = Math.max(dur, vd + 0.35);
+  sayNow = { ev: ev, pri: cfg[0], left: dur };
+  sayEl.textContent = line[1];
+  sayEl.className = 'show' + (ev === 'sing' ? ' sing' : ev === 'cust' ? ' cust' : '');
+  sayW = sayEl.offsetWidth || 200; sayH = sayEl.offsetHeight || 50;
+  sayPlace();
+  return true;
+}
+function sayStop() { if (sayNow) sayGapT = playT; sayNow = null; sayEl.className = ''; Vo.stop(); }
+function sayUpdate(dt) {
+  if (!sayNow) return;
+  sayNow.left -= dt;
+  if (sayNow.left <= 0) { sayStop(); if (sayAfter) { var q = sayAfter; sayAfter = null; say(q); } }
+}
+function sayPlace() {
+  if (!sayNow) return;
+  var p = sayNow.ev === 'cust' ? { x: W * 0.72, y: H * 0.62 } : R.project(pl.x, 0, 1.5);
+  if (!p) return;
+  var cx = clamp(p.x, sayW / 2 + 8, W - sayW / 2 - 8), tx = clamp(p.x - cx + sayW / 2, 20, sayW - 20);
+  var top = Math.min(p.y + 16, H - sayH - (hintTxt ? 84 : 14));
+  sayEl.style.left = cx + 'px'; sayEl.style.top = top + 'px'; sayEl.style.setProperty('--tx', tx + 'px');
+}
 
 /* ---------- HUD ---------- */
 var heartSvg = '<svg viewBox="0 0 24 24"><path d="M12 21C6 16.5 2.5 13 2.5 8.8 2.5 6 4.6 4 7.2 4c1.9 0 3.6 1.1 4.8 2.8C13.2 5.1 14.9 4 16.8 4c2.6 0 4.7 2 4.7 4.8 0 4.2-3.5 7.7-9.5 12.2z"/></svg>';
@@ -878,10 +996,10 @@ function updateHUD() {
   if (m !== hud.m) { hud.m = m; $('meters').textContent = m + ' m'; }
   var f = Math.round(fuel); if (f !== hud.fuel) { hud.fuel = f; $('fuelFill').style.width = f + '%'; }
   if (carried !== hud.tif) { hud.tif = carried; $('tifN').textContent = carried; }
-  var low = fuel < 25; if (low !== hud.low) { hud.low = low; $('fuel').classList.toggle('low', low); }
+  var low = fuel < 25; if (low !== hud.low) { hud.low = low; $('fuel').classList.toggle('low', low); if (low && mode === 'play') say('lowfuel'); }
   var gate = null; for (var i = 0; i < objs.length; i++) if (objs[i].k === 'gate' && !objs[i].done) gate = objs[i];
   var bn = !!(gate && gate.s - dist < 95 && gate.s - dist > 30 && state === 'play');
-  if (bn !== hud.banner) { hud.banner = bn; $('banner').classList.toggle('show', bn); }
+  if (bn !== hud.banner) { hud.banner = bn; $('banner').classList.toggle('show', bn); if (bn) say('gate'); }
 }
 
 /* ---------- flow ---------- */
@@ -895,6 +1013,8 @@ function startGame() {
   hud = { score: -1, m: -1, fuel: -1, tif: -1, low: null, banner: null };
   updateHearts(); hint(steerTaught ? '' : 'Swipe or tap to steer');
   popsEl.innerHTML = '';
+  sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; singT = 0; singAt = rnd(20, 26);
+  say('start');
 }
 function endGame(reason) {
   if (state !== 'play') return;
@@ -914,7 +1034,10 @@ function showOver() {
   $('oHead').textContent = endReason === 'fuel' ? 'Out of petrol!' : 'Shift\'s over!';
   $('oScore').textContent = '0'; $('oBest').textContent = best; $('oNew').hidden = !newBest;
   $('oStats').textContent = Math.floor(dist) + ' m · ' + delivered + (delivered === 1 ? ' tiffin' : ' tiffins') + ' delivered';
-  $('oLine').textContent = lines[stars];
+  sayStop(); sayAfter = null;
+  var quote = linePick(newBest && LINES.best.length ? 'best' : endReason === 'fuel' ? 'overFuel' : 'overCrash');
+  $('oLine').textContent = quote ? '\u201C' + quote[1] + '\u201D' : lines[stars];
+  if (quote) Vo.play(quote[0]);
   overAnim = { t: -0.3, dur: Math.min(1.4, 0.5 + score / 2500), score: score };
   lockUntil = performance.now() + 700;
   show('over'); Snd.over(); buzz(50);
@@ -923,7 +1046,7 @@ function showOver() {
     try { window.parent.postMessage({ type: 'bello-game-over', game: 'auto-dash', score: score }, '*'); } catch (e) { /* ignore */ }
   }
 }
-function pauseGame() { if (state !== 'play' || paused) return; paused = true; Snd.engine(false, 0); show('pause'); }
+function pauseGame() { if (state !== 'play' || paused) return; paused = true; Snd.engine(false, 0); sayStop(); sayAfter = null; show('pause'); }
 function resume() { if (!paused) return; paused = false; show(null); last = performance.now(); }
 
 /* ---------- input ---------- */
@@ -970,7 +1093,7 @@ $('pause').addEventListener('click', resume);
 $('snd').addEventListener('click', function () {
   var on = Snd.toggle(), b = $('snd');
   b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
-  if (on) Snd.click();
+  if (on) { Snd.click(); Vo.loadAll(); } else Vo.stop();
 });
 document.addEventListener('visibilitychange', function () { if (document.hidden) { pauseGame(); Snd.engine(false, 0); } });
 cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pauseGame(); });
@@ -1023,10 +1146,13 @@ function update(dt) {
     o = objs[i];
     var dz = o.s - dist;
     if (dz < -14) { objs.splice(i, 1); continue; }
-    if (o.k === 'bus') o.s += 4 * dt;
+    if (o.k === 'bus') {
+      o.s += 4 * dt;
+      if (!o.said && mode === 'play' && Math.abs(o.x - pl.x) < 1.2 && dz > 5 && dz < 26) { o.said = true; say('bus'); }
+    }
     if (o.k === 'cow') {
       if (!o.active && !o.flee && (o.s - dist) / Math.max(speed, 1) < 2.1 && mode === 'play') {
-        o.active = true; Snd.honk(); pop3('Pom pom!', pl.x, 2.8, 0, '');
+        o.active = true; Snd.honk(); pop3('Pom pom!', pl.x, 2.8, 0, ''); say('cow');
       }
       if (o.flee) { o.x += o.dir * 7 * dt; o.walk += dt * 2; }
       else if (o.active) { o.x += o.dir * 1.5 * dt; o.walk += dt; if (o.dir * o.x > 4.35) { o.x = o.dir * 4.35; o.active = false; } }
@@ -1069,6 +1195,8 @@ function update(dt) {
   for (var c = 0; c < clouds.length; c++) { clouds[c][0] += dt * 1.2; if (clouds[c][0] > 110) clouds[c][0] = -110; }
 
   if (state === 'play' || state === 'ending') updateHUD();
+  sayUpdate(dt);
+  if (mode === 'play') { singT += dt; if (singT > singAt && !sayNow && say('sing')) { singT = 0; singAt = rnd(22, 30); } }
   Snd.engine(state === 'play', speed);
   if (state === 'ending') { endT -= dt; if (endT <= 0) showOver(); }
   if (overAnim) {
@@ -1163,6 +1291,7 @@ function render() {
     xf.reset().t(p.x, p.y, z).s(p.size * (0.6 + (1 - k) * 1.6)); R.draw(BALL, p.col, 0.75 * k, false);
   }
   R.depthWrite(true); R.blend(false);
+  sayPlace();
 }
 
 /* ---------- main loop ---------- */
