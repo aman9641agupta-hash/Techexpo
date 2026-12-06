@@ -1,6 +1,6 @@
 # bello voice lines for ElevenLabs
 
-A shared cast of characters and about 600 short voice lines for all ten "Play while you wait" games.
+A shared cast of characters and 450 short voice lines for all ten "Play while you wait" games.
 Every line is ready to paste into ElevenLabs. The words in `[square brackets]` are **audio tags**:
 they set how the line is performed and are not spoken.
 
