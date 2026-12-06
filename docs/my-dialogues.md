@@ -80,7 +80,7 @@ These are ready to paste into ElevenLabs (Eleven v3):
 > [scandalised] Arre, kapde pehen lo behen ji!
 
 **`ad_cow_03`** · 👨 Male, lazy carefree auto driver
-> [thoughtful, licking lips] Mmmm... yaar, doodh bhi lena hai abhi.
+> [suddenly remembering] Mmmm... yaar, doodh bhi lena hai abhi.
 
 ### 🎵 Driver sings while driving (to do)
 
