@@ -18,7 +18,7 @@ The lines in the tables are **starter lines I wrote**. Replace any of them with 
 | Who | Bubble name | Voice idea |
 |---|---|---|
 | Bowler | **Golu** | Boy, 12–14. Show-off fast bowler and loud trash-talker; thinks he's a star. |
-| Commentator | **Chintu** | Boy, 10–12, sits on a step. Over-excited TV-commentator energy. |
+| Commentator | **Chintu** | Boy, 10–12, sits on an upturned crate by the wall and talks into a steel glass like a mic. Over-excited TV-commentator energy. |
 | Near fielder | **Bittu** | Boy, 11–13. Lazy, complains about fetching the ball. |
 | Deep fielder | **Bunty** | Boy, 11–13. Bittu's best friend; can share Bittu's voice. |
 | Batter | **You** | Kid, 12–14 (the player). Cheeky, makes excuses. |

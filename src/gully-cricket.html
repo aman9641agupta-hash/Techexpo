@@ -253,36 +253,115 @@ function haze(h, k) { return mix3(typeof h === 'string' ? hex3(h) : h, FOG, k); 
 /* ---------- characters: kids built from boxes, with separate arms and legs to animate ----------
    Local front is -z. Legs hang from the hip (y 0.58), arms from the shoulder (y 1.12). */
 function kid(o) {
+  // a jointed kid: body (hips + chest), head on the neck, thigh/shin with a knee, upper arm/forearm with an elbow
   var sk = o.skin || C.skin, sh = o.shirt, pa = o.pants || C.blue, hair = o.hair || C.ink;
   var body = bake(function (b) {
-    b.at(PB, pa, 0, 0.66, 0, 0.42, 0.2, 0.26);
-    b.at(PB, sh, 0, 0.95, 0, 0.44, 0.44, 0.27);
-    if (o.stripe) b.at(PB, o.stripe, 0, 1.0, 0, 0.45, 0.08, 0.28);
-    b.at(PB, sk, 0, 1.2, 0, 0.12, 0.08, 0.12);
-    b.at(PS, sk, 0, 1.42, 0, 0.2, 0.22, 0.2);
-    b.at(PS, hair, 0, 1.5, 0.03, 0.21, 0.15, 0.21);
-    if (o.cap) { b.at(PS, o.cap, 0, 1.55, 0.02, 0.215, 0.11, 0.215); b.at(PB, o.cap, 0, 1.55, o.capBack ? 0.24 : -0.24, 0.24, 0.03, 0.18); }
-    if (o.pigtails) [-1, 1].forEach(function (sd) { b.at(PS, hair, sd * 0.23, 1.38, 0.05, 0.08, 0.12, 0.08); b.at(PS, hex3('#ff5a8a'), sd * 0.21, 1.48, 0.05, 0.05, 0.05, 0.05); });
-    if (o.tache) b.at(PB, C.ink, 0, 1.385, -0.195, 0.16, 0.035, 0.02);
-    // face on the front (-z): eyes, a smile, little ears
-    b.at(PB, C.ink, -0.075, 1.45, -0.19, 0.045, 0.06, 0.02); b.at(PB, C.ink, 0.075, 1.45, -0.19, 0.045, 0.06, 0.02);
-    b.at(PB, hex3('#8a3b2a'), 0, 1.35, -0.19, 0.09, 0.025, 0.02);
-    b.at(PS, sk, -0.2, 1.42, 0, 0.04, 0.06, 0.04); b.at(PS, sk, 0.2, 1.42, 0, 0.04, 0.06, 0.04);
+    b.at(PB, pa, 0, 0.66, 0, 0.4, 0.2, 0.25);
+    b.at(PB, sh, 0, 0.93, 0, 0.42, 0.38, 0.26);
+    b.at(PB, sh, 0, 1.08, 0, 0.46, 0.12, 0.27);                     // shoulders a touch wider than the waist
+    if (o.stripe) b.at(PB, o.stripe, 0, 1.0, 0, 0.43, 0.08, 0.27);
+    b.at(PC, sk, 0, 1.18, 0, 0.06, 0.1, 0.06);
   });
-  var arm = bake(function (b) { b.at(PB, sh, 0, -0.1, 0, 0.12, 0.2, 0.12); b.at(PB, sk, 0, -0.32, 0, 0.1, 0.26, 0.1); b.at(PXS, sk, 0, -0.47, 0, 0.07, 0.07, 0.07); });
-  var leg = bake(function (b) { b.at(PB, sk, 0, -0.27, 0, 0.12, 0.42, 0.12); b.at(PB, o.shoe || C.white, 0, -0.53, -0.04, 0.14, 0.08, 0.22); });
-  return { body: body, arm: arm, leg: leg };
+  var head = bake(function (b) {          // pivot at the base of the neck (y 1.18 on the body)
+    b.at(PS, sk, 0, 0.24, 0, 0.2, 0.22, 0.2);
+    b.at(PS, hair, 0, 0.32, 0.03, 0.21, 0.15, 0.21);
+    if (o.cap) { b.at(PS, o.cap, 0, 0.37, 0.02, 0.215, 0.11, 0.215); b.at(PB, o.cap, 0, 0.37, o.capBack ? 0.24 : -0.24, 0.24, 0.03, 0.18); }
+    if (o.pigtails) [-1, 1].forEach(function (sd) { b.at(PS, hair, sd * 0.23, 0.2, 0.05, 0.08, 0.12, 0.08); b.at(PS, hex3('#ff5a8a'), sd * 0.21, 0.3, 0.05, 0.05, 0.05, 0.05); });
+    if (o.tache) b.at(PB, C.ink, 0, 0.205, -0.195, 0.16, 0.035, 0.02);
+    b.at(PB, C.ink, -0.075, 0.27, -0.19, 0.045, 0.06, 0.02); b.at(PB, C.ink, 0.075, 0.27, -0.19, 0.045, 0.06, 0.02);
+    b.at(PB, hex3('#8a3b2a'), 0, 0.17, -0.19, 0.09, 0.025, 0.02);
+    b.at(PS, sk, -0.2, 0.24, 0, 0.04, 0.06, 0.04); b.at(PS, sk, 0.2, 0.24, 0, 0.04, 0.06, 0.04);
+  });
+  var thigh = bake(function (b) { b.at(PB, pa, 0, -0.08, 0, 0.15, 0.2, 0.15); b.at(PB, sk, 0, -0.2, 0, 0.115, 0.18, 0.115); });
+  var shin = bake(function (b) { b.at(PXS, sk, 0, 0, 0, 0.065, 0.065, 0.065); b.at(PB, sk, 0, -0.12, 0, 0.105, 0.24, 0.105); b.at(PB, o.shoe || C.white, 0, -0.265, -0.04, 0.14, 0.08, 0.22); });
+  var upper = bake(function (b) { b.at(PS, sh, 0, -0.02, 0, 0.075, 0.075, 0.075); b.at(PB, sh, 0, -0.09, 0, 0.13, 0.18, 0.13); b.at(PB, sk, 0, -0.19, 0, 0.095, 0.1, 0.095); });
+  var fore = bake(function (b) { b.at(PXS, sk, 0, 0, 0, 0.055, 0.055, 0.055); b.at(PB, sk, 0, -0.11, 0, 0.09, 0.2, 0.09); b.at(PXS, sk, 0, -0.245, 0, 0.065, 0.07, 0.065); });
+  return { body: body, head: head, thigh: thigh, shin: shin, upper: upper, fore: fore };
 }
-// draw a kid: pose = { leg: swing, armL, armR (x-rotation), sprL, sprR (sideways spread), lean, hop }
-function drawKid(k, x, y, z, yaw, s, pose) {
-  var xf = R.xf; pose = pose || {};
-  xf.reset().t(x, y + (pose.hop || 0), z).ry(yaw).s(s, s, s).rx(pose.lean || 0); R.draw(k.body);
-  var lg = pose.leg || 0, sit = pose.sit || 0;      // sit: both legs forward together
-  xf.push().t(-0.11, 0.58, 0).rx(sit + lg); R.draw(k.leg); xf.pop();
-  xf.push().t(0.11, 0.58, 0).rx(sit - lg); R.draw(k.leg); xf.pop();
-  xf.push().t(-0.28, 1.12, 0).rx(pose.armL || 0).rz(-(pose.sprL || 0.08)); R.draw(k.arm); xf.pop();
-  xf.push().t(0.28, 1.12, 0).rx(pose.armR || 0).rz(pose.sprR || 0.08); R.draw(k.arm); xf.pop();
+/* ---------- posing ----------
+   A pose is a bag of joint angles (all optional):
+   hipL/hipR  thigh swing, + = forward          kneeL/kneeR  knee bend, + = shin folds back
+   armL/armR  shoulder swing, + = forward (pi = straight up)   sprL/sprR  arm out to the side   elbL/elbR  elbow bend
+   lean (+ = forward from the hips), roll (sideways), look (head yaw), nod (head pitch, + = down)
+   bob, hop (lift), stance (feet apart), seat (true: don't plant the feet, the kid sits at y)
+   The body is lowered so the longer leg just touches the ground: bent knees crouch for free. */
+var LEG1 = 0.28, LEG2 = 0.305, ARM1 = 0.24, ARM2 = 0.25;
+var POSEK = ['hipL', 'hipR', 'kneeL', 'kneeR', 'armL', 'armR', 'sprL', 'sprR', 'elbL', 'elbR', 'lean', 'roll', 'look', 'nod', 'bob', 'hop', 'stance'];
+function legLen(h, kn, st) { return (LEG1 * Math.cos(h) + LEG2 * Math.cos(h - kn)) * Math.cos(st || 0); }
+function poseDrop(p) { return p.seat ? 0 : Math.max(legLen(p.hipL || 0, p.kneeL || 0, p.stance), legLen(p.hipR || 0, p.kneeR || 0, p.stance)) - (LEG1 + LEG2); }
+function mixPose(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  var o = {}; for (var i = 0; i < POSEK.length; i++) { var n = POSEK[i], x = a[n] || 0, y = b[n] || 0; if (n === 'sprL' || n === 'sprR') { x = a[n] === undefined ? 0.1 : x; y = b[n] === undefined ? 0.1 : y; } o[n] = x + (y - x) * k; }
+  o.seat = a.seat; return o;
 }
+// two-bone reach: point the hand at (tx, ty, tz) in the kid's own space (ground under the hips = 0); fills armX/sprX/elbX
+function reach(p, side, tx, ty, tz) {
+  var L = side < 0 ? 'L' : 'R', ln = p.lean || 0, dy = poseDrop(p) + (p.bob || 0);
+  // into the chest's frame (it leans about the hips), then relative to the shoulder
+  var y = ty - dy - 0.58, z = tz, c = Math.cos(ln), sn = Math.sin(ln), yy = y * c - z * sn, zz = y * sn + z * c;
+  var rx = tx - side * 0.28, ry = yy + 0.58 - 1.12, rz = zz, d0 = Math.hypot(rx, ry, rz) || 1e-4, d = clamp(d0, 0.12, ARM1 + ARM2 - 0.004);
+  rx *= d / d0; ry *= d / d0; rz *= d / d0;
+  var e = Math.PI - Math.acos(clamp((ARM1 * ARM1 + ARM2 * ARM2 - d * d) / (2 * ARM1 * ARM2), -1, 1));
+  var hy = -(ARM1 + ARM2 * Math.cos(e)), hz = -ARM2 * Math.sin(e), sp = Math.asin(clamp(-rx / hy, -1, 1));
+  p['arm' + L] = Math.atan2(rz, ry) - Math.atan2(hz, hy * Math.cos(sp)); p['spr' + L] = sp * side; p['elb' + L] = e;   // drawKid applies the spread as rz(side * spr)
+  return p;
+}
+// where a knee is, in the kid's own space (for hands-on-knees)
+function kneeAt(p, side) { var h = side < 0 ? p.hipL || 0 : p.hipR || 0; return [side * 0.11, 0.58 + poseDrop(p) + (p.bob || 0) - LEG1 * Math.cos(h), -LEG1 * Math.sin(h)]; }
+function handsOnKnees(p) { var a = kneeAt(p, -1), b = kneeAt(p, 1); reach(p, -1, a[0] - 0.02, a[1] + 0.06, a[2] - 0.03); return reach(p, 1, b[0] + 0.02, b[1] + 0.06, b[2] - 0.03); }
+// put a foot down at (down, forward) from the hip: the knee bends to suit
+function footTo(p, side, down, fwd) {
+  var L = side < 0 ? 'L' : 'R', d = clamp(Math.hypot(down, fwd), 0.1, LEG1 + LEG2 - 0.003);
+  p['knee' + L] = Math.PI - Math.acos(clamp((LEG1 * LEG1 + LEG2 * LEG2 - d * d) / (2 * LEG1 * LEG2), -1, 1));
+  p['hip' + L] = Math.atan2(fwd, down) + Math.acos(clamp((LEG1 * LEG1 + d * d - LEG2 * LEG2) / (2 * LEG1 * d), -1, 1));
+  return p;
+}
+// running (run = 1) or walking (0) at gait phase ph; m fades it in
+function gait(ph, run, m, p) {
+  p = p || {}; m = m === undefined ? 1 : m;
+  var A = (run ? 0.78 : 0.42) * m, sn = Math.sin(ph), cs = Math.cos(ph - 0.35);
+  p.hipL = A * sn; p.hipR = -A * sn;
+  p.kneeL = m * ((run ? 0.3 : 0.08) + (run ? 1.35 : 0.55) * Math.max(0, cs));
+  p.kneeR = m * ((run ? 0.3 : 0.08) + (run ? 1.35 : 0.55) * Math.max(0, -cs));
+  p.armL = -A * 0.95 * sn; p.armR = A * 0.95 * sn;
+  p.elbL = p.elbR = (run ? 1.35 : 0.3) * m + 0.12;
+  p.sprL = p.sprR = 0.12;
+  p.bob = m * (run ? 0.07 * Math.abs(sn) : 0.02 * Math.abs(Math.cos(ph)));
+  p.lean = (run ? 0.22 : 0.06) * m; p.roll = Math.sin(ph) * (run ? 0.05 : 0.03) * m;
+  return p;
+}
+// relaxed standing: weight on one hip, breathing, a little sway (seed varies it per kid)
+function standPose(t, seed, p) {
+  p = p || {}; var w = Math.sin(t * 0.7 + seed * 2.1);
+  p.hipL = 0.04 + Math.max(0, w) * 0.1; p.kneeL = 0.1 + Math.max(0, w) * 0.22; p.hipR = 0.04 + Math.max(0, -w) * 0.1; p.kneeR = 0.1 + Math.max(0, -w) * 0.22;
+  p.roll = w * 0.035; p.bob = Math.sin(t * 2.4 + seed) * 0.006; p.stance = 0.07;
+  p.armL = 0.08; p.armR = 0.08; p.elbL = 0.25; p.elbR = 0.25; p.sprL = 0.1; p.sprR = 0.1;
+  return p;
+}
+// head yaw needed to look from (x, z, facing yaw) at a world point, kept to what a neck can do
+function lookAt(x, z, yaw, wx, wz) { var a = Math.atan2(-(wx - x), -(wz - z)) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); return clamp(a, -1.15, 1.15); }
+var KIDOUT = [0, 0, 0];   // world position of the last drawn kid's right hand, for props
+function drawKid(k, x, y, z, yaw, s, p, prop) {
+  var xf = R.xf; p = p || {};
+  var dy = poseDrop(p) + (p.bob || 0) + (p.hop || 0), st = p.stance || 0;
+  xf.reset().t(x, y, z).ry(yaw).s(s, s, s).t(0, dy, 0);
+  for (var sd = -1; sd <= 1; sd += 2) {
+    var L = sd < 0 ? 'L' : 'R';
+    xf.push().t(sd * 0.11, 0.58, 0).rz(sd * st).rx(p['hip' + L] || 0); R.draw(k.thigh);
+    xf.t(0, -LEG1, 0).rx(-(p['knee' + L] || 0)); R.draw(k.shin); xf.pop();
+  }
+  xf.push().t(0, 0.58, 0).rx(-(p.lean || 0)).rz(p.roll || 0).t(0, -0.58, 0); R.draw(k.body);
+  for (sd = -1; sd <= 1; sd += 2) {
+    L = sd < 0 ? 'L' : 'R'; var spr = p['spr' + L]; if (spr === undefined) spr = 0.1;
+    xf.push().t(sd * 0.28, 1.12, 0).rx(p['arm' + L] || 0).rz(sd * spr); R.draw(k.upper);
+    xf.t(0, -ARM1, 0).rx(p['elb' + L] || 0); R.draw(k.fore);
+    if (sd > 0 && prop) { xf.t(0, -ARM2, 0); R.draw(prop); }
+    xf.pop();
+  }
+  xf.push().t(0, 1.18, 0).ry(p.look || 0).rx(-(p.nod || 0)); R.draw(k.head); xf.pop();
+  xf.pop();
+}
+var MIC = bake(function (b) { b.at(PC, C.steel, 0, -0.05, 0, 0.045, 0.13, 0.045); b.at(PXS, C.ink, 0, -0.13, 0, 0.05, 0.05, 0.05); });
 var KBAT = kid({ shirt: hex3('#f2b43c'), stripe: hex3('#c8603a'), pants: hex3('#2f4f7a'), cap: hex3('#1f5a63'), capBack: true });
 var KBOWL = kid({ shirt: hex3('#d9576b'), pants: hex3('#3b3233'), hair: hex3('#2a1a12') });
 var KF = [kid({ shirt: hex3('#3f9ca2'), pants: hex3('#7a4a2a') }), kid({ shirt: hex3('#c9b6e4'), pants: hex3('#2f4f7a'), cap: hex3('#d2553a') }),
@@ -469,8 +548,10 @@ var SCENE = bake(function (b) {
   b.at(PB, C.red, sx, 0.55, sz, 0.38, 0.4, 1.05); b.at(PB, C.dark, sx, 0.82, sz + 0.15, 0.32, 0.12, 0.6); b.at(PB, C.red, sx, 0.9, sz - 0.5, 0.3, 0.7, 0.14);
   b.at(PB, C.ink, sx, 1.25, sz - 0.5, 0.75, 0.06, 0.06); [-0.42, 0.42].forEach(function (d) { b.at(PB, C.dark, sx, 0.22, sz + d, 0.14, 0.44, 0.44); });
   [[-3.05, 2.5], [3.05, -9.5], [-3.05, -21], [3.05, -48]].forEach(function (p) { b.at(PC, C.terra, p[0], 0.3, p[1], 0.22, 0.6, 0.22); b.at(PSL, C.green2, p[0], 0.78, p[1], 0.34, 0.32, 0.34); });
-  // a step where the commentator sits
-  b.at(PB, hex3('#cdb49c'), -WALL + 0.3, 0.2, -8.3, 0.6, 0.4, 1.6);
+  // the commentator's upturned crate, a folded sack for a cushion, and his radio
+  b.at(PB, hex3('#4f86a8'), -3.0, 0.16, -8.4, 0.46, 0.32, 0.5); b.at(PB, hex3('#3a6a88'), -2.765, 0.16, -8.4, 0.02, 0.06, 0.5); b.at(PB, hex3('#3a6a88'), -3.0, 0.16, -8.14, 0.46, 0.06, 0.02);
+  b.at(PB, hex3('#cdb49c'), -3.0, 0.335, -8.4, 0.4, 0.03, 0.44);
+  b.at(PB, hex3('#d2553a'), -3.25, 0.08, -8.92, 0.26, 0.16, 0.12); b.at(PS, C.ink, -3.17, 0.08, -8.855, 0.04, 0.04, 0.01); b.at(PB, C.steel, -3.34, 0.3, -8.92, 0.01, 0.3, 0.01, 0, 0, 0.3);
 });
 // mummy calls from the right-hand balcony nearest to 12 m down the lane
 BALC.filter(function (q) { return q.side === 1; }).forEach(function (q) { if (Math.abs(q.z + 12) < Math.abs(MUMPOS[2] + 12) || MUMPOS.unset !== false) { MUMPOS = [WALL - 0.45, q.y + 0.07, q.z]; MUMPOS.unset = false; } });
@@ -707,7 +788,7 @@ function speakerPos(who, at) {
   if (at) return at;
   if (who === 'bowl') return [bowler.x, 1.75, bowler.z];
   if (who === 'bat') return [BATX, 1.65, BATZ];
-  if (who === 'com') return [-WALL + 0.5, 1.75, -8.4];
+  if (who === 'com') return [-2.9, 1.5, -8.4];
   if (who === 'deep') return [fielders[2].x, 1.7, fielders[2].z];
   if (who === 'mummy') return [MUMPOS[0], MUMPOS[1] + 1.95, MUMPOS[2]];
   if (who === 'bowl' && bhaiya) { var gw = findW('golu'); if (gw) return [gw.x, 1.75, gw.z]; }
@@ -781,7 +862,7 @@ function newBall() {
   if (mode === 'play' && evNow && !evNow.intro && EV[evNow.id].hint) { var eb = EV[evNow.id]; hint(eb.hint + (eb.balls > 1 ? ' · ' + (evNow.left > 1 ? evNow.left + ' balls' : 'last ball') : '')); }
   fielders.forEach(function (f) { f.celebrate = 0; });
 }
-function release() { ball.st = 'bowled'; ball.tau = 0; phase = 'flight'; Snd.swish(); }
+function release() { ball.st = 'bowled'; ball.tau = 0; phase = 'flight'; bowler.ft = 0; Snd.swish(); }
 
 function swing(aimF) {
   if (state !== 'play' && mode !== 'demo') return;
@@ -977,7 +1058,7 @@ function updateEvents(dt) {
     }
   }
   if (kulfi.on) {
-    kulfi.z += clamp(kulfi.tz - kulfi.z, -2.6 * dt, 2.6 * dt); if (kulfi.cheer > 0) kulfi.cheer -= dt;
+    var kst = clamp(kulfi.tz - kulfi.z, -2.6 * dt, 2.6 * dt); kulfi.z += kst; kulfi.ph = (kulfi.ph || 0) + Math.abs(kst) * 4.6; kulfi.mb = (kulfi.mb || 0) + ((Math.abs(kst) > 1e-4 ? 1 : 0) - (kulfi.mb || 0)) * Math.min(1, dt * 8); if (kulfi.cheer > 0) kulfi.cheer -= dt;
     if (kulfi.leaving && Math.abs(kulfi.tz - kulfi.z) < 0.05) kulfi.on = false;
   }
   if (scooter) {
@@ -992,8 +1073,9 @@ function updateEvents(dt) {
   // people walking in and out (Golu stepping aside, Chhutki arriving, Pappu leaving)
   for (var j = walkers.length - 1; j >= 0; j--) {
     var w = walkers[j], wx = w.tx - w.x, wz = w.tz - w.z, wd = Math.hypot(wx, wz);
-    if (wd > 0.05) { var ws = Math.min(w.sp * dt, wd); w.x += wx / wd * ws; w.z += wz / wd * ws; w.run += dt * 7; w.moving = true; w.yaw = Math.atan2(-wx, -wz); }
+    if (wd > 0.05) { var ws = Math.min(w.sp * dt, wd); w.x += wx / wd * ws; w.z += wz / wd * ws; w.run += ws * (w.sp > 2.2 ? 3.7 : 5.7) / w.s; w.moving = true; w.yaw = angTo(w.yaw, Math.atan2(-wx, -wz), Math.min(1, dt * 12)); }
     else { w.moving = false; w.yaw = angTo(w.yaw, Math.PI, Math.min(1, dt * 4)); if (w.gone) walkers.splice(j, 1); }
+    w.mb = (w.mb || 0) + ((w.moving ? 1 : 0) - (w.mb || 0)) * Math.min(1, dt * 8);
   }
 }
 
@@ -1149,7 +1231,7 @@ function update(dt) {
   if (phase === 'runup') {
     phaseT += dt;
     var k = Math.min(1, phaseT / 1.15);
-    bowler.z = lerp(-25.5, -18.4, k); bowler.run = phaseT;
+    var bz0 = bowler.z; bowler.z = lerp(-25.5, -18.4, k); bowler.run = phaseT; bowler.ph = (bowler.ph || 0) + Math.abs(bowler.z - bz0) * 3.5; bowler.yaw = Math.PI;
     if (phaseT >= 1.15) release();
   }
   updateBall(dt);
@@ -1262,7 +1344,9 @@ function updatePeople(dt) {
   // bowler walks back to his mark between balls
   if (phase === 'flight' || phase === 'live' || phase === 'done' || phase === 'wait' || phase === 'end' || phase === 'event') {
     var tz = phase === 'flight' ? -17.4 : -21, tx = scooter && scooter.z > -42 ? 1.3 : -0.35;
-    bowler.z += clamp(tz - bowler.z, -3 * dt, 3 * dt); bowler.x += clamp(tx - bowler.x, -dt, dt);
+    var bdz = clamp(tz - bowler.z, -3 * dt, 3 * dt), bdx = clamp(tx - bowler.x, -dt, dt); bowler.z += bdz; bowler.x += bdx; bowler.ft = (bowler.ft || 0) + dt;
+    var bmv = Math.hypot(bdx, bdz); bowler.ph = (bowler.ph || 0) + bmv * 5.7; bowler.mb = (bowler.mb || 0) + ((bmv > 1e-4 && phase !== 'flight' ? 1 : 0) - (bowler.mb || 0)) * Math.min(1, dt * 8);
+    bowler.yaw = angTo(bowler.yaw === undefined ? Math.PI : bowler.yaw, bmv > 1e-4 && phase !== 'flight' ? Math.atan2(-bdx, -bdz) : Math.PI, Math.min(1, dt * 6));
   }
   fielders.forEach(function (f, i) {
     var tx = f.tx === undefined ? f.hx : f.tx, tz = f.tz === undefined ? f.hz : f.tz;
@@ -1270,8 +1354,9 @@ function updatePeople(dt) {
     if (phase === 'live' && reactT > 0) { tx = f.x; tz = f.z; }
     var ov = mode === 'play' ? evTarget(f, i) : null; if (ov) { tx = ov[0]; tz = ov[1]; }
     var dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz), sp = (phase === 'live' || ov ? f.sp : 2.4) * dt;
-    if (d > 0.05) { f.x += dx / d * Math.min(sp, d); f.z += dz / d * Math.min(sp, d); f.run += dt * (sp / dt) * 1.6; f.moving = true; f.yaw = Math.atan2(-dx, -dz); }
+    if (d > 0.05) { var fst = Math.min(sp, d); f.x += dx / d * fst; f.z += dz / d * fst; f.run += fst * 3.7 / (f.s || 0.95); f.moving = true; f.yaw = angTo(f.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 14)); }
     else { f.moving = false; f.yaw = angTo(f.yaw, Math.PI, Math.min(1, dt * 4)); }
+    f.mb = (f.mb || 0) + ((f.moving ? 1 : 0) - (f.mb || 0)) * Math.min(1, dt * 9);
     if (f.celebrate > 0) f.celebrate -= dt;
   });
   if (reactT > 0) { reactT -= dt; if (reactT <= 0 && ball && ball.st === 'hit') planFielders(); }
@@ -1332,21 +1417,88 @@ function render() {
   var sw = swingT >= 0 ? clamp((playT - swingT) / SWING_DUR, 0, 1) : -1;
   var batRx = sw < 0 ? 1.15 + Math.sin(t * 2) * 0.05 : lerp(1.6, -1.9, ease(sw)), batRy = sw < 0 ? 0.25 : lerp(0.4, -0.9 + swingAim * 0.3, ease(sw));
   var twist = sw < 0 ? 0 : Math.sin(sw * Math.PI) * 0.5 - sw * 0.3;
-  drawKid(KBAT, BATX, 0, BATZ, twist, 1, { leg: sw < 0 ? 0.05 : -0.2 * Math.sin(sw * Math.PI), armL: sw < 0 ? -0.6 : lerp(-0.7, -2.2, ease(sw)), armR: sw < 0 ? -0.5 : lerp(-0.6, -2.0, ease(sw)), sprL: -0.25, sprR: 0.15 });
+  // the batter: knees bent, weight forward, both hands on the handle; the front foot strides into the shot
+  var bk = sw < 0 ? 0 : ease(Math.min(1, sw * 1.4));
+  var bp = { hipL: lerp(0.2, 0.62, bk), kneeL: lerp(0.42, 0.22, bk), hipR: lerp(0.16, -0.28, bk), kneeR: lerp(0.42, 0.62, bk), stance: 0.12,
+    lean: lerp(0.2, 0.34, bk), look: -twist * 0.7, nod: 0.08, bob: sw < 0 ? Math.sin(t * 2.2) * 0.006 : 0 };
+  var g1, g2;
+  if (sw < 0) {   // bat grounded by the back foot: the grip in the batter's own space
+    var rr = -0.42 + Math.sin(t * 2) * 0.04, c25 = Math.cos(0.25), s25 = Math.sin(0.25);
+    g1 = [-0.2 + 0.04 * c25 * Math.sin(rr), 0.92 - 0.04 * c25 * Math.cos(rr), -0.18 - 0.04 * s25];
+    g2 = [-0.2 + 0.15 * c25 * Math.sin(rr), 0.92 - 0.15 * c25 * Math.cos(rr), -0.18 - 0.15 * s25];
+  } else {
+    var sa = Math.sin(batRx), ca = Math.cos(batRx), sb = Math.sin(batRy), cb = Math.cos(batRy);
+    g1 = [-0.12 - 0.04 * sa * sb, 0.98 - 0.04 * ca, -0.28 - 0.04 * sa * cb];
+    g2 = [-0.12 - 0.15 * sa * sb, 0.98 - 0.15 * ca, -0.28 - 0.15 * sa * cb];
+  }
+  reach(bp, -1, g1[0], g1[1], g1[2]); reach(bp, 1, g2[0], g2[1], g2[2]);
+  drawKid(KBAT, BATX, 0, BATZ, twist, 1, bp);
   if (sw < 0) { xf.reset().t(BATX, 0, BATZ).t(-0.2, 0.92, -0.18).rz(-0.42 + Math.sin(t * 2) * 0.04).rx(0.25); }   // ready: bat grounded by the back foot
   else xf.reset().t(BATX, 0, BATZ).ry(twist).t(-0.12, 0.98, -0.28).ry(batRy).rx(batRx);
   R.draw(BAT);
 
-  // bowler: run-up, the windmill arm, then follow-through
-  var bp = phase === 'runup' ? bowler.run : 0, bArm = phase === 'runup' ? (bowler.run > 0.85 ? -Math.min(1, (bowler.run - 0.85) / 0.3) * 3.2 : -0.3) : (phase === 'flight' ? -3.6 : 0.1);
-  drawKid(bhaiya ? KPAPPU : KBOWL, bowler.x, 0, bowler.z, Math.PI, bhaiya ? 1.22 : 1, { leg: phase === 'runup' ? Math.sin(bp * 14) * 0.7 : 0, armR: bArm, armL: phase === 'runup' ? Math.sin(bp * 14) * 0.6 : 0.1, lean: phase === 'flight' ? 0.25 : 0, hop: phase === 'runup' ? Math.abs(Math.sin(bp * 14)) * 0.06 : 0 });
-  // fielders: crouched and ready, running, or jumping for joy after a catch
-  fielders.forEach(function (f) {
-    var c = f.celebrate > 0, mv = f.moving;
-    drawKid(f.k, f.x, 0, f.z, f.yaw, f.s || 0.95, { leg: mv ? Math.sin(f.run * 2) * 0.8 : 0, armL: c ? -3 : mv ? Math.sin(f.run * 2) * 0.6 : -0.5, armR: c ? -3 : mv ? -Math.sin(f.run * 2) * 0.6 : -0.5, sprL: c ? 0.3 : 0.15, sprR: c ? 0.3 : 0.15, hop: c ? Math.abs(Math.sin(t * 9)) * 0.35 : 0, lean: mv ? 0.2 : 0.18 });
+  // bowler: a run-up that gathers into the delivery stride, the arm over the top, then the follow-through
+  var bo;
+  if (phase === 'runup') {
+    bo = gait(bowler.ph || 0, 1, 1);
+    var q = clamp((bowler.run - 0.78) / 0.37, 0, 1), q2 = q * q;
+    if (q > 0) {
+      bo.armR = lerp(bo.armR, -0.6, q) - q2 * 2.9; bo.elbR = lerp(bo.elbR, 0.05, q); bo.sprR = 0.12;
+      bo.armL = lerp(bo.armL, 2.6, q); bo.elbL = lerp(bo.elbL, 0.25, q);
+      bo.lean = lerp(bo.lean, -0.12, q); bo.roll = 0;
+      bo.hipL = lerp(bo.hipL, 0.5, q); bo.kneeL = lerp(bo.kneeL, 0.15, q); bo.hipR = lerp(bo.hipR, -0.35, q); bo.kneeR = lerp(bo.kneeR, 0.4, q);
+    }
+  } else if (phase === 'flight' && (bowler.ft || 0) < 0.8) {
+    var e2 = ease(clamp((bowler.ft || 0) / 0.32, 0, 1));
+    bo = { armR: -3.5 - e2 * 2.35, elbR: 0.1, sprR: lerp(0.12, -0.45, e2), armL: lerp(2.6, -0.7, e2), elbL: 0.45, sprL: 0.2,
+      lean: lerp(-0.05, 0.55, e2), hipL: 0.5, kneeL: lerp(0.15, 0.35, e2), hipR: lerp(-0.35, -0.75, e2), kneeR: lerp(0.4, 1.3, e2) };
+    if (bowler.ft > 0.4) bo = mixPose(bo, standPose(t, 3), ease(clamp((bowler.ft - 0.4) / 0.4, 0, 1)));
+  } else {
+    var stand = standPose(t, 3);
+    if (bhaiya) { reach(stand, -1, -0.2, 0.68, 0.06); reach(stand, 1, 0.2, 0.68, 0.06); stand.sprL = Math.max(stand.sprL, 0.5); stand.sprR = Math.max(stand.sprR, 0.5); }   // hands on hips, the big man
+    else reach(stand, 1, 0.1, 0.95 + Math.abs(Math.sin(t * 1.6)) * 0.08, -0.22);   // tossing the ball in his hand
+    bo = mixPose(stand, gait(bowler.ph || 0, 0, 1), bowler.mb || 0);
+  }
+  bo.look = bo.look || 0;
+  drawKid(bhaiya ? KPAPPU : KBOWL, bowler.x, 0, bowler.z, bowler.yaw === undefined ? Math.PI : bowler.yaw, bhaiya ? 1.22 : 1, bo);
+  // fielders: crouched and ready when the ball is coming, relaxed between balls, running, reaching, jumping for joy
+  var lookX = ball && ball.st !== 'hand' ? ball.x : BATX, lookZ = ball && ball.st !== 'hand' ? ball.z : BATZ;
+  fielders.forEach(function (f, i) {
+    var fp;
+    if (phase === 'runup' || phase === 'flight') {
+      fp = { hipL: 0.62, hipR: 0.62, kneeL: 1.15, kneeR: 1.15, stance: 0.17, lean: 0.55, nod: -0.25, bob: Math.sin(t * 3 + i) * 0.006 };
+      if (phase === 'flight') { fp.armL = fp.armR = 0.8; fp.elbL = fp.elbR = 0.85; fp.sprL = fp.sprR = 0.28; fp.lean = 0.45; fp.bob += Math.abs(Math.sin(t * 6 + i)) * 0.02; }
+      else handsOnKnees(fp);
+    } else {
+      fp = standPose(t, i * 1.7 + 0.4);
+      var sty = (i + balls) % 3;
+      if (sty === 1) { reach(fp, -1, 0.03, 0.72, 0.17); reach(fp, 1, -0.03, 0.72, 0.17); }        // hands behind the back
+      else if (sty === 2) { reach(fp, -1, 0.02, 0.74, -0.17); reach(fp, 1, -0.02, 0.76, -0.17); }  // hands together in front
+    }
+    if ((f.mb || 0) > 0.01) {
+      var rp = gait(f.run, 1, 1);
+      if (ball && ball.st === 'hit' && !ball.bounced && Math.hypot(ball.x - f.x, ball.z - f.z) < 3.2) {   // arms up for the catch
+        var kk2 = 1 - Math.hypot(ball.x - f.x, ball.z - f.z) / 3.2; rp.armL = lerp(rp.armL, 2.5, kk2); rp.armR = lerp(rp.armR, 2.5, kk2); rp.elbL = rp.elbR = lerp(rp.elbL, 0.3, kk2); rp.sprL = rp.sprR = 0.25;
+      }
+      fp = mixPose(fp, rp, f.mb);
+    }
+    if (f.celebrate > 0) {
+      var hp = Math.abs(Math.sin(t * 8 + i));
+      var cp = { hipL: 0.15 + hp * 0.7, hipR: 0.15 + hp * 0.7, kneeL: 0.3 + hp * 1.3, kneeR: 0.3 + hp * 1.3, armL: 2.9 + Math.sin(t * 16) * 0.15, armR: 2.9 - Math.sin(t * 16) * 0.15, elbL: 0.3, elbR: 0.3, sprL: 0.38, sprR: 0.38, hop: hp * 0.32, nod: -0.2 };
+      fp = mixPose(fp, cp, Math.min(1, f.celebrate * 4));
+    }
+    fp.look = (fp.look || 0) + lookAt(f.x, f.z, f.yaw, lookX, lookZ) * (1 - (f.mb || 0) * 0.6);
+    drawKid(f.k, f.x, 0, f.z, f.yaw, f.s || 0.95, fp);
   });
-  // the commentator on his step, swinging his legs
-  drawKid(KCOM, -WALL + 0.45, 0.4, -8.4, -HALF_PI, 0.9, { sit: -1.35, leg: Math.sin(t * 3) * 0.2, armL: -0.4, armR: sayNow && sayNow.who === 'com' ? -2.6 + Math.sin(t * 12) * 0.3 : -0.4 });
+  // the commentator on his upturned crate: feet on the ground, hands on his knees, a steel-glass "mic" when he talks
+  var talk = sayNow && sayNow.who === 'com', big = talk && /four|six|bhaiyaHit|power/.test(sayNow.ev || '');
+  var cmp = { seat: true, lean: 0.18, look: lookAt(-3.0, -8.4, -HALF_PI, lookX, lookZ), nod: 0.05 };
+  footTo(cmp, -1, 0.42, 0.24 + (talk ? 0 : Math.max(0, Math.sin(t * 4.5)) * 0.04)); footTo(cmp, 1, 0.42, 0.3);
+  handsOnKnees(cmp);
+  if (big) { cmp.armL = 2.8 + Math.sin(t * 14) * 0.25; cmp.elbL = 0.3; cmp.sprL = 0.35; cmp.hop = Math.abs(Math.sin(t * 10)) * 0.05; cmp.lean = 0.05; }
+  else if (talk) { cmp.armL = 1.0 + Math.sin(t * 6) * 0.35; cmp.elbL = 1.1; cmp.sprL = 0.35; }
+  if (talk) { cmp.look *= 0.4; reach(cmp, 1, 0.07, 1.27, -0.27); }
+  drawKid(KCOM, -3.0, -0.142, -8.4, -HALF_PI, 0.9, cmp, talk ? MIC : null);
   // the dog
   var dmove = dog.mode === 'chase' || dog.mode === 'flee';
   xf.reset().t(dog.x, dmove ? Math.abs(Math.sin(dog.t * 14)) * 0.1 : 0, dog.z).ry(dog.yaw);
@@ -1354,8 +1506,11 @@ function render() {
   R.draw(DOG);
   // event guests
   for (i = 0; i < walkers.length; i++) {
-    var wk = walkers[i], wr = wk.moving ? Math.sin(wk.run) : 0;
-    drawKid(wk.k, wk.x, 0, wk.z, wk.yaw, wk.s, { leg: wr * 0.7, armL: wk.moving ? wr * 0.5 : -0.2, armR: wk.moving ? -wr * 0.5 : (wk.id === 'golu' ? -0.9 : -0.2) });
+    var wk = walkers[i], wp = standPose(t, i + 5);
+    if (wk.id === 'golu') { reach(wp, -1, 0.15, 0.92, -0.17); reach(wp, 1, -0.15, 0.96, -0.18); wp.nod = 0.18; }   // Golu sulks, arms folded
+    wp = mixPose(wp, gait(wk.run, wk.sp > 2.2 ? 1 : 0, 1), wk.mb || 0);
+    if ((wk.mb || 0) < 0.5) wp.look = lookAt(wk.x, wk.z, wk.yaw, BATX, BATZ) * 0.6;
+    drawKid(wk.k, wk.x, 0, wk.z, wk.yaw, wk.s, wp);
   }
   if (cow.on) { xf.reset().t(cow.x, cow.moving ? Math.abs(Math.sin(cow.t * 5)) * 0.05 : 0, cow.z).ry(cow.yaw); if (!cow.moving) xf.rx(Math.sin(cow.t * 1.3) * 0.015); R.draw(COW); }
   if (kite) {
@@ -1366,11 +1521,19 @@ function render() {
   if (kulfi.on) {
     var kc = kulfi.cheer > 0, km = Math.abs(kulfi.tz - kulfi.z) > 0.05;
     xf.reset().t(-2.4, 0, kulfi.z); R.draw(CART);
-    drawKid(KKULFI, -2.4, 0, kulfi.z - 0.95, Math.PI, 1.22, { leg: km ? Math.sin(t * 7) * 0.6 : 0, armL: kc ? -3 : -1.3, armR: kc ? -3 : (km ? -1.3 : -2.4 + Math.sin(t * 9) * 0.5), hop: kc ? Math.abs(Math.sin(t * 9)) * 0.25 : 0 });
+    var kp = mixPose(standPose(t, 9), gait(kulfi.ph || 0, 0, 1), kulfi.mb || 0);
+    reach(kp, -1, -0.2, 0.9, -0.3);
+    if (kc) { var kh2 = Math.abs(Math.sin(t * 9)); kp.armL = 2.8; kp.armR = 2.8; kp.elbL = kp.elbR = 0.3; kp.sprL = kp.sprR = 0.35; kp.hop = kh2 * 0.2; kp.kneeL = kp.kneeR = 0.2 + kh2 * 0.6; kp.hipL = kp.hipR = 0.1 + kh2 * 0.3; }
+    else if (km) reach(kp, 1, 0.2, 0.9, -0.3);                                 // both hands pushing the cart
+    else { kp.armR = 2.5 + Math.sin(t * 9) * 0.35; kp.elbR = 0.6; kp.sprR = 0.3; }  // waving: kulfi, kulfi!
+    drawKid(KKULFI, -2.4, 0, kulfi.z - 0.95, Math.PI, 1.22, kp);
   }
   if (scooter) {
     xf.reset().t(scooter.x, Math.sin(t * 30) * 0.01, scooter.z); R.draw(SCOOT);
-    drawKid(KUNCLE, scooter.x, 0.2, scooter.z + 0.2, 0, 1.15, { sit: -1.45, armL: -1.25, armR: -1.25, sprL: 0.25, sprR: 0.25, lean: 0.1 });
+    var up = { seat: true, lean: 0.35, look: Math.sin(t * 0.9) * 0.3 };
+    footTo(up, -1, 0.48, 0.39); footTo(up, 1, 0.48, 0.39); up.stance = 0.08;
+    reach(up, -1, -0.29, 0.945, -0.61); reach(up, 1, 0.29, 0.945, -0.61);
+    drawKid(KUNCLE, scooter.x, 0.233, scooter.z + 0.2, 0, 1.15, up);
   }
   if (monkey.on) {
     var mmv = Math.abs(monkey.tx - monkey.x) > 0.05;
