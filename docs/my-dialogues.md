@@ -49,6 +49,17 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_combo_01`** · 👨 Male, lazy carefree auto driver
 > [excited, fast] Tu bhi! Tu bhi! Tu bhi!
 
+### 4. Grabs petrol (the tank fills up)
+
+**`ad_petrol_01`** · 👨 Male, lazy carefree auto driver
+> [sniffs, delighted] Aahaa! Yeh petrol hai ya ganne ka juice?
+
+**`ad_petrol_02`** · 👨 Male, lazy carefree auto driver
+> [relieved, casual] Achha hua petrol mil gaya. Varna main ganne ke juice se bhi kaam chala leta.
+
+**`ad_petrol_03`** · 👨 Male, lazy carefree auto driver
+> [sly, whispering] Thoda petrol gaadi mein... aur thoda meri gaadi mein.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
