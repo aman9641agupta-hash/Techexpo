@@ -113,6 +113,14 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_jump_02`** · 👨 Male, lazy carefree auto driver, heavy Indian-English accent
 > [cheeky, sing-song] Redeem the codeee, sarrr!
 
+### 12. Near miss (whooshes past by centimetres)
+
+**`ad_close_01`** · 👨 Male, lazy carefree auto driver
+> [dramatic, filmy] Abhi ek gunaah aur ho jaata!
+
+**`ad_close_02`** · 👨 Male, lazy carefree auto driver
+> [menacing, filmy villain] Aaj toh bach gaya tu, beta.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
