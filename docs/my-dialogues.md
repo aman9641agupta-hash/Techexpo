@@ -60,6 +60,17 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_petrol_03`** · 👨 Male, lazy carefree auto driver
 > [sly, whispering] Thoda petrol gaadi mein... aur thoda meri gaadi mein.
 
+### 5. Fuel running low (warning, plays once)
+
+**`ad_lowfuel_01`** · 👨 Male, lazy carefree auto driver
+> [panicking] Arreee! Meri tanki khaali ho rahi hai! Ab main kya karoon!
+
+**`ad_lowfuel_02`** · 👨 Male, lazy carefree auto driver
+> [plotting, pleased] Agar tanki khaali ho gayi, toh yeh saare tiffin main khud kha jaunga.
+
+**`ad_lowfuel_03`** · 👨 Male, lazy carefree auto driver
+> [dismissive, yawning] Arre, abhi bahut petrol hai.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
