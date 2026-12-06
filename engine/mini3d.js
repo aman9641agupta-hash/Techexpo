@@ -1,7 +1,7 @@
 /* ===== mini3d: a tiny WebGL renderer for cosy low-poly bello games =====
    No dependencies, works offline. Inlined into each game by tools/build.py.
    - Geo: triangle lists with per-vertex colour. Build once, upload with R.mesh().
-   - XF:  a matrix stack. t() translate, rx/ry/rz() rotate, s() scale, push()/pop().
+   - XF:  a matrix stack. t() translate, rx/ry/rz() rotate, s() scale, sh() shear, push()/pop().
    - Lighting: hemisphere ambient + one warm sun + soft rim light + distance fog. */
 
 function m4id(m) { m.fill(0); m[0] = m[5] = m[10] = m[15] = 1; return m; }
@@ -63,6 +63,10 @@ XF.prototype.ry = function (a) {
 XF.prototype.rz = function (a) {
   if (!a) return this; var m = this.m, c = Math.cos(a), s = Math.sin(a);
   for (var k = 0; k < 4; k++) { var x = m[k], y = m[4 + k]; m[k] = x * c + y * s; m[4 + k] = -x * s + y * c; } return this;
+};
+// shear along z: x += kx * z, y += ky * z (keeps verticals vertical, e.g. to lay a street on a slope)
+XF.prototype.sh = function (kx, ky) {
+  var m = this.m; for (var k = 0; k < 4; k++) m[8 + k] += kx * m[k] + ky * m[4 + k]; return this;
 };
 XF.prototype.s = function (x, y, z) {
   if (y === undefined) { y = x; z = x; }

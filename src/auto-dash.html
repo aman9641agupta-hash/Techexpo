@@ -229,7 +229,7 @@ var FOG = hex3('#fbe2bf');
 var LIGHT = { sun: [-0.45, 0.85, 0.55], sunCol: hex3('#bfa98c'), sky: hex3('#8a929c'), ground: hex3('#735c4d') };
 
 /* ---------- primitive shapes ---------- */
-var PB = gBox(), PC = gCyl(1, 1, 14, true), PCONE = gCyl(0, 1, 12, true), PS = gSphere(12, 8, true), PSL = gSphere(7, 5, false), PD = gDisc(20);
+var PB = gBox(), PC = gCyl(1, 1, 14, true), PCONE = gCyl(0, 1, 12, true), PS = gSphere(12, 8, true), PSL = gSphere(7, 5, false), PXS = gSphere(5, 4, false), PCN8 = gCyl(0, 1, 8, false), PD = gDisc(20);
 function bake(fn) { var b = new Builder(); fn(b); return R.mesh(b.g); }
 var HALF_PI = Math.PI / 2;
 
@@ -358,29 +358,146 @@ var SKY = (function () {
   }
   return R.mesh(g);
 })();
-// distant pastel skyline (drawn without fog, far away)
+// a tiny 7-row pixel font for "bello" signs
+var LETTERS = {
+  b: ['100', '100', '111', '101', '101', '101', '111'], e: ['000', '000', '111', '101', '111', '100', '111'],
+  l: ['1', '1', '1', '1', '1', '1', '1'], o: ['000', '000', '111', '101', '101', '101', '111']
+};
+function wordAt(b, word, cx, cy, z, px, col) {
+  var n = -1; word.split('').forEach(function (ch) { n += LETTERS[ch][0].length + 1; });
+  var lx = cx - n * px / 2 + px / 2;
+  word.split('').forEach(function (ch) {
+    var G = LETTERS[ch];
+    for (var ry = 0; ry < 7; ry++) for (var cx2 = 0; cx2 < G[ry].length; cx2++) if (G[ry][cx2] === '1') b.at(PB, col, lx + cx2 * px, cy + 3 * px - ry * px, z, px * 0.92, px * 0.92, 0.06);
+    lx += (G[0].length + 1) * px;
+  });
+}
+function haze(h, k) { return mix3(typeof h === 'string' ? hex3(h) : h, FOG, k); }
+
+// soft hills far behind the city
+var HILLS = bake(function (b) {
+  var r = mulberry(11), cols = ['#cfe2d2', '#bfd8cb', '#d9e6d5', '#c7d9d8'].map(function (c) { return haze(c, 0.25); });
+  for (var x = -240; x < 240; x += 30 + r() * 24) b.at(PSL, cols[(r() * cols.length) | 0], x, -7, -224 - r() * 10, 30 + r() * 22, 15 + r() * 14, 12);
+});
+// distant pastel skyline (drawn without fog, far away); a gap is left for bello HQ
+var HQX = -3, HQZ = -158;
 var CITY = bake(function (b) {
   var r = mulberry(5), layers = [[-190, hex3('#efd3c2'), 30], [-170, hex3('#e4bfb6'), 20]];
-  layers.forEach(function (L) {
+  var winA = hex3('#f8e9dc'), winB = hex3('#cda59b');
+  layers.forEach(function (Ly, li) {
     for (var x = -150; x < 150;) {
-      var w = 6 + r() * 10, h = 5 + r() * L[2];
-      b.at(PB, L[1], x + w / 2, h / 2 - 2, L[0], w, h, 4);
-      if (r() < 0.2) b.at(PS, L[1], x + w / 2, h - 2, L[0], w * 0.35, w * 0.35, 2);
+      var w = 6 + r() * 10, h = 5 + r() * Ly[2], cx = x + w / 2, top = r();
+      if (Math.abs(cx - HQX) < 27) { x += w; continue; }
+      b.at(PB, Ly[1], cx, h / 2 - 2, Ly[0], w, h, 4);
+      if (top < 0.2) b.at(PS, Ly[1], cx, h - 2, Ly[0], w * 0.35, w * 0.35, 2);
+      else if (top < 0.3) { b.at(PC, Ly[1], cx - w * 0.3, h - 0.4, Ly[0], 0.45, 3.2, 0.45); b.at(PS, Ly[1], cx - w * 0.3, h + 1.4, Ly[0], 0.75, 0.75, 0.75); }
+      else if (top < 0.45) b.at(PC, mix3(Ly[1], [0.35, 0.33, 0.36], 0.3), cx + w * 0.22, h - 1.1, Ly[0], 0.9, 1.5, 0.9);
+      if (li === 1) for (var wy = 0.2; wy < h - 3; wy += 2.2) b.at(PB, r() < 0.5 ? winA : winB, cx, wy, Ly[0] + 2.05, w - 1.6, 0.9, 0.1);
       x += w + r() * 2;
     }
   });
 });
+// bello HQ: the tallest building in town, on the skyline
+var HQ, HQGLOW, HQTOP;
+(function () {
+  var b = new Builder(), g = new Builder(), X = HQX, Z = HQZ, y = -3.5, wy, wx, k = 0.18;
+  var terra = haze('#c8603a', k), cream = haze('#fff1dc', k), teal = haze('#1f5a63', k), glass = haze('#6aa6ad', k),
+    glass2 = haze('#9fd0d2', k), tur = haze('#f2b43c', k), ink = haze('#3b3233', k), green = haze('#6fb36b', k);
+  // podium with a colonnade and garden
+  b.at(PB, cream, X, y + 2, Z, 50, 4, 22);
+  for (var c = -24; c <= 24; c += 3) b.at(PB, terra, X + c, y + 2, Z + 11.1, 0.9, 4, 0.4);
+  b.at(PB, terra, X, y + 4.2, Z + 11.2, 51, 0.5, 0.6);
+  [-1, 1].forEach(function (sd) {
+    for (var t2 = 0; t2 < 3; t2++) b.at(PSL, green, X + sd * (16 + t2 * 2.8), y + 5.4, Z + 9.5, 1.4, 1.4, 1.4);
+    // flanking wings with domes
+    var WX = X + sd * 18;
+    b.at(PB, terra, WX, y + 10.5, Z - 1, 11, 13, 13);
+    b.at(PB, cream, WX, y + 17.2, Z - 1, 11.8, 0.5, 13.8);
+    for (wy = y + 5.8; wy < y + 16; wy += 2.0) b.at(PB, glass, WX, wy, Z + 5.55, 9.4, 1.2, 0.1);
+    for (wx = -4.5; wx <= 4.5; wx += 1.5) b.at(PB, cream, WX + wx, y + 10.8, Z + 5.65, 0.22, 11, 0.12);
+    b.at(PC, cream, WX, y + 18, Z - 1, 2.6, 1.0, 2.6);
+    b.at(PS, tur, WX, y + 19.3, Z - 1, 2.4, 2.1, 2.4);
+    b.at(PCONE, tur, WX, y + 21.8, Z - 1, 0.3, 1.2, 0.3);
+  });
+  // main tower in three setbacks
+  var tiers = [[22, 18, 16, terra], [16.5, 11, 13, cream], [11.5, 7, 10, teal]], ty = y + 4, signY = y + 4 + 13.6;
+  tiers.forEach(function (T, ti) {
+    var w = T[0], h = T[1], d = T[2];
+    b.at(PB, T[3], X, ty + h / 2, Z, w, h, d);
+    b.at(PB, ti === 1 ? terra : cream, X, ty + h + 0.25, Z, w + 0.9, 0.5, d + 0.9);
+    if (ti < 2) {
+      for (wy = ty + 1.3; wy < ty + h - 0.9; wy += 1.75) {
+        if (ti === 0 && wy > signY - 3.2) break;     // leave the top of the first tier for the sign
+        b.at(PB, (wy | 0) % 3 === 0 ? glass2 : glass, X, wy, Z + d / 2 + 0.05, w - 1.6, 1.2, 0.1);
+      }
+      for (wx = -w / 2; wx <= w / 2 + 0.01; wx += w / 4) b.at(PB, ti ? terra : cream, X + wx, ty + h / 2, Z + d / 2 + 0.12, 0.3, h, 0.25);
+    }
+    if (ti === 1) [-1, 1].forEach(function (sd) {   // little chhatris on the corners
+      b.at(PC, cream, X + sd * 7, ty + h + 1.0, Z + 5.3, 1.0, 1.0, 1.0);
+      b.at(PS, tur, X + sd * 7, ty + h + 1.8, Z + 5.3, 1.0, 0.9, 1.0);
+    });
+    ty += h + 0.5;
+  });
+  // the big glowing sign on the top tier
+  b.at(PB, tur, X, signY, Z + 8.08, 13.4, 5.8, 0.12);
+  b.at(PB, teal, X, signY, Z + 8.16, 12.6, 5.0, 0.1);
+  wordAt(g, 'bello', X, signY, Z + 8.25, 0.62, hex3('#fff6e6'));
+  b.at(PB, tur, X, ty - 3.6, Z + 5.08, 7.6, 3.4, 0.1);
+  wordAt(g, 'bello', X, ty - 3.6, Z + 5.16, 0.36, hex3('#fff6e6'));
+  // crown: drum, dome, finial and mast
+  b.at(PC, cream, X, ty + 0.8, Z, 3.4, 1.6, 3.4);
+  b.at(PS, tur, X, ty + 2.4, Z, 3.2, 2.8, 3.2);
+  b.at(PCONE, tur, X, ty + 5.0, Z, 0.4, 1.8, 0.4);
+  b.at(PB, ink, X, ty + 7.4, Z, 0.16, 3.4, 0.16);
+  HQTOP = [X, ty + 9.2, Z];
+  HQ = R.mesh(b.g); HQGLOW = R.mesh(g.g);
+})();
 var CLOUD = bake(function (b) {
   var lo = hex3('#f7dccd'), hi = hex3('#fffaf2');
   b.at(PS, lo, 0, -0.9, 0.3, 5.6, 2.2, 3); b.at(PS, lo, 4.2, -1.1, 0.3, 3.8, 1.8, 2.6); b.at(PS, lo, -4.2, -1.2, 0.3, 3.6, 1.7, 2.4);
   b.at(PS, hi, 0, 0.2, 0, 5, 3, 3); b.at(PS, hi, 4, -0.3, 0, 3.6, 2.4, 2.6); b.at(PS, hi, -4, -0.4, 0, 3.4, 2.2, 2.4); b.at(PS, hi, 1.5, 1.6, 0, 3, 2.4, 2.4);
 });
 var clouds = [[-60, 42, -150], [10, 50, -165], [70, 38, -150], [-20, 34, -140]];
+// kites (patang) bobbing over the street, and a few birds
+var KITES = [[C.terra, C.tur], [C.teal, C.mint], [C.pink, C.cream], [C.tur, C.terra]].map(function (cc) {
+  return bake(function (b) {
+    b.at(PB, cc[0], 0, 0, 0, 0.8, 0.8, 0.04, 0, 0, Math.PI / 4);
+    b.at(PB, cc[1], 0, -0.28, 0.01, 0.4, 0.4, 0.04, 0, 0, Math.PI / 4);
+    b.at(PB, C.chai, 0, 0, 0.04, 0.04, 1.15, 0.02);
+    for (var k = 0; k < 5; k++) b.at(PB, k % 2 ? cc[1] : cc[0], Math.sin(k * 1.3) * 0.18, -0.75 - k * 0.3, 0, 0.16, 0.12, 0.02, 0, 0, k * 0.6);
+  });
+});
+var kites = [[-14, 15, -46, 0.3], [9, 19, -58, 2.1], [21, 13, -40, 4.0], [-3, 22, -70, 5.2], [-26, 18, -64, 1.2]];
+var birds = [[0, 0], [2.2, 1.1], [-2.2, 1.1], [4.4, 2.2], [-4.4, 2.2]];
+
 
 /* ---------- street chunks (built from a seed, so each index always looks the same) ---------- */
 var L = 10, LX = [-2.1, 0, 2.1];
 var BCOL = ['#f4a6a0', '#8fd3b6', '#f2c46b', '#9cc9e0', '#e8956b', '#c9b6e4', '#fff1d6', '#f7b58a'].map(hex3);
 var ACOL = ['#c8603a', '#1f5a63', '#f2b43c', '#d9576b', '#3f9ca2'].map(hex3);
+var PCOL = ['#d9576b', '#3f9ca2', '#f2b43c', '#8fd3b6', '#c9b6e4', '#e8956b', '#2f6db5', '#fff1d6'].map(hex3);
+// a person standing on the pavement (kurta or saree)
+function person(b, r, x, z) {
+  var cl = PCOL[(r() * PCOL.length) | 0], sk = r() < 0.5 ? C.skin : hex3('#b97a4e'), yaw = r() * 6.3;
+  if (r() < 0.5) {
+    b.at(PB, C.ink, x, 0.42, z, 0.34, 0.84, 0.22, yaw);
+    b.at(PB, cl, x, 1.1, z, 0.5, 0.72, 0.3, yaw);
+    b.at(PB, cl, x, 1.02, z, 0.66, 0.5, 0.18, yaw);
+  } else {
+    b.at(PCN8, cl, x, 0.75, z, 0.34, 1.5, 0.34);
+    b.at(PB, PCOL[(r() * PCOL.length) | 0], x, 1.12, z, 0.42, 0.42, 0.26, yaw, 0, 0.35);
+  }
+  b.at(PXS, sk, x, 1.66, z, 0.21, 0.23, 0.21);
+  b.at(PXS, C.dark, x, 1.76, z, 0.22, 0.13, 0.22);
+}
+function scooter(b, r, x, z) {
+  var c = ACOL[(r() * ACOL.length) | 0];
+  b.at(PB, c, x, 0.55, z, 0.38, 0.4, 1.05);
+  b.at(PB, C.dark, x, 0.82, z + 0.15, 0.32, 0.12, 0.6);
+  b.at(PB, c, x, 0.9, z - 0.5, 0.3, 0.7, 0.14);
+  b.at(PB, C.ink, x, 1.25, z - 0.5, 0.75, 0.06, 0.06);
+  [-0.42, 0.42].forEach(function (d) { b.at(PB, C.dark, x, 0.22, z + d, 0.14, 0.44, 0.44); });
+}
 var chunks = {};
 function buildChunk(i) {
   var r = mulberry(i * 7919 + 13), b = new Builder(), zc = -L / 2;
@@ -429,6 +546,30 @@ function buildChunk(i) {
       b.at(PB, C.terra, side * 4.6, 1.6, pz, 1.1, 0.06, 1.8);
       b.at(PC, C.chai, side * 4.6, 1.2, pz, 0.04, 0.8, 0.04);
     }
+    // a taller row of buildings behind, so the street feels like a city
+    var bh = 8 + r() * 10, bw = 4.4, bxx = side * (11.9 + r() * 1.2), bcol = BCOL[(r() * BCOL.length) | 0], face = side * (Math.abs(bxx) - bw / 2 - 0.04);
+    b.at(PB, bcol, bxx, bh / 2, zc, bw, bh, L - 1.2);
+    b.at(PB, C.cream, bxx, bh + 0.12, zc, bw + 0.3, 0.24, L - 0.9);
+    for (var by = h + 1.2; by < bh - 0.8; by += 1.7) b.at(PB, r() < 0.25 ? C.lit : C.win, face, by, zc, 0.06, 0.9, L - 2.6);
+    if (r() < 0.4) b.at(PC, hex3('#2f3e46'), bxx, bh + 0.8, zc - 1, 0.55, 1.1, 0.55);
+    // washing hung out to dry
+    if (h > 5.4 && r() < 0.35) {
+      var lz = zc + (r() - 0.5) * 3, ly = 4.6 + r() * 0.6;
+      b.at(PB, C.ink, side * 5.2, ly, lz, 0.03, 0.03, 2.6);
+      for (var cl2 = 0; cl2 < 4; cl2++) b.at(PB, PCOL[(r() * PCOL.length) | 0], side * 5.2, ly - 0.32, lz - 0.95 + cl2 * 0.62, 0.04, 0.55, 0.42);
+    }
+    // people on the pavement and a parked scooter
+    var np = r() < 0.65 ? 1 + (r() < 0.45 ? 1 : 0) : 0;
+    for (var pp = 0; pp < np; pp++) person(b, r, side * (3.85 + r() * 0.45), zc + (r() - 0.5) * 8.5);
+    if (r() < 0.28) scooter(b, r, side * 3.72, zc + (r() - 0.5) * 7);
+    // a bello billboard on some rooftops
+    if (i % 7 === 3 && side === (i % 2 ? 1 : -1)) {
+      var hx = side * 7.2, hy = h + 2.1;
+      [-1.3, 1.3].forEach(function (d) { b.at(PB, C.ink, hx + d, h + 0.8, zc, 0.12, 1.6, 0.12); });
+      b.at(PB, C.tur, hx, hy, zc, 3.7, 1.9, 0.14);
+      b.at(PB, C.terra, hx, hy, zc + 0.05, 3.4, 1.6, 0.12);
+      wordAt(b, 'bello', hx, hy, zc + 0.14, 0.17, C.cream);
+    }
     if (r() < 0.3) { // rangoli by the curb
       var rz = zc + (r() - 0.5) * 5;
       b.at(PD, C.pink, side * 2.95, 0.004, rz, 0.5, 1, 0.5); b.at(PD, C.tur, side * 2.95, 0.006, rz, 0.37, 1, 0.37);
@@ -436,10 +577,35 @@ function buildChunk(i) {
       for (var p = 0; p < 6; p++) { var pa = p / 6 * Math.PI * 2; b.at(PD, C.mint, side * 2.95 + Math.cos(pa) * 0.62, 0.006, rz + Math.sin(pa) * 0.62, 0.1, 1, 0.1); }
     }
   });
+  // festive bunting strung across the street on bamboo poles
+  if (r() < 0.18) {
+    var zb = zc + (r() - 0.5) * 6, FC = [C.terra, C.tur, C.mint, C.pink, C.teal], prev = null;
+    [-1, 1].forEach(function (sd) { b.at(PC, C.chai, sd * 5.5, 3.6, zb, 0.07, 7.2, 0.07); });
+    for (var f = 0; f <= 16; f++) {
+      var fx = -5.5 + f * 11 / 16, fy = 7.0 - 0.9 * (1 - (fx / 5.5) * (fx / 5.5));
+      if (prev) b.at(PB, C.ink, (fx + prev[0]) / 2, (fy + prev[1]) / 2, zb, Math.hypot(fx - prev[0], fy - prev[1]) + 0.02, 0.03, 0.03, 0, 0, Math.atan2(fy - prev[1], fx - prev[0]));
+      if (f > 0 && f < 16) b.at(PB, FC[f % FC.length], fx, fy - 0.17, zb, 0.26, 0.26, 0.03, 0, 0, Math.PI / 4);
+      prev = [fx, fy];
+    }
+  }
   return R.mesh(b.g);
 }
 function chunk(i) { if (!chunks[i]) chunks[i] = buildChunk(i); return chunks[i]; }
 function pruneChunks(i0, i1) { Object.keys(chunks).forEach(function (k) { if (k < i0 - 1 || k > i1 + 1) { R.free(chunks[k]); delete chunks[k]; } }); }
+
+/* ---------- the road's shape ----------
+   The road rises, dips and bends. Gameplay stays flat and straight (lanes, collisions and
+   jumps are all measured along the road); only the drawing bends the world around the
+   player, so everything ahead follows the hills and curves. */
+function Hy(s) { var k = clamp((s - 70) / 160, 0, 1); return k * (5.2 * Math.sin(s / 68) + 1.9 * Math.sin(s / 29 + 1.3)); }
+function Hx(s) { var k = clamp((s - 70) / 200, 0, 1); return k * (13 * Math.sin(s / 140 + 0.5) + 5 * Math.sin(s / 63 + 2.1)); }
+var hy0 = 0, hx0 = 0, hxs = 0;
+function warpBase() { hy0 = Hy(dist); hx0 = Hx(dist); hxs = (Hx(dist + 1) - Hx(dist - 1)) / 2; }
+function wx(s) { return Hx(s) - hx0 - (s - dist) * hxs; }
+function wy(s) { return Hy(s) - hy0; }
+function slopeAt(s) { return Hy(s + 0.5) - Hy(s - 0.5); }
+// start a transform at road position (x, y, z), lifted and shifted onto the hills and bends
+function wAt(x, y, z) { var s = dist - z; return R.xf.reset().t(x + wx(s), y + wy(s), z); }
 
 /* ---------- sound (generated, off by default) ---------- */
 var Snd = {
@@ -567,7 +733,7 @@ function popEl(text, x, y, cls) {
   el.style.left = x + 'px'; el.style.top = y + 'px'; popsEl.appendChild(el);
   setTimeout(function () { el.remove(); }, 1700);
 }
-function pop3(text, x, y, z, cls) { var p = R.project(x, y, z); if (p) popEl(text, clamp(p.x, 60, W - 60), p.y, cls); }
+function pop3(text, x, y, z, cls) { var p = R.project(x + wx(dist - z), y + wy(dist - z), z); if (p) popEl(text, clamp(p.x, 60, W - 60), p.y, cls); }
 function popMid(text, cls, dy) { popEl(text, W / 2, H * 0.38 + (dy || 0), cls); }
 
 /* ---------- player actions ---------- */
@@ -736,7 +902,7 @@ function sayUpdate(dt) {
 }
 function sayPlace() {
   if (!sayNow) return;
-  var p = R.project(pl.x, 0, 1.5);
+  var p = R.project(pl.x + wx(dist - 1.5), wy(dist - 1.5), 1.5);
   if (p && sayNow.ev === 'cust') p = { x: W * 0.7, y: p.y };   // she shouts from the right side of the road
   if (!p) return;
   var cx = clamp(p.x, sayW / 2 + 8, W - sayW / 2 - 8), tx = clamp(p.x - cx + sayW / 2, 20, sayW - 20);
@@ -972,25 +1138,19 @@ function shadow(x, z, sx, sz) { shadows.push(x, z, sx, sz); }
 function render() {
   var xf = R.xf, i, o, z;
   var sx = shakeA ? rnd(-1, 1) * shakeA : 0, sy = shakeA ? rnd(-1, 1) * shakeA : 0;
-  EYE[0] = cam.x + sx; EYE[1] = 5.0 + pl.y * 0.35 + sy; EYE[2] = 9.6;
-  TGT[0] = cam.x * 1.2; TGT[1] = 0.6 + pl.y * 0.2; TGT[2] = -9;
+  warpBase();
+  EYE[0] = cam.x + sx + wx(dist - 9.6); EYE[1] = 5.0 + pl.y * 0.35 + sy + wy(dist - 9.6) * 0.5; EYE[2] = 9.6;
+  TGT[0] = cam.x * 1.2 + wx(dist + 9) * 0.7; TGT[1] = 0.6 + pl.y * 0.2 + wy(dist + 9) * 0.6; TGT[2] = -9;
+  var skyX = cam.x * 0.8 - hxs * 55, skyY = EYE[1] - 5;
   var fov = clamp(56 + (speed - 13) * 0.45, 54, 66) * Math.PI / 180;
   R.frame({ eye: EYE, target: TGT, fov: fov, far: 260, fog: FOG, fogNear: 34, fogFar: 94, sun: LIGHT.sun, sunCol: LIGHT.sunCol, sky: LIGHT.sky, ground: LIGHT.ground });
 
-  // sky, far city, sun and clouds (no depth writes: always behind)
-  R.depthWrite(false);
-  xf.reset().t(EYE[0], EYE[1], EYE[2]).s(220); R.draw(SKY, null, 1, true, true);
-  xf.reset().t(cam.x * 0.8, 0, 0); R.draw(CITY, null, 1, true, true);
-  R.blend(true);
-  xf.reset().t(cam.x + 34, 46, -200).rx(HALF_PI).s(22); R.draw(DISC, C.sun, 0.35, true, true);
-  R.blend(false);
-  xf.reset().t(cam.x + 34, 46, -199).rx(HALF_PI).s(11); R.draw(DISC, C.sun, 1, true, true);
-  for (i = 0; i < clouds.length; i++) { xf.reset().t(clouds[i][0] + cam.x, clouds[i][1], clouds[i][2]); R.draw(CLOUD, null, 1, true, true); }
-  R.depthWrite(true);
-
   // street
   var i0 = Math.floor((dist - 10) / L), i1 = Math.floor((dist + 100) / L);
-  for (i = i0; i <= i1; i++) { xf.reset().t(0, 0, dist - i * L); R.draw(chunk(i)); }
+  for (i = i0; i <= i1; i++) {
+    var s0 = i * L, x0 = wx(s0), y0 = wy(s0);
+    xf.reset().t(x0, y0, dist - s0).sh(-(wx(s0 + L) - x0) / L, -(wy(s0 + L) - y0) / L); R.draw(chunk(i));
+  }
   pruneChunks(i0, i1);
 
   shadows.length = 0;
@@ -999,23 +1159,23 @@ function render() {
     if (z < -100 || z > 14) continue;
     if (o.k === 'tif' || o.k === 'can') {
       if (o.done) continue;
-      xf.reset().t(o.x, o.y + 0.12 * Math.sin(t * 3 + o.ph), z).ry(t * 2.4 + o.ph);
+      wAt(o.x, o.y + 0.12 * Math.sin(t * 3 + o.ph), z).ry(t * 2.4 + o.ph);
       if (o.k === 'can') xf.s(1.1);
       R.draw(o.k === 'tif' ? TIFF : CAN); shadow(o.x, z, 0.42, 0.42);
-    } else if (o.k === 'pot') { xf.reset().t(o.x, 0, z); R.draw(POT); }
-    else if (o.k === 'pud') { xf.reset().t(o.x, 0, z); R.draw(PUD); }
-    else if (o.k === 'bar') { xf.reset().t(o.x, o.fy || 0, z).rz(o.rot || 0); R.draw(BAR); shadow(o.x, z, 0.9, 0.35); }
-    else if (o.k === 'bus') { xf.reset().t(o.x, 0, z); R.draw(BUS); shadow(o.x, z, 1.15, 3.8); }
+    } else if (o.k === 'pot') { wAt(o.x, 0, z).rx(Math.atan(slopeAt(o.s))); R.draw(POT); }
+    else if (o.k === 'pud') { wAt(o.x, 0, z).rx(Math.atan(slopeAt(o.s))); R.draw(PUD); }
+    else if (o.k === 'bar') { wAt(o.x, o.fy || 0, z).rz(o.rot || 0); R.draw(BAR); shadow(o.x, z, 0.9, 0.35); }
+    else if (o.k === 'bus') { wAt(o.x, 0, z).rx(Math.atan(slopeAt(o.s))); R.draw(BUS); shadow(o.x, z, 1.15, 3.8); }
     else if (o.k === 'cow') {
       var moving = o.active || o.flee, yaw = -o.dir * HALF_PI, sw = moving ? Math.sin(o.walk * (o.flee ? 16 : 7)) * 0.45 : 0;
       var cy = moving ? Math.abs(Math.sin(o.walk * (o.flee ? 16 : 7))) * (o.flee ? 0.25 : 0.04) : 0;
-      xf.reset().t(o.x, cy, z).ry(yaw); R.draw(COW);
+      wAt(o.x, cy, z).ry(yaw); R.draw(COW);
       [[-0.25, -0.45, 1], [0.25, -0.45, -1], [-0.25, 0.45, -1], [0.25, 0.45, 1]].forEach(function (lg) { xf.push().t(lg[0], 0.68, lg[1]).rx(sw * lg[2]); R.draw(LEG); xf.pop(); });
       shadow(o.x, z, 0.8, 0.9);
     } else if (o.k === 'gate') {
-      xf.reset().t(0, 0, z); R.draw(GATE);
+      wAt(0, 0, z); R.draw(GATE);
       var jy = o.happy ? Math.abs(Math.sin(t * 9)) * 0.35 : 0;
-      xf.reset().t(4.5, 0.25 + jy, z - 1.5).ry(-0.5); R.draw(CUST);
+      wAt(4.5, 0.25 + jy, z - 1.5).ry(-0.5); R.draw(CUST);
       xf.push().t(0.24, 1.1, 0).rz(2.3 + Math.sin(t * 9) * 0.45); R.draw(ARM); xf.pop();
       shadow(4.5, z - 1.5, 0.5, 0.5);
     }
@@ -1023,7 +1183,7 @@ function render() {
 
   // the rickshaw (blinks while invulnerable)
   if (!(inv > 0 && Math.floor(inv * 10) % 2 === 0)) {
-    xf.reset().t(pl.x, pl.y + (speed > 1 ? Math.sin(t * 22) * 0.015 : 0), 0).ry(pl.yaw).rz(pl.roll).s(1 + pl.sq * 0.5, 1 - pl.sq, 1 + pl.sq * 0.5);
+    xf.reset().t(pl.x, pl.y + (speed > 1 ? Math.sin(t * 22) * 0.015 : 0), 0).rx(Math.atan(slopeAt(dist)) * 0.9).ry(pl.yaw).rz(pl.roll).s(1 + pl.sq * 0.5, 1 - pl.sq, 1 + pl.sq * 0.5);
     R.draw(RICK);
     for (i = 0; i < Math.min(carried, 6); i++) { xf.push().t(i % 2 ? 0.2 : -0.2, 2.33 + Math.floor(i / 2) * 0.35, 0.15).ry(i * 0.7).s(0.38); R.draw(TIFF); xf.pop(); }
   }
@@ -1033,21 +1193,48 @@ function render() {
   for (i = 0; i < parts.length; i++) {
     var p = parts[i], k = p.life / p.max; z = dist - p.s;
     if (p.k === 'puff') continue;
-    else if (p.k === 'drop') { xf.reset().t(p.x, p.y, z).s(p.size); R.draw(BALL, p.col); }
-    else if (p.k === 'spark') { xf.reset().t(p.x, p.y, z).ry(p.rot).rx(p.rot).s(p.size * k); R.draw(CUBE, p.col, 1, true); }
-    else if (p.k === 'conf') { xf.reset().t(p.x, p.y, z).ry(p.rot).rx(p.rot * 1.3).s(p.size, 0.02, p.size * 0.6); R.draw(CUBE, p.col); }
-    else if (p.k === 'line') { xf.reset().t(p.x, p.y, z).s(0.035, 0.035, 2.6); R.draw(CUBE, p.col, 1, true); }
-    else if (p.k === 'tifly') { xf.reset().t(p.x, p.y, z).ry(p.rot).s(0.5 * Math.min(1, k * 2)); R.draw(TIFF); }
+    else if (p.k === 'drop') { wAt(p.x, p.y, z).s(p.size); R.draw(BALL, p.col); }
+    else if (p.k === 'spark') { wAt(p.x, p.y, z).ry(p.rot).rx(p.rot).s(p.size * k); R.draw(CUBE, p.col, 1, true); }
+    else if (p.k === 'conf') { wAt(p.x, p.y, z).ry(p.rot).rx(p.rot * 1.3).s(p.size, 0.02, p.size * 0.6); R.draw(CUBE, p.col); }
+    else if (p.k === 'line') { wAt(p.x, p.y, z).s(0.035, 0.035, 2.6); R.draw(CUBE, p.col, 1, true); }
+    else if (p.k === 'tifly') { wAt(p.x, p.y, z).ry(p.rot).s(0.5 * Math.min(1, k * 2)); R.draw(TIFF); }
+  }
+
+  // sky, far city, sun and clouds: drawn after the street so the hidden parts are skipped
+  // (no depth writes, so they always stay behind)
+  R.depthWrite(false);
+  xf.reset().t(EYE[0], EYE[1], EYE[2]).s(220); R.draw(SKY, null, 1, true, true);
+  xf.reset().t(skyX * 0.9, skyY, 0); R.draw(HILLS, null, 1, true, true);
+  xf.reset().t(skyX, skyY, 0); R.draw(CITY, null, 1, true, true);
+  R.blend(true);
+  xf.reset().t(cam.x + 34, 46, -200).rx(HALF_PI).s(22); R.draw(DISC, C.sun, 0.35, true, true);
+  R.blend(false);
+  xf.reset().t(cam.x + 34, 46, -199).rx(HALF_PI).s(11); R.draw(DISC, C.sun, 1, true, true);
+  for (i = 0; i < clouds.length; i++) { xf.reset().t(clouds[i][0] + cam.x - hxs * 40, clouds[i][1] + skyY, clouds[i][2]); R.draw(CLOUD, null, 1, true, true); }
+  R.depthWrite(true);
+  // bello HQ towering over the skyline, with a blinking light on its mast
+  xf.reset().t(skyX, skyY, 0); R.draw(HQ, null, 1, false, true); R.draw(HQGLOW, null, 1, true, true);
+  if (Math.sin(t * 3) > 0) { xf.reset().t(HQTOP[0] + skyX, HQTOP[1] + skyY, HQTOP[2]).s(0.45); R.draw(BALL, C.red, 1, true, true); }
+  // kites and birds
+  for (i = 0; i < kites.length; i++) {
+    var kt = kites[i], kx = kt[0] + Math.sin(t * 0.35 + kt[3]) * 3 + cam.x * 0.5 - hxs * 20, ky = kt[1] + Math.sin(t * 0.8 + kt[3]) * 0.9 + skyY;
+    xf.reset().t(kx, ky, kt[2]).rz(Math.sin(t * 1.6 + kt[3]) * 0.22).s(1.7); R.draw(KITES[i % KITES.length]);
+    xf.reset().t(kx + 3.2, ky - 5.6, kt[2]).rz(0.52).s(0.02, 12.5, 0.02); R.draw(CUBE, C.cream);
+  }
+  var fx0 = ((t * 2.2) % 160) - 80;
+  for (i = 0; i < birds.length; i++) {
+    var flap = Math.sin(t * 9 + i) * 0.5, bx = fx0 + birds[i][0] - hxs * 30, by = 17 + birds[i][1] + skyY + Math.sin(t * 0.7 + i) * 0.3;
+    [-1, 1].forEach(function (sd) { xf.reset().t(bx + sd * 0.32, by, -66 - birds[i][1] * 2).rz(sd * flap).s(0.65, 0.05, 0.2); R.draw(CUBE, C.ink); });
   }
 
   // soft blob shadows
   R.blend(true); R.depthWrite(false);
-  for (i = 0; i < shadows.length; i += 4) { xf.reset().t(shadows[i], 0.03, shadows[i + 1]).s(shadows[i + 2], 1, shadows[i + 3]); R.draw(DISC, C.shadow, 0.28, true); }
+  for (i = 0; i < shadows.length; i += 4) { wAt(shadows[i], 0.04, shadows[i + 1]).rx(Math.atan(slopeAt(dist - shadows[i + 1]))).s(shadows[i + 2], 1, shadows[i + 3]); R.draw(DISC, C.shadow, 0.28, true); }
   // soft see-through exhaust and dust puffs
   for (i = 0; i < parts.length; i++) {
     p = parts[i]; if (p.k !== 'puff') continue;
     k = p.life / p.max; z = dist - p.s;
-    xf.reset().t(p.x, p.y, z).s(p.size * (0.6 + (1 - k) * 1.6)); R.draw(BALL, p.col, 0.75 * k, false);
+    wAt(p.x, p.y, z).s(p.size * (0.6 + (1 - k) * 1.6)); R.draw(BALL, p.col, 0.75 * k, false);
   }
   R.depthWrite(true); R.blend(false);
   sayPlace();
