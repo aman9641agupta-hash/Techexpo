@@ -25,7 +25,7 @@ window.parent.postMessage({ type: 'bello-game-over', game: 'GAME-ID', score: SCO
 | 11 | 🏏 Gully Sixer (3D) | `gully-cricket` | [games/gully-cricket/index.html](games/gully-cricket/index.html) |
 
 The briefs and the rules every game follows are in [docs/game-prompts](docs/game-prompts).
-Gully Sixer dialogue moments (who speaks, when, and the clip ids to record): [docs/gully-cricket-dialogues.md](docs/gully-cricket-dialogues.md).
+Gully Sixer dialogue moments (who speaks, when, and the clip ids to record): [docs/gully-cricket-dialogues.md](docs/gully-cricket-dialogues.md). The voiced lines in the game (86 clips in `games/gully-cricket/voice/`, loaded only after the player taps 🔊): [docs/gully-cricket-voice-pack.md](docs/gully-cricket-voice-pack.md).
 Auto Dash voice script for ElevenLabs (our own lines, grouped by voice): [docs/auto-dash-elevenlabs.md](docs/auto-dash-elevenlabs.md); the same lines with notes: [docs/my-dialogues.md](docs/my-dialogues.md). Earlier drafts: [docs/dialogues-auto-dash-thali-stack.md](docs/dialogues-auto-dash-thali-stack.md). More voice lines for ElevenLabs (shared cast for all games): [docs/voice-lines-funny.md](docs/voice-lines-funny.md) (main, funny set, each line labelled with its voice) and [docs/voice-lines.md](docs/voice-lines.md) (gentler set).
 
 ## 3D games
