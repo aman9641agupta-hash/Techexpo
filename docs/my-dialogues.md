@@ -95,6 +95,11 @@ These are ready to paste into ElevenLabs (Eleven v3):
 **`ad_crash_01`** · 👨 Male, lazy carefree auto driver
 > [relieved, brushing it off] Chalo, kam se kam iss baar police ne nahi pakda.
 
+### 9. Pothole (bounce, slows down, no life lost)
+
+**`ad_pothole_01`** · 👨 Male, lazy carefree auto driver
+> [sarcastic, bouncing] Yeh development dekh ke toh meri rooh kaanp jaati hai.
+
 ### 🎵 Driver sings while driving (to do)
 
 Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
