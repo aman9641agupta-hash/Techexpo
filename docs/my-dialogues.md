@@ -32,3 +32,28 @@ These are ready to paste into ElevenLabs (Eleven v3):
 
 **`ad_start_05`** · 👨 Male, lazy carefree auto driver
 > [yawning] Yaar, bina chai piye rickshaw chalana achha nahi lagta.
+
+### 2. Picks up a tiffin (happens every few seconds, so keep it short)
+
+**`ad_tiffin_01`** · 👨 Male, lazy carefree auto driver
+> [cheerful] Aaja, meri gaadi mein baith ja!
+
+**`ad_tiffin_02`** · 👨 Male, lazy carefree auto driver
+> [happy] Tu bhi aaja!
+
+**`ad_tiffin_03`** · 👨 Male, lazy carefree auto driver
+> [casual] Chal, gaadi mein!
+
+### 3. Tiffin combo (3 or more in a row)
+
+**`ad_combo_01`** · 👨 Male, lazy carefree auto driver
+> [excited, fast] Tu bhi! Tu bhi! Tu bhi!
+
+### 🎵 Driver sings while driving (to do)
+
+Every 20–30 seconds of clean driving, the driver breaks into a short bit of a filmy-style song. If he crashes mid-song, it cuts off with a reaction.
+
+- Use original lyrics only, never real Bollywood songs, because of copyright.
+- Voice option: ElevenLabs v3 with `[sings]` or `[hums]`, 1–2 short lines each.
+- Music option: a short original "auto radio" filmy instrumental from a music generator, used as background music.
+- Lyrics: **to write**.
