@@ -34,6 +34,7 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 | Character | Voice |
 |---|---|
 | **Auto driver** | 👨 Male, 35–45. A lazy, sleepy, carefree desi auto driver with a thick street accent. Nothing scares him and nothing excites him much. |
+| **Customer aunty** | 👩 Female, 40s–50s. A sharp, judgy aunty in a pink saree, unimpressed by everything. |
 
 ---
 
@@ -153,6 +154,11 @@ Each line then plays its clip whenever the player has sound on. A missing clip j
 
 **`ad_deliver_01`** · 👨 Male, lazy carefree auto driver
 > [fed up, tossing it over] Yeh pakdo, aur meri jaan chhodo!
+
+### 14b. Customer shouts after him as he zooms past (pink bubble)
+
+**`ad_cust_01`** · 👩 Female, judgy aunty (customer)
+> [bewildered, shouting after him] Ajeeb rickshaw wala hai!
 
 ### 15. Road barrier ahead in his lane (he can jump it or swerve)
 
