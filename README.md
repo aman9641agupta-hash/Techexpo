@@ -24,9 +24,11 @@ window.parent.postMessage({ type: 'bello-game-over', game: 'GAME-ID', score: SCO
 | 10 | 🍛 Biryani Match | `biryani-match` | to do |
 | 11 | 🏏 Gully Sixer (3D) | `gully-cricket` | [games/gully-cricket/index.html](games/gully-cricket/index.html) |
 | 12 | 🎈 Holi Splash (3D) | `holi-splash` | [games/holi-splash/index.html](games/holi-splash/index.html) |
+| 13 | 🖊️ Pen Fight (3D) | `pen-fight` | [games/pen-fight/index.html](games/pen-fight/index.html) |
 
 The briefs and the rules every game follows are in [docs/game-prompts](docs/game-prompts).
 Holi Splash dialogue moments (13 characters, 41 moments, clip ids `hs_<moment>_NN`): [docs/holi-splash-dialogues.md](docs/holi-splash-dialogues.md); all 88 lines grouped by voice for ElevenLabs: [docs/holi-splash-elevenlabs.md](docs/holi-splash-elevenlabs.md). The recorded voices (88 clips in `games/holi-splash/voice/`) load only after the player taps 🔊.
+Pen Fight dialogue moments (8 characters, 45 moments, clip ids `pf_<moment>_NN`): [docs/pen-fight-dialogues.md](docs/pen-fight-dialogues.md); all 91 lines grouped by voice for ElevenLabs: [docs/pen-fight-elevenlabs.md](docs/pen-fight-elevenlabs.md). Not recorded yet: until then the game shows the lines as speech bubbles.
 Gully Sixer dialogue moments (who speaks, when, and the clip ids to record): [docs/gully-cricket-dialogues.md](docs/gully-cricket-dialogues.md). The voiced lines in the game (86 clips in `games/gully-cricket/voice/`, loaded only after the player taps 🔊): [docs/gully-cricket-voice-pack.md](docs/gully-cricket-voice-pack.md).
 Auto Dash voice script for ElevenLabs (our own lines, grouped by voice): [docs/auto-dash-elevenlabs.md](docs/auto-dash-elevenlabs.md); the same lines with notes: [docs/my-dialogues.md](docs/my-dialogues.md). Earlier drafts: [docs/dialogues-auto-dash-thali-stack.md](docs/dialogues-auto-dash-thali-stack.md). More voice lines for ElevenLabs (shared cast for all games): [docs/voice-lines-funny.md](docs/voice-lines-funny.md) (main, funny set, each line labelled with its voice) and [docs/voice-lines.md](docs/voice-lines.md) (gentler set).
 
