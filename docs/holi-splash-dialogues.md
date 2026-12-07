@@ -4,7 +4,7 @@ Every moment below already happens in the game. The line shows in a speech bubbl
 
 The lines in the tables are **starter lines I wrote**. Replace any of them with your own. You can add more lines per moment: just keep the id pattern (`hs_<moment>_01`, `_02` …) and add the line to `LINES` in `src/holi-splash.html`.
 
-**Recording:** use Eleven v3 and paste one line at a time, with English tags such as `[laughs]` or `[shouting]`. Export MP3, mono, 32 kbps. Name each file after its id (for example `hs_start_01.mp3`) and put them in `games/holi-splash/voice/`. When the clips are in, set `VOICE_ON = true` near the top of the dialogue section in `src/holi-splash.html` and rebuild (`python3 tools/build.py`). Clips load only after the player taps 🔊, so they do not count toward the 300 KB page limit. A missing clip is fine: the bubble still shows.
+**Recorded:** all 88 clips are in `games/holi-splash/voice/` and the voices are on (`VOICE_ON = true`). They load only after the player taps 🔊; with sound off, nothing is downloaded. Each clip's volume is evened out in the game (the `VGAIN` table), so every voice sounds about as loud. To re-record a line, replace its MP3 with the same name (Eleven v3, MP3 mono 32 kbps); if the new take is much louder or quieter, ask me to re-measure the levels.
 
 **Pacing is already handled:**
 - Nobody talks over anybody, except that a big moment (always-speaks) cuts off a small one.
