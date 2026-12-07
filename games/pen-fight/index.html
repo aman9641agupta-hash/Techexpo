@@ -885,10 +885,23 @@ var Snd = {
 
 /* ---------- dialogue ----------
    Every moment has a list of [clip id, line], and who says it (WHO). The line shows in a
-   speech bubble by that character. Recorded clips go in voice/<clip id>.mp3 next to this
-   file; set VOICE_ON once they're in. Moments and cast: docs/pen-fight-dialogues.md */
-var VOICE_ON = false, VOICE_DIR = 'voice/';
-var VGAIN = {};
+   speech bubble by that character, and the recorded clip (voice/<clip id>.mp3 next to this
+   file) plays once the player has tapped the sound button. Moments and cast: docs/pen-fight-dialogues.md */
+var VOICE_ON = true, VOICE_DIR = 'voice/';
+var VGAIN = {   // per-clip loudness trim in dB, measured so every voice plays at about -14 LUFS
+  pf_anjaliHit_01: 1.2, pf_anjaliHit_02: 0.7, pf_anjaliOut_01: -0.6, pf_anjaliTaunt_01: 0.7, pf_anjaliTaunt_02: 0.7, pf_anjaliWin_01: 1.3,
+  pf_anjaliWin_02: 1.8, pf_bell_01: -0.8, pf_bell_02: -3.0, pf_bholuHit_01: -1.7, pf_bholuIntro_01: -1.2, pf_bholuOut_01: -1.2, pf_bholuTaunt_01: -1.0,
+  pf_bholuTaunt_02: -1.7, pf_bholuWin_01: -2.6, pf_bholuWin_02: 0.7, pf_bothOut_01: -0.5, pf_bothOut_02: -1.0, pf_buntyHit_02: -1.0,
+  pf_buntyIntro_01: -1.0, pf_buntyIntro_02: -1.9, pf_buntyOut_01: -1.2, pf_buntyOut_02: 0.8, pf_buntyTaunt_02: -0.6, pf_buntyWin_01: -0.5,
+  pf_caught_01: -3.7, pf_closeCall_01: 1.9, pf_closeCall_02: 0.6, pf_evDuster_01: -2.6, pf_evDuster_02: -1.8, pf_evFreeFlick_01: 1.6,
+  pf_evFreeFlick_02: 0.6, pf_evMonkeyMaam_01: -2.1, pf_evMonkeyMaam_02: -5.3, pf_evPlaneHit_01: 0.7, pf_evPlaneHit_02: 0.8, pf_evPlane_02: 0.6,
+  pf_evPowerBack_01: -3.6, pf_evPowerCut_02: -1.0, pf_evPrincipalSir_01: 1.0, pf_evPrincipal_01: 4.0, pf_evPrincipal_02: 1.0, pf_idle_01: -1.8,
+  pf_idle_02: 0.7, pf_lastPen_01: 0.7, pf_lecture_01: -0.8, pf_lecture_03: -1.9, pf_lostPen_02: 1.9, pf_oneShot_02: 0.5, pf_oppCaught_01: -4.8,
+  pf_oppCaught_02: -0.8, pf_overGood_02: -0.8, pf_overMeh_01: -0.9, pf_rahulHit_02: -2.2, pf_rahulOut_01: 2.2, pf_safe_01: 1.3, pf_safe_02: 2.3,
+  pf_selfOut_02: 0.5, pf_start_01: 0.9, pf_start_02: 4.5, pf_start_03: 0.8, pf_streak_02: 0.9, pf_sweetyHit_01: -2.6, pf_sweetyHit_02: -0.9,
+  pf_sweetyIntro_01: -0.6, pf_sweetyIntro_02: -0.9, pf_sweetyOut_01: -1.2, pf_sweetyOut_02: 5.3, pf_sweetyWin_01: -3.9, pf_teacherLook_01: 0.5,
+  pf_teacherLook_02: -5.0, pf_teacherLook_03: 1.6, pf_teacherWarn_01: 2.6, pf_teacherWarn_02: 2.0, pf_timeLow_01: -2.1, pf_timeLow_02: 0.5
+};
 var LINES = {
   start: [['pf_start_01', 'Pen fight shuru! Back bench zindabad!'], ['pf_start_02', 'Ma\'am board pe likh rahi hain. Chal, shuru kar!'], ['pf_start_03', 'Aaj dikhate hain class ka asli champion kaun hai!']],
   buntyIntro: [['pf_buntyIntro_01', 'Main Bunty! Pen sasta hai, par kismat mehngi!'], ['pf_buntyIntro_02', 'Aaja! Ek hi flick mein gira dunga!']],

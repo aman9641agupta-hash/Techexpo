@@ -4,7 +4,7 @@ Every moment below already happens in the game. The line shows in a speech bubbl
 
 The lines in the tables are **starter lines I wrote**. Replace any of them with your own. You can add more lines per moment: just keep the id pattern (`pf_<moment>_01`, `_02` …) and add the line to `LINES` in `src/pen-fight.html`.
 
-**Voices:** not recorded yet, so the game shows the bubbles only (`VOICE_ON = false`). Record the 111 lines with the script in [pen-fight-elevenlabs.md](pen-fight-elevenlabs.md), send me the MP3s, and I'll put them in `games/pen-fight/voice/` and switch the voices on. They will load only after the player taps 🔊.
+**Recorded:** all 111 clips are in `games/pen-fight/voice/` and the voices are on (`VOICE_ON = true`). They load only after the player taps 🔊; with sound off, nothing is downloaded. Each clip's volume is evened out in the game (the `VGAIN` table), so every voice sounds about as loud. To re-record a line, replace its MP3 with the same name (Eleven v3, MP3 mono 32 kbps); if the new take is much louder or quieter, ask me to re-measure the levels.
 
 **Random events:** every 15–22 seconds something happens in class: Principal sir walks in, a power cut, a paper plane, a monkey, or Ma'am bangs the duster. Each one has its own lines below (section "Random events").
 

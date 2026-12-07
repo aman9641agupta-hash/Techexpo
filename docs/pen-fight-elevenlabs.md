@@ -4,7 +4,7 @@ All 111 lines, grouped by voice, so you can record one character at a time. Chan
 
 **Model:** Eleven v3. Paste **one line at a time**, tags included. The tags in [brackets] are only delivery hints for ElevenLabs; the game's speech bubbles show the line without them.
 
-**Export:** MP3, mono, 32 kbps. Save each clip **named after its id**, for example `pf_start_01.mp3`. Put all the files in `games/pen-fight/voice/`. Send them to me (a zip is fine) and I'll switch the voices on.
+**Export:** MP3, mono, 32 kbps. Save each clip **named after its id**, for example `pf_start_01.mp3`. Put all the files in `games/pen-fight/voice/`. Send them to me (a zip is fine). All 111 are recorded and in the game; to re-record one, send just that file.
 
 When each line plays: [pen-fight-dialogues.md](pen-fight-dialogues.md).
 
