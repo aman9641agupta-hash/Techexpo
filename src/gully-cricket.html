@@ -47,6 +47,9 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipul
 .pop{position:absolute;font-weight:900;font-size:24px;color:#fff4e0;white-space:nowrap;text-shadow:var(--ol);animation:popup 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
 .pop.gold{color:#ffd36b;font-size:28px}.pop.mint{color:#b4f2d6;font-size:30px}.pop.bad{color:#ffd3c6;font-size:36px}.pop.sub{font-size:19px;color:#fff4e0}
 .pop.big{font-size:44px;color:#ffd36b;animation-duration:1.7s}
+.pop.whack{font-size:21px;color:#2a1a12;background:#ffd36b;padding:3px 11px;border:3px solid #2a1a12;border-radius:12px 4px 12px 4px;text-shadow:none;box-shadow:3px 3px 0 #2a1a12;animation:whack .9s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.whack.w2{font-size:27px;background:#ff8f6b}
+@keyframes whack{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}35%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}75%{opacity:1}100%{transform:translate(-50%,-80%) scale(.9) rotate(-4deg);opacity:0}}
 
 /* screens (shared bello style) */
 .screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -461,6 +464,8 @@ var WINS = [];          // glass windows the ball can smash: { side, z0, z1, y0,
 var ROOF = [];          // roof height along each side: { side, z0, z1, h }
 var HCOL = ['#f4a6a0', '#8fd3b6', '#f2c46b', '#9cc9e0', '#e8956b', '#c9b6e4', '#fff1d6', '#f7b58a'].map(hex3);
 var LAMPS = [];         // fairy-light bulbs to draw glowing
+var POLES = [-10.5, -24, -44], WIRE_TOP = 8.3, WIRE_SAG = 0.45;   // electric poles (both sides) and the wires across
+var FLAGS = [], FLAGC = ['#e85a3c', '#f2b43c', '#3f9ca2', '#ff8fb1', '#8fd3b6', '#c9b6e4'].map(hex3);   // bunting
 var MUMPOS = [3.15, 2.85, -12], BALC = [];
 function roofAt(side, z) { for (var i = 0; i < ROOF.length; i++) { var r = ROOF[i]; if (r.side === side && z <= r.z0 && z >= r.z1) return r.h; } return 7; }
 
@@ -538,10 +543,44 @@ var SCENE = bake(function (b) {
   [[-4.4, 9.2, -38, 2.5], [-2.9, 8.4, -36.5, 1.8], [-5.6, 10, -40, 2.4], [-3.8, 10.6, -39.5, 1.8], [-2.6, 9.5, -40.5, 1.4]].forEach(function (t) {
     b.at(PSL, r() < 0.5 ? C.green : C.green2, t[0], t[1], t[2], t[3], t[3] * 0.75, t[3]);
   });
-  // electric wires and two strings of fairy lights criss-crossing the lane
-  [[-9, 7.6, -0.08], [-24, 8.2, 0.06], [-44, 7.9, -0.04]].forEach(function (wv) { b.at(PB, C.ink, 0, wv[1], wv[0], WALL * 2, 0.04, 0.04, 0, 0, wv[2]); });
+  // electric poles on both sides, with wires sagging across the lane and running pole to pole along it
+  var PX = WALL - 0.14, gry = hex3('#9a958f');
+  function sag(x0, y0, z0, x1, y1, z1, dip, w, col, n) {
+    for (var k = 0; k < n; k++) {
+      var a = k / n, c = (k + 1) / n, xa = lerp(x0, x1, a), xb = lerp(x0, x1, c), za = lerp(z0, z1, a), zb = lerp(z0, z1, c);
+      var ya = lerp(y0, y1, a) - dip * 4 * a * (1 - a), yb = lerp(y0, y1, c) - dip * 4 * c * (1 - c);
+      var dx = xb - xa, dy = yb - ya, dz = zb - za, L = Math.hypot(dx, dy, dz), hz = Math.hypot(dx, dz);
+      b.at(PB, col, (xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2, w, w, L + 0.01, Math.atan2(dx, dz), Math.atan2(-dy, hz));
+    }
+  }
+  POLES.forEach(function (pz) {
+    [-1, 1].forEach(function (sd) {
+      var x = sd * PX;
+      b.at(PB, gry, x, 4.4, pz, 0.17, 8.8, 0.17); b.at(PB, mix3(gry, C.ink, 0.3), x, 0.4, pz, 0.22, 0.8, 0.22);
+      b.at(PB, mix3(gry, C.ink, 0.4), x, WIRE_TOP + 0.05, pz, 0.09, 0.09, 1.0);
+      [-0.38, 0, 0.38].forEach(function (o) { b.at(PXS, C.white, x, WIRE_TOP + 0.13, pz + o, 0.05, 0.07, 0.05); });
+      b.at(PB, mix3(gry, C.ink, 0.4), x, WIRE_TOP - 0.55, pz, 0.08, 0.08, 0.7);
+      sag(x, 7.6, pz, x - sd * 0.5, 2.4, pz + 0.3, 0.1, 0.03, C.ink, 5);                       // a cable down to a meter box
+    });
+    b.at(PB, hex3('#6f8a6a'), -PX + 0.18, 6.1, pz, 0.32, 0.6, 0.42);                               // the junction box
+    [-0.38, 0, 0.38].forEach(function (o) { sag(-PX, WIRE_TOP + 0.13, pz + o, PX, WIRE_TOP + 0.13, pz + o, WIRE_SAG, 0.035, C.ink, 10); });
+  });
+  [-1, 1].forEach(function (sd) {   // along the lane: from behind the camera, pole to pole, to the bello house
+    var zs = [8].concat(POLES).concat([END + 0.1]);
+    for (var k = 0; k < zs.length - 1; k++) [WIRE_TOP - 0.55, WIRE_TOP + 0.13].forEach(function (y, j) { sag(sd * PX, y, zs[k], sd * PX, k === zs.length - 2 ? 7.4 - j * 0.3 : y, zs[k + 1], 0.35, 0.03, C.ink, 8); });
+  });
+  // fairy lights and festival bunting, hooked to the house fronts below the roofline
+  function hookY(sd, z, want) { return Math.min(want, roofAt(sd, z) - 0.35); }
   [-14, -30].forEach(function (lz) {
-    for (var q = 0; q <= 12; q++) { var lx = -WALL + q * WALL * 2 / 12, ly = 6.6 - Math.sin(q / 12 * Math.PI) * 0.9; b.at(PB, C.ink, lx, ly + 0.06, lz, WALL * 2 / 12 + 0.02, 0.03, 0.03, 0, 0, (q < 6 ? 1 : -1) * 0.12); LAMPS.push([lx, ly - 0.08, lz, q % 3]); }
+    var yl = hookY(-1, lz, 6.6), yr = hookY(1, lz, 6.6);
+    [-1, 1].forEach(function (sd) { b.at(PB, C.ink, sd * (WALL - 0.04), sd < 0 ? yl : yr, lz, 0.1, 0.06, 0.06); });
+    sag(-WALL, yl + 0.06, lz, WALL, yr + 0.06, lz, 0.9, 0.03, C.ink, 12);
+    for (var q = 0; q <= 12; q++) { var lx = -WALL + q * WALL * 2 / 12, ly = lerp(yl, yr, q / 12) - 0.9 * 4 * (q / 12) * (1 - q / 12); if (false) b.at(PB, C.ink, lx, ly, lz, 0.01, 0.01, 0.01); LAMPS.push([lx, ly - 0.08, lz, q % 3]); }
+  });
+  [-5.5, -19.5, -36].forEach(function (fz, fi) {
+    var yl = hookY(-1, fz, 5.2 + fi * 0.3), yr = hookY(1, fz, 5.4 + fi * 0.2);
+    sag(-WALL, yl, fz, WALL, yr, fz, 0.7, 0.025, C.cream, 12);
+    for (var q = 1; q < 14; q++) { var a = q / 14; FLAGS.push([lerp(-WALL, WALL, a), lerp(yl, yr, a) - 0.7 * 4 * a * (1 - a), fz, (q + fi) % FLAGC.length]); }
   });
   // a parked scooter and a few pots by the walls
   var sx = -2.65, sz = -27;
@@ -569,6 +608,16 @@ var SKY = (function () {
   return R.mesh(g);
 })();
 var SUN = bake(function (b) { b.at(PS, hex3('#fff0c8'), 0, 0, 0, 1, 1, 1); });
+var PTRI = gCyl(0, 1, 3, false);
+var FLAG = bake(function (b) { b.x.push().t(0, -0.17, 0).rz(Math.PI).s(0.2, 0.34, 0.02).ry(HALF_PI); b.put(PTRI, [1, 1, 1]); b.x.pop(); });
+var BIRD = bake(function (b) {   // a pigeon; front is -z
+  var g = hex3('#8d95a3');
+  b.at(PS, g, 0, 0, 0, 0.1, 0.09, 0.15); b.at(PS, hex3('#6f7c8e'), 0, 0.08, -0.12, 0.065, 0.065, 0.065);
+  b.at(PB, hex3('#e8956b'), 0, 0.07, -0.19, 0.025, 0.02, 0.05); b.at(PB, hex3('#5b6474'), 0, 0.02, 0.17, 0.08, 0.02, 0.12);
+  b.at(PS, hex3('#5fb3a0'), 0, 0.03, -0.09, 0.07, 0.04, 0.05);
+});
+var WINGL = bake(function (b) { b.at(PB, hex3('#7a8494'), -0.12, 0, 0.02, 0.22, 0.02, 0.13); });
+var WINGR = bake(function (b) { b.at(PB, hex3('#7a8494'), 0.12, 0, 0.02, 0.22, 0.02, 0.13); });
 var KITE = bake(function (b) { b.at(PB, C.tur, 0, 0, 0, 0.9, 0.9, 0.03, 0, 0, Math.PI / 4); b.at(PB, C.terra, 0, 0, -0.02, 0.45, 0.45, 0.03, 0, 0, Math.PI / 4); });
 
 /* ---------- sound (generated, off by default) ---------- */
@@ -603,6 +652,7 @@ var Snd = {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.m); s.start(t); s.stop(t + dur + 0.02);
   },
+  flap: function () { for (var i = 0; i < 7; i++) this.noise(0.06, 900 + Math.random() * 500, 0.05, 1.2, i * 0.05 + Math.random() * 0.03); },
   thock: function (q) { this.note(q > 1 ? 330 : 260, 0.12, { type: 'triangle', vol: 0.2, slide: 0.6 }); this.noise(0.06, 2400, q > 1 ? 0.2 : 0.12, 1.2); },
   bounce: function () { this.note(180, 0.06, { vol: 0.06, slide: 0.7 }); },
   swish: function () { this.noise(0.14, 1500, 0.06, 0.7); },
@@ -773,7 +823,11 @@ var Bgm = {
   on: false, bus: null, mus: null, amb: null, hf: null, next: 0, step: 0, nextFx: 0, cooker: 0, act: false, lvl: 0, dark: false,
   build: function () {
     var ac = Snd.ac;
-    this.bus = ac.createGain(); this.bus.gain.value = 0.0001; this.bus.connect(Snd.m);
+    // a compressor keeps the groove punchy and loud without clipping over the effects
+    var comp = ac.createDynamicsCompressor(), mk = ac.createGain();
+    comp.threshold.value = -22; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2; mk.gain.value = 1.6;
+    comp.connect(mk); mk.connect(Snd.m);
+    this.bus = ac.createGain(); this.bus.gain.value = 0.0001; this.bus.connect(comp);
     this.mus = ac.createGain(); this.mus.gain.value = 1.1; this.mus.connect(this.bus);
     this.amb = ac.createGain(); this.amb.gain.value = 0.8; this.amb.connect(this.bus);
     // the gully's hum: brown noise, low-passed, swelling slowly like traffic two streets away
@@ -788,13 +842,19 @@ var Bgm = {
   start: function () { if (!Snd.ac) return; if (!this.bus) this.build(); this.on = true; },
   stop: function () { this.on = false; this.set(false); },
   set: function (a) { if (!this.bus || a === this.act) return; this.act = a; this.bus.gain.setTargetAtTime(a ? 1 : 0.0001, Snd.ac.currentTime, a ? 0.5 : 0.08); },
-  duck: function (on) { if (this.mus) this.mus.gain.setTargetAtTime(on ? 0.45 : 1.1, Snd.ac.currentTime, 0.12); },
+  ducked: false, hush: false,
+  level: function () { if (this.mus) this.mus.gain.setTargetAtTime(this.hush ? 0.1 : this.ducked ? 0.5 : 1.1, Snd.ac.currentTime, this.hush ? 0.03 : 0.12); },
+  duck: function (on) { this.ducked = on; this.level(); },
+  // the record scratch when a grown-up interrupts the match
+  scratch: function () { var t = Snd.ac.currentTime + 0.01; bNoise(t, 0.32, 2600, 0.12, 1.4, this.bus, 260); bTone(t, 700, 0.28, { type: 'sawtooth', vol: 0.06, to: 110, lp: 2400, dest: this.bus }); },
   tick: function (active) {
     if (!this.on || !Snd.ac) return;
     var ac = Snd.ac, now = ac.currentTime;
     this.set(active && Snd.on && ac.state === 'running');
     if (!this.act) return;
     this.lvl = state !== 'play' ? 0 : (bhaiya || balls >= 12 ? 2 : 1);
+    var hu = mode === 'play' && (auntyT > 0 || mummyT > 0);
+    if (hu !== this.hush) { this.hush = hu; if (hu) this.scratch(); this.level(); }
     var dk = night > 0.5; if (dk !== this.dark) { this.dark = dk; this.hf.gain.setTargetAtTime(dk ? 0.035 : 0.07, now, 0.5); }
     if (this.next < now) this.next = now + 0.05;
     while (this.next < now + 0.25) { this.beat(this.next); this.next += E8; }
@@ -803,21 +863,22 @@ var Bgm = {
   beat: function (t) {
     var s = this.step & 7, bar = this.step >> 3, L = this.lvl, dk = this.dark, P = this.mus;
     // tanpura: Pa Sa Sa Sa(low), each string left ringing
-    if (!(s & 1)) bTone(t, [98, 130.81, 130.81, 65.41][s >> 1], 2.4, { type: 'sawtooth', vol: 0.028, lp: 650, att: 0.03, dest: P });
+    if (!(s & 1)) { var tp = [196, 261.63, 261.63, 130.81][s >> 1]; bTone(t, tp, 2.4, { type: 'sawtooth', vol: 0.05, lp: 1500, att: 0.03, dest: P }); bTone(t, tp * 2.01, 1.6, { vol: 0.02, att: 0.03, dest: P }); }
     // dholak: the bass "ge" with its little upward slide, the bright "na", soft "ti/ka" taps
-    if (s === 0 || s === 6 || (s === 3 && L)) bTone(t, 80, 0.42, { vol: dk ? 0.07 : L ? 0.17 : 0.11, to: 110, tt: 0.12, dest: P });
+    if (s === 0 || s === 6 || (s === 3 && L)) { var bv = dk ? 0.12 : L ? 0.3 : 0.2; bTone(t, 80, 0.42, { vol: bv, to: 110, tt: 0.12, dest: P }); bTone(t, 165, 0.3, { type: 'triangle', vol: bv * 0.6, to: 225, tt: 0.1, dest: P }); }
     if (!dk || s === 2) {
-      if (s === 0 || s === 2 || s === 4 || s === 6 || s === 7) { bTone(t, 600, 0.12, { type: 'triangle', vol: L ? 0.05 : 0.034, dest: P }); bNoise(t, 0.045, 3300, 0.035, 1.6, P); }
-      if ((s === 3 || s === 5 || s === 1) && L) bNoise(t, 0.03, 2300, 0.022, 2, P);
+      if (s === 0 || s === 2 || s === 4 || s === 6 || s === 7) { bTone(t, 600, 0.12, { type: 'triangle', vol: L ? 0.11 : 0.08, dest: P }); bNoise(t, 0.045, 3300, 0.07, 1.6, P); }
+      if ((s === 3 || s === 5 || s === 1) && L) bNoise(t, 0.03, 2300, 0.045, 2, P);
+      if (s === 0 || s === 4) { bTone(t, 2960, 0.3, { type: 'triangle', vol: 0.035, dest: P }); bTone(t, 4440, 0.2, { vol: 0.014, dest: P }); }   // manjira
       // fills: a tirakita at the end of every fourth bar; sixteenths all through when it's tense
-      if (L >= 2 || (L && (bar & 3) === 3 && s >= 4)) { bNoise(t + E8 / 2, 0.03, 2800, 0.03, 2, P); if ((bar & 3) === 3 && s === 7) bTone(t + E8 / 2, 690, 0.1, { type: 'triangle', vol: 0.04, dest: P }); }
+      if (L >= 2 || (L && (bar & 3) === 3 && s >= 4)) { bNoise(t + E8 / 2, 0.03, 2800, 0.06, 2, P); if ((bar & 3) === 3 && s === 7) bTone(t + E8 / 2, 690, 0.1, { type: 'triangle', vol: 0.09, dest: P }); }
     }
     // the harmonium tune (a softer flute at night)
-    var ph = TUNE[(this.step >> 4) % (TUNE.length + 1)], n = ph && ph[this.step & 15];
+    var ph = TUNE[(this.step >> 4) % TUNE.length], n = ph && ph[this.step & 15];
     if (n) {
-      var f = 440 * Math.pow(2, (n[0] - 69) / 12) * (dk ? 0.5 : 1), d = n[1] * E8;
-      if (dk) bTone(t, f * 2, d * 0.95, { vol: 0.03, att: 0.06, hold: d * 0.6, vib: 0.008, dest: P });
-      else { bTone(t, f, d * 0.95, { type: 'sawtooth', vol: L ? 0.032 : 0.026, lp: 1600, att: 0.025, hold: d * 0.7, vib: 0.006, dest: P }); bTone(t, f * 2, d * 0.9, { type: 'square', vol: 0.008, lp: 2200, att: 0.03, hold: d * 0.6, dest: P }); }
+      var f = 440 * Math.pow(2, (n[0] + 12 - 69) / 12) * (dk ? 0.5 : 1), d = n[1] * E8;
+      if (dk) bTone(t, f * 2, d * 0.95, { vol: 0.06, att: 0.06, hold: d * 0.6, vib: 0.008, dest: P });
+      else { bTone(t, f, d * 0.95, { type: 'sawtooth', vol: L ? 0.07 : 0.06, lp: 2600, att: 0.025, hold: d * 0.7, vib: 0.006, dest: P }); bTone(t, f * 1.004, d * 0.9, { type: 'square', vol: 0.022, lp: 2200, att: 0.03, hold: d * 0.6, dest: P }); }
     }
     this.step++;
   },
@@ -906,9 +967,10 @@ function sayPlace() {
 /* ---------- state ---------- */
 var state = 'title', mode = 'demo', paused = false, t = 0, playT = 0;
 var runs = 0, wkts = 0, balls = 0, best = loadBest(), fours = 0, sixes = 0, smashed = 0, strip = [];
+var DRAMA = null, holdT = 0;   // what everyone is watching instead of the cricket
 var phase = 'wait', phaseT = 0, nextAt = 1.2, endT = 0, posted = false, lockUntil = 0, overAnim = null, shakeA = 0;
 var swingT = -1, swingAim = 0, hitDone = false, lateUntil = -1, tCross = -1, hintTxt = '', taught = 0;
-var bowler = { x: -0.3, z: -26, run: 0 };
+var bowler = { x: -0.3, z: -26, run: 0, react: null }, batReact = null;
 var fielders = [{ hx: -2.2, hz: -11.5, x: -2.2, z: -11.5, k: KF[0], yaw: Math.PI, celebrate: 0, run: 0, sp: 4.4 }, { hx: 2.1, hz: -14, x: 2.1, z: -14, k: KF[1], yaw: Math.PI, celebrate: 0, run: 0, sp: 4.4 },
   { hx: 0.8, hz: -37, x: 0.8, z: -37, k: KF[2], yaw: Math.PI, celebrate: 0, run: 0, sp: 5.4 }];
 var dog = { x: 2.6, z: -20.5, hx: 2.6, hz: -20.5, mode: 'sleep', t: 0, yaw: 0.6 };
@@ -946,7 +1008,24 @@ function ballAt(p, tau, out) {
 }
 
 /* ---------- a ball's life: bowled in, maybe hit, then flying, bouncing, fielded ---------- */
+// something is happening in the gully (Aunty shouting, Mummy calling, a cow wandering in, someone talking):
+// nobody bowls until it's over, and everybody turns to watch. Returns the spot they watch, or null.
+function dramaAt() {
+  if (mode !== 'play' || state !== 'play') return null;
+  if (auntyT > 0 && auntyWin) return [auntyWin.cx, auntyWin.cy, auntyWin.cz];
+  if (mummyT > 0) return [MUMPOS[0], MUMPOS[1] + 1.4, MUMPOS[2]];
+  if (scooter) return [scooter.x, 1.2, scooter.z];
+  if (cow.on && cow.moving) return [cow.x, 1.2, cow.z];
+  if (kulfi.on && (kulfi.mb || 0) > 0.3) return [-2.4, 1.4, kulfi.z];
+  for (var i = 0; i < walkers.length; i++) if (walkers[i].moving) return [walkers[i].x, 1.2, walkers[i].z];
+  if (monkey.on && Math.abs(monkey.tx - monkey.x) > 0.05) return [monkey.x, wireY(monkey.x), WIREZ];
+  if (kite && !kite.holder) return [kite.x, kite.y, kite.z];
+  if (sayNow && sayNow.pri >= 2) return speakerPos(sayNow.who, sayNow.at);
+  if (sayAfter) return [0, 1.5, -10];
+  return null;
+}
 function newBall() {
+  holdT = 0;
   ball = { st: 'hand', plan: planBall(), tau: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, bounced: false, maxD: 0, decided: null, trail: [], live: 0, hidden: false };
   phase = 'runup'; phaseT = 0; swingT = -1; hitDone = false; lateUntil = -1; tCross = -1; catcher = null;
   bowler.z = -25.5; bowler.x = -0.35;
@@ -982,9 +1061,10 @@ function tryHit(e) {
   ball.vx = Math.sin(a) * v; ball.vz = -Math.cos(a) * v; ball.vy = vy; ball.bounced = false; ball.q = q; ball.live = 0; ball.chance = vy > 3.4;
   phase = 'live';
   Snd.thock(q); buzz(q === 2 ? 25 : 12); shake(q === 2 ? 0.12 : 0.05);
-  if (q === 2) sparkle(ball.x, ball.y, ball.z, 14, [C.tur, C.cream, C.mint]);
+  if (q === 2) { sparkle(ball.x, ball.y, ball.z, 14, [C.tur, C.cream, C.mint]); scareBirds(0, 0, 0); }
   if (mode === 'play') {
     if (q === 2) popAt('Perfect!', ball.x, 2.4, ball.z, 'gold'); else if (q === 0) popAt('Edge!', ball.x, 2.2, ball.z, 'sub');
+    popAt(pick(q === 2 ? ['THWACK!', 'DHISHOOM!', 'DHAPP!', 'BOOM!'] : q === 1 ? ['TAKK!', 'THOK!', 'DHAK!'] : ['TIK!', 'TOK!']), ball.x + 0.6, 1.0, ball.z, 'whack' + (q === 2 ? ' w2' : ''));
     if (taught === 0) { taught = 1; hint('Tap left or right side to aim'); hintOffAt = playT + 3; }
   }
   // the fielders set off towards where the ball is going
@@ -1024,6 +1104,9 @@ function decide(kind, runsN, why, who) {
   else { runs += runsN; strip.push(runsN ? String(runsN) : '•'); if (runsN === 4) fours++; if (runsN === 6) sixes++; }
   if (strip.length > 6) strip.shift();
   updateHUD();
+  // how the kids take it
+  if (kind === 'six' || kind === 'four') { bowler.react = { k: 'despair', t: 2.4 }; batReact = { k: 'yay', t: 2.2 }; scareBirds(0, 0, 0); }
+  else if (isOut) { bowler.react = why === 'Window smashed!' ? { k: 'despair', t: 2.4 } : { k: 'plane', t: 2.6, cx: bowler.x, cz: bowler.z }; batReact = { k: 'sad', t: 2.6 }; if (why === 'Window smashed!') scareBirds(0, 0, 0); }
   // the big moment on screen
   if (kind === 'six') { popMid('SIX!', 'huge'); Snd.cheer(true); confetti(kulfiBall ? 50 : 30); if (kulfiBall) popMid('Kulfi party! +6', 'mint', 62); say(special || 'six'); }
   else if (kind === 'four') { popMid('FOUR!', 'big'); Snd.cheer(false); say(special || 'four'); }
@@ -1065,8 +1148,8 @@ var evNow = null, evPool = [], evGap = 2, night = 0, walkers = [], bhaiya = fals
 var cow = { on: false, x: 0, z: -9.5, tx: 0, tz: -9.5, side: 1, yaw: 0, moving: false, leaving: false, t: 0 };
 var monkey = { on: false, x: -4, tx: 0, hold: false, leaving: false };
 var kulfi = { on: false, z: -30, tz: -19.5, leaving: false, cheer: 0 };
-var WIREZ = -24;
-function wireY(x) { return 8.2 + x * Math.sin(0.06); }
+var WIREZ = -24;   // the monkey walks the middle wire between the poles at z -24
+function wireY(x) { var a = (x + WALL - 0.14) / (2 * (WALL - 0.14)); return WIRE_TOP + 0.13 - WIRE_SAG * 4 * a * (1 - a); }
 function angTo(a, b, k) { var d = ((b - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; return a + d * k; }
 function walker(id, k, x, z, tx, tz, s) { var w = { id: id, k: k, x: x, z: z, tx: tx, tz: tz, s: s || 1, yaw: Math.PI, run: 0, sp: 2.6, moving: false, gone: false }; walkers.push(w); return w; }
 function findW(id) { for (var i = 0; i < walkers.length; i++) if (walkers[i].id === id) return walkers[i]; return null; }
@@ -1300,6 +1383,7 @@ function update(dt) {
   shakeA = Math.max(0, shakeA - dt * 0.8);
   if (hintOffAt > 0 && playT > hintOffAt) { hint(''); hintOffAt = -1; }
   sayUpdate(dt);
+  DRAMA = dramaAt(); if (DRAMA && (phase === 'wait' || phase === 'done')) holdT += dt;
 
   if (phase === 'end') {
     endT -= dt; updateBall(dt); updatePeople(dt);
@@ -1307,7 +1391,7 @@ function update(dt) {
     updateParts(dt); return;
   }
   // between balls: a short pause; an event that has run its course ends; sometimes a new one starts
-  if ((phase === 'wait' || phase === 'done') && playT >= nextAt) {
+  if ((phase === 'wait' || phase === 'done') && playT >= nextAt && (!DRAMA || holdT > 9)) {
     if (mode === 'play' && evNow && !evNow.intro && evNow.left <= 0 && evEnd()) { phase = 'wait'; nextAt = playT + 2.4; }
     else {
       if (mode === 'play' && phase === 'done' && balls === 12 && !sayNow) say('lastOver');
@@ -1431,13 +1515,48 @@ function tickDead(dt) {
   if (ball.st === 'stop' && !ball.hidden) { /* resting where it stopped */ }
 }
 
+// pigeons on the wires: they burst off at big hits and smashes, circle over the gully, and come back
+var BIRDS = [];
+[-1.9, -1.1, -0.6, 0.3, 1.2, 2.0].forEach(function (x, i) { BIRDS.push({ px: x, pz: POLES[0] + [-0.38, 0, 0.38][i % 3], st: 'sit', t: Math.random() * 9, x: 0, y: 0, z: 0, yaw: Math.PI * (i & 1), a: 0 }); });
+[-1.4, 0.9].forEach(function (x, i) { BIRDS.push({ px: x, pz: POLES[1] + (i ? 0.38 : -0.38), st: 'sit', t: 0, x: 0, y: 0, z: 0, yaw: 0, a: 0 }); });
+BIRDS.forEach(function (bd) { bd.py = wireY(bd.px) + 0.1; bd.x = bd.px; bd.y = bd.py; bd.z = bd.pz; });
+function scareBirds(x, z, r) {
+  var n = 0;
+  BIRDS.forEach(function (bd) { if (bd.st !== 'fly' && (!r || Math.hypot(bd.x - x, bd.z - z) < r)) { bd.st = 'fly'; bd.t = 0; bd.dur = rnd(4, 7); bd.a = Math.random() * 6.28; bd.dir = Math.random() < 0.5 ? -1 : 1; bd.cz = bd.pz - rnd(0, 6); n++; } });
+  if (n) Snd.flap();
+}
+function updateBirds(dt) {
+  BIRDS.forEach(function (bd, i) {
+    bd.t += dt;
+    if (bd.st === 'sit') { bd.x = bd.px; bd.y = bd.py; bd.z = bd.pz; return; }
+    var tx, ty, tz, k;
+    if (bd.st === 'fly') {
+      bd.a += dt * 1.3 * bd.dir; tx = Math.sin(bd.a) * 4.5; ty = 11 + Math.sin(bd.t * 1.7 + i) * 0.8; tz = bd.cz + Math.cos(bd.a) * 4.5; k = Math.min(1, dt * (bd.t < 0.8 ? 3 : 1.6));
+      if (bd.t > bd.dur) bd.st = 'back';
+    } else {
+      tx = bd.px; ty = bd.py; tz = bd.pz; k = Math.min(1, dt * 2.2);
+      if (Math.hypot(bd.x - tx, bd.y - ty, bd.z - tz) < 0.08) { bd.st = 'sit'; bd.yaw = Math.round(bd.yaw / Math.PI) * Math.PI; return; }
+    }
+    var dx = (tx - bd.x) * k, dz = (tz - bd.z) * k;
+    bd.x += dx; bd.y += (ty - bd.y) * k; bd.z += dz;
+    if (Math.abs(dx) + Math.abs(dz) > 1e-4) bd.yaw = angTo(bd.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 6));
+  });
+  if (ball && ball.st === 'hit' && ball.y > 6) scareBirds(ball.x, ball.z, 2.6);
+  if (monkey.on && Math.abs(monkey.tx - monkey.x) > 0.05) scareBirds(monkey.x, WIREZ, 1.4);
+}
 function updatePeople(dt) {
+  updateBirds(dt);
+  if (bowler.react) { bowler.react.t -= dt; if (bowler.react.t <= 0) bowler.react = null; }
+  if (batReact) { batReact.t -= dt; if (batReact.t <= 0) batReact = null; }
   // bowler walks back to his mark between balls
   if (phase === 'flight' || phase === 'live' || phase === 'done' || phase === 'wait' || phase === 'end' || phase === 'event') {
     var tz = phase === 'flight' ? -17.4 : -21, tx = scooter && scooter.z > -42 ? 1.3 : -0.35;
-    var bdz = clamp(tz - bowler.z, -3 * dt, 3 * dt), bdx = clamp(tx - bowler.x, -dt, dt); bowler.z += bdz; bowler.x += bdx; bowler.ft = (bowler.ft || 0) + dt;
+    var bdz = clamp(tz - bowler.z, -3 * dt, 3 * dt), bdx = clamp(tx - bowler.x, -dt, dt), rc = bowler.react;
+    if (rc && rc.k === 'plane') { rc.a = (rc.a || 0) + dt * 3.4; var nx = rc.cx + Math.sin(rc.a) * 1.2, nz = rc.cz + Math.cos(rc.a) * 1.2 - 1.2; bdx = nx - bowler.x; bdz = nz - bowler.z; }
+    else if (rc) { bdx = 0; bdz = 0; }
+    bowler.z += bdz; bowler.x += bdx; bowler.ft = (bowler.ft || 0) + dt;
     var bmv = Math.hypot(bdx, bdz); bowler.ph = (bowler.ph || 0) + bmv * 5.7; bowler.mb = (bowler.mb || 0) + ((bmv > 1e-4 && phase !== 'flight' ? 1 : 0) - (bowler.mb || 0)) * Math.min(1, dt * 8);
-    bowler.yaw = angTo(bowler.yaw === undefined ? Math.PI : bowler.yaw, bmv > 1e-4 && phase !== 'flight' ? Math.atan2(-bdx, -bdz) : Math.PI, Math.min(1, dt * 6));
+    bowler.yaw = angTo(bowler.yaw === undefined ? Math.PI : bowler.yaw, bmv > 1e-4 && phase !== 'flight' ? Math.atan2(-bdx, -bdz) : DRAMA ? Math.atan2(-(DRAMA[0] - bowler.x), -(DRAMA[2] - bowler.z)) : Math.PI, Math.min(1, dt * (rc && rc.k === 'plane' ? 14 : 6)));
   }
   fielders.forEach(function (f, i) {
     var tx = f.tx === undefined ? f.hx : f.tx, tz = f.tz === undefined ? f.hz : f.tz;
@@ -1446,7 +1565,7 @@ function updatePeople(dt) {
     var ov = mode === 'play' ? evTarget(f, i) : null; if (ov) { tx = ov[0]; tz = ov[1]; }
     var dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz), sp = (phase === 'live' || ov ? f.sp : 2.4) * dt;
     if (d > 0.05) { var fst = Math.min(sp, d); f.x += dx / d * fst; f.z += dz / d * fst; f.run += fst * 3.7 / (f.s || 0.95); f.moving = true; f.yaw = angTo(f.yaw, Math.atan2(-dx, -dz), Math.min(1, dt * 14)); }
-    else { f.moving = false; f.yaw = angTo(f.yaw, Math.PI, Math.min(1, dt * 4)); }
+    else { f.moving = false; f.yaw = angTo(f.yaw, DRAMA ? Math.atan2(-(DRAMA[0] - f.x), -(DRAMA[2] - f.z)) : Math.PI, Math.min(1, dt * (DRAMA ? 3 : 4))); }
     f.mb = (f.mb || 0) + ((f.moving ? 1 : 0) - (f.mb || 0)) * Math.min(1, dt * 9);
     if (f.celebrate > 0) f.celebrate -= dt;
   });
@@ -1509,6 +1628,7 @@ function render() {
   var batRx = sw < 0 ? 1.15 + Math.sin(t * 2) * 0.05 : lerp(1.6, -1.9, ease(sw)), batRy = sw < 0 ? 0.25 : lerp(0.4, -0.9 + swingAim * 0.3, ease(sw));
   var twist = sw < 0 ? 0 : Math.sin(sw * Math.PI) * 0.5 - sw * 0.3;
   // the batter: knees bent, weight forward, both hands on the handle; the front foot strides into the shot
+  var GROOVE = Bgm.act && Snd.ac ? Math.abs(Math.sin(Math.PI * Snd.ac.currentTime / (E8 * 2))) : 0;   // kids bob to the dholak
   var bk = sw < 0 ? 0 : ease(Math.min(1, sw * 1.4));
   var bp = { hipL: lerp(0.2, 0.62, bk), kneeL: lerp(0.42, 0.22, bk), hipR: lerp(0.16, -0.28, bk), kneeR: lerp(0.42, 0.62, bk), stance: 0.12,
     lean: lerp(0.2, 0.34, bk), look: -twist * 0.7, nod: 0.08, bob: sw < 0 ? Math.sin(t * 2.2) * 0.006 : 0 };
@@ -1523,6 +1643,9 @@ function render() {
     g2 = [-0.12 - 0.15 * sa * sb, 0.98 - 0.15 * ca, -0.28 - 0.15 * sa * cb];
   }
   reach(bp, -1, g1[0], g1[1], g1[2]); reach(bp, 1, g2[0], g2[1], g2[2]);
+  if (DRAMA) bp.look = lookAt(BATX, BATZ, twist, DRAMA[0], DRAMA[2]);
+  if (batReact && batReact.k === 'yay') { bp.armL = 2.7 + Math.sin(t * 13) * 0.35; bp.elbL = 0.5; bp.sprL = 0.35; bp.hop = Math.abs(Math.sin(t * 9)) * 0.1; bp.nod = -0.2; }
+  else if (batReact && batReact.k === 'sad') { bp.nod = 0.6; bp.lean = 0.4; bp.look = 0; }
   drawKid(KBAT, BATX, 0, BATZ, twist, 1, bp);
   if (sw < 0) { xf.reset().t(BATX, 0, BATZ).t(-0.2, 0.92, -0.18).rz(-0.42 + Math.sin(t * 2) * 0.04).rx(0.25); }   // ready: bat grounded by the back foot
   else xf.reset().t(BATX, 0, BATZ).ry(twist).t(-0.12, 0.98, -0.28).ry(batRy).rx(batRx);
@@ -1549,11 +1672,18 @@ function render() {
     if (bhaiya) { reach(stand, -1, -0.2, 0.68, 0.06); reach(stand, 1, 0.2, 0.68, 0.06); stand.sprL = Math.max(stand.sprL, 0.5); stand.sprR = Math.max(stand.sprR, 0.5); }   // hands on hips, the big man
     else reach(stand, 1, 0.1, 0.95 + Math.abs(Math.sin(t * 1.6)) * 0.08, -0.22);   // tossing the ball in his hand
     bo = mixPose(stand, gait(bowler.ph || 0, 0, 1), bowler.mb || 0);
+    var rc = bowler.react;
+    if (rc && rc.k === 'despair') {   // hands on his head, can't believe it
+      bo = standPose(t, 3); bo.kneeL = bo.kneeR = 0.35; bo.hipL = bo.hipR = 0.15; bo.nod = 0.3 + Math.sin(t * 3) * 0.08; bo.roll = Math.sin(t * 2.2) * 0.08;
+      reach(bo, -1, -0.17, 1.6, -0.04); reach(bo, 1, 0.17, 1.6, -0.04); bo.sprL = Math.max(bo.sprL, 0.7); bo.sprR = Math.max(bo.sprR, 0.7);
+    } else if (rc && rc.k === 'plane') {   // the airplane: arms out wide, banking round in a circle
+      bo = gait(bowler.ph || 0, 1, 1); bo.armL = bo.armR = 0.12; bo.sprL = bo.sprR = 1.45; bo.elbL = bo.elbR = 0.05; bo.roll = -0.4; bo.nod = -0.25;
+    } else if (!(bowler.mb > 0.5)) { bo.bob = (bo.bob || 0) + GROOVE * 0.02; bo.nod = (bo.nod || 0) + GROOVE * 0.1; }
   }
   bo.look = bo.look || 0;
   drawKid(bhaiya ? KPAPPU : KBOWL, bowler.x, 0, bowler.z, bowler.yaw === undefined ? Math.PI : bowler.yaw, bhaiya ? 1.22 : 1, bo);
   // fielders: crouched and ready when the ball is coming, relaxed between balls, running, reaching, jumping for joy
-  var lookX = ball && ball.st !== 'hand' ? ball.x : BATX, lookZ = ball && ball.st !== 'hand' ? ball.z : BATZ;
+  var lookX = DRAMA ? DRAMA[0] : ball && ball.st !== 'hand' ? ball.x : BATX, lookZ = DRAMA ? DRAMA[2] : ball && ball.st !== 'hand' ? ball.z : BATZ, lookY = DRAMA ? DRAMA[1] : ball && ball.st === 'hit' ? ball.y : 1;
   fielders.forEach(function (f, i) {
     var fp;
     if (phase === 'runup' || phase === 'flight') {
@@ -1561,7 +1691,7 @@ function render() {
       if (phase === 'flight') { fp.armL = fp.armR = 0.8; fp.elbL = fp.elbR = 0.85; fp.sprL = fp.sprR = 0.28; fp.lean = 0.45; fp.bob += Math.abs(Math.sin(t * 6 + i)) * 0.02; }
       else handsOnKnees(fp);
     } else {
-      fp = standPose(t, i * 1.7 + 0.4);
+      fp = standPose(t, i * 1.7 + 0.4); fp.bob += GROOVE * 0.022; fp.nod = GROOVE * 0.12; fp.roll += GROOVE * 0.04 * (i & 1 ? 1 : -1);
       var sty = (i + balls) % 3;
       if (sty === 1) { reach(fp, -1, 0.03, 0.72, 0.17); reach(fp, 1, -0.03, 0.72, 0.17); }        // hands behind the back
       else if (sty === 2) { reach(fp, -1, 0.02, 0.74, -0.17); reach(fp, 1, -0.02, 0.76, -0.17); }  // hands together in front
@@ -1579,12 +1709,13 @@ function render() {
       fp = mixPose(fp, cp, Math.min(1, f.celebrate * 4));
     }
     fp.look = (fp.look || 0) + lookAt(f.x, f.z, f.yaw, lookX, lookZ) * (1 - (f.mb || 0) * 0.6);
+    fp.nod = (fp.nod || 0) - clamp(Math.atan2(lookY - 1.3, Math.hypot(lookX - f.x, lookZ - f.z) + 0.5), -0.2, 1.0) * 0.8;
     drawKid(f.k, f.x, 0, f.z, f.yaw, f.s || 0.95, fp);
   });
   // the commentator on his upturned crate: feet on the ground, hands on his knees, a steel-glass "mic" when he talks
   var talk = sayNow && sayNow.who === 'com', big = talk && /four|six|bhaiyaHit|power/.test(sayNow.ev || '');
-  var cmp = { seat: true, lean: 0.18, look: lookAt(-3.0, -8.4, -HALF_PI, lookX, lookZ), nod: 0.05 };
-  footTo(cmp, -1, 0.42, 0.24 + (talk ? 0 : Math.max(0, Math.sin(t * 4.5)) * 0.04)); footTo(cmp, 1, 0.42, 0.3);
+  var cmp = { seat: true, lean: 0.18, look: lookAt(-3.0, -8.4, -HALF_PI, lookX, lookZ), nod: 0.05 + (talk ? 0 : GROOVE * 0.14) - clamp(Math.atan2(lookY - 1.1, Math.hypot(lookX + 3, lookZ + 8.4) + 0.5), -0.2, 1) * 0.7 };
+  footTo(cmp, -1, 0.42 - (talk ? 0 : GROOVE * 0.05), 0.24); footTo(cmp, 1, 0.42, 0.3);
   handsOnKnees(cmp);
   if (big) { cmp.armL = 2.8 + Math.sin(t * 14) * 0.25; cmp.elbL = 0.3; cmp.sprL = 0.35; cmp.hop = Math.abs(Math.sin(t * 10)) * 0.05; cmp.lean = 0.05; }
   else if (talk) { cmp.armL = 1.0 + Math.sin(t * 6) * 0.35; cmp.elbL = 1.1; cmp.sprL = 0.35; }
@@ -1604,6 +1735,21 @@ function render() {
     drawKid(wk.k, wk.x, 0, wk.z, wk.yaw, wk.s, wp);
   }
   if (cow.on) { xf.reset().t(cow.x, cow.moving ? Math.abs(Math.sin(cow.t * 5)) * 0.05 : 0, cow.z).ry(cow.yaw); if (!cow.moving) xf.rx(Math.sin(cow.t * 1.3) * 0.015); R.draw(COW); }
+  // pigeons
+  for (i = 0; i < BIRDS.length; i++) {
+    var bd = BIRDS[i], fl = bd.st !== 'sit', fw = fl ? Math.sin(t * 22 + i) * 0.9 : 0.05;
+    xf.reset().t(bd.x, bd.y + (fl ? 0 : Math.abs(Math.sin(t * 1.3 + i * 2)) * 0.01), bd.z).ry(bd.yaw).rx(fl ? -0.15 : Math.max(0, Math.sin(t * 0.9 + i * 1.7)) * 0.35); R.draw(BIRD);
+    xf.push().rz(-fw); R.draw(WINGL); xf.pop(); xf.rz(fw); R.draw(WINGR);
+  }
+  // bunting flapping in the breeze
+  for (i = 0; i < FLAGS.length; i++) { var fg = FLAGS[i]; xf.reset().t(fg[0], fg[1], fg[2]).rx(Math.sin(t * 3.2 + i * 0.8 + fg[0]) * 0.32); R.draw(FLAG, FLAGC[fg[3]]); }
+  // a kid flying a kite from a rooftop on the right
+  var rkz = -17.5, rky = roofAt(1, rkz), rkx = WALL + 0.7, kx2 = 1.2 + Math.sin(t * 0.5) * 1.6, ky2 = 13.5 + Math.sin(t * 0.8) * 0.7, kz2 = -27;
+  var rk = standPose(t, 7); reach(rk, 1, 0.15, 1.75, -0.3); rk.armL = 0.9 + Math.sin(t * 5) * 0.4; rk.elbL = 0.8; rk.nod = -0.6; rk.look = 0.3;
+  drawKid(KF[1], rkx, rky, rkz, HALF_PI * 0.6, 0.8, rk);
+  xf.reset().t(kx2, ky2, kz2).rz(Math.sin(t * 2.3) * 0.4).s(0.6); R.draw(KITE);
+  var sx0 = rkx - 0.35, sy0 = rky + 1.45, sz0 = rkz - 0.15, sdx = kx2 - sx0, sdy = ky2 - 0.3 - sy0, sdz = kz2 - sz0, sL = Math.hypot(sdx, sdy, sdz);
+  xf.reset().t((sx0 + kx2) / 2, (sy0 + ky2 - 0.3) / 2, (sz0 + kz2) / 2).ry(Math.atan2(sdx, sdz)).rx(Math.atan2(-sdy, Math.hypot(sdx, sdz))).s(0.012, 0.012, sL); R.draw(CUBE, C.cream);
   if (kite) {
     var kh = kite.holder, kx = kh ? kh.x : kite.x, ky = kh ? 2.35 + Math.sin(t * 8) * 0.08 : kite.y, kz = kh ? kh.z : kite.z;
     xf.reset().t(kx, ky, kz).rz(Math.sin(t * 3) * 0.35).s(0.55); R.draw(KITE);
