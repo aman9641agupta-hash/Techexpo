@@ -51,7 +51,7 @@ When: the moment you tap Play. Always speaks, and cuts in over smaller lines.
 ## Splashing the gang
 
 ### 2. `tinkuHit` (Tinku)
-When: your balloon hits Tinku in the dance ring. Speaks 60% of the time, at most once every 8 seconds.
+When: your balloon hits Tinku in the dance ring. Speaks 75% of the time, at most once every 7 seconds.
 
 | id | Line |
 |---|---|
@@ -60,7 +60,7 @@ When: your balloon hits Tinku in the dance ring. Speaks 60% of the time, at most
 | `hs_tinkuHit_03` | Ruk ja, neeche aa tu! |
 
 ### 3. `gudiyaHit` (Gudiya)
-When: your balloon hits Gudiya. Speaks 60% of the time, at most once every 8 seconds.
+When: your balloon hits Gudiya. Speaks 75% of the time, at most once every 7 seconds.
 
 | id | Line |
 |---|---|
@@ -69,7 +69,7 @@ When: your balloon hits Gudiya. Speaks 60% of the time, at most once every 8 sec
 | `hs_gudiyaHit_03` | Mummy! Dekho na! |
 
 ### 4. `goluHit` (Golu)
-When: your balloon hits Golu. Speaks 60% of the time, at most once every 8 seconds.
+When: your balloon hits Golu. Speaks 75% of the time, at most once every 7 seconds.
 
 | id | Line |
 |---|---|
