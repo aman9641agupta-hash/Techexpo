@@ -1,0 +1,1926 @@
+<!-- bello-game
+id: holi-splash
+name: Holi Splash
+tagline: Splash the whole mohalla from the rooftop. Just not Dadi!
+emoji: 🎈
+round: 60 seconds
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff7aa8">
+<meta name="color-scheme" content="light">
+<title>Holi Splash · bello</title>
+<style>
+*{box-sizing:border-box}
+:root{--ol:2px 2px 0 #3a1630,-2px 2px 0 #3a1630,2px -2px 0 #3a1630,-2px -2px 0 #3a1630,0 3px 0 #3a1630,0 -2px 0 #3a1630,2px 0 0 #3a1630,-2px 0 0 #3a1630}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1224}
+body{display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#8a4f7b 0%,#24121f 75%);
+  font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:#4a1a3a;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-text-size-adjust:100%}
+#app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;overflow:hidden;background:#fde3d4;box-shadow:0 0 80px rgba(0,0,0,.55)}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+
+/* colour that the pichkari twins squirt onto your screen */
+#splat{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#splat i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle at 42% 38%,var(--c) 0 56%,transparent 71%);
+  transform:translate(-50%,-50%);animation:splat 2.6s ease-in forwards}
+#splat i.d{border-radius:46% 54% 50% 50%/40% 40% 60% 60%}
+@keyframes splat{0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}9%{transform:translate(-50%,-50%) scale(1.08)}16%{transform:translate(-50%,-50%) scale(1)}62%{opacity:.9}100%{transform:translate(-50%,-30%) scale(1);opacity:0}}
+
+/* HUD */
+#hud{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud.show{opacity:1}
+.mid{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);text-align:center}
+#score{font-weight:900;font-size:44px;line-height:1.05;color:#fff6ec;text-shadow:var(--ol),0 6px 12px rgba(40,5,30,.3);font-variant-numeric:tabular-nums}
+#ptsl{font-weight:900;font-size:13px;letter-spacing:1px;color:#fff6ec;text-shadow:var(--ol)}
+.hrow2{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;justify-content:center;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(50,10,40,.6);color:#fff6ec;font-weight:900;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#time svg{width:17px;height:17px;fill:none;stroke:#fff6ec;stroke-width:2.6;stroke-linecap:round}
+#time.low{background:#e5395f;animation:tock 1s ease-in-out infinite}
+#combo{background:#ff7a2e;transition:opacity .2s}
+#combo.off{opacity:0}
+#combo.bump{animation:bump .35s cubic-bezier(.2,1.8,.4,1)}
+#mega{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 116px);transform:translateX(-50%);height:34px;
+  background:linear-gradient(90deg,#ff3d8b,#ff7a2e,#ffd23d,#2fd27a,#3d9bff,#a45cff);text-shadow:0 1px 0 rgba(60,10,40,.6);opacity:0;transition:opacity .25s}
+#mega.on{opacity:1;animation:glow 1s ease-in-out infinite}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;
+  background:rgba(50,10,40,.68);color:#fff6ec;font-weight:900;font-size:18px;line-height:1.25;width:max-content;max-width:min(340px,92%);text-align:center;opacity:0;transition:opacity .3s}
+#hint.evt{background:#d9407a;box-shadow:0 4px 0 #9a2654,0 10px 20px rgba(60,5,30,.35);font-size:19px;padding:11px 20px;border-radius:22px}
+#hint.show{opacity:1;animation:nudge 1.2s ease-in-out infinite}
+#pops{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.pop{position:absolute;font-weight:900;font-size:24px;color:#fff6ec;white-space:nowrap;text-shadow:var(--ol);animation:popup 1.3s cubic-bezier(.2,1.4,.4,1) forwards}
+.pop.gold{color:#ffd36b;font-size:28px}.pop.mint{color:#b4f2d6;font-size:30px}.pop.bad{color:#ffd3d6;font-size:30px}.pop.sub{font-size:19px;color:#fff6ec}
+.pop.big{font-size:40px;color:#ffd36b;animation-duration:1.8s}
+.pop.whack{font-size:21px;color:#2a0a20;background:#ffd36b;padding:3px 11px;border:3px solid #2a0a20;border-radius:12px 4px 12px 4px;text-shadow:none;box-shadow:3px 3px 0 #2a0a20;animation:whack .9s cubic-bezier(.2,1.6,.4,1) forwards}
+.pop.whack.w2{font-size:27px;background:#ff8fc0}.pop.whack.w3{background:#9be8ff}.pop.whack.w4{background:#b7f59a}
+@keyframes whack{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25) rotate(8deg);opacity:1}35%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}75%{opacity:1}100%{transform:translate(-50%,-80%) scale(.9) rotate(-4deg);opacity:0}}
+
+/* screens (shared bello style) */
+.screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+.screen.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
+#title{justify-content:space-between}
+.logo{margin:6px 0 0;padding:0 46px;font-weight:900;font-size:clamp(38px,13vw,60px);line-height:1;color:#fff6ec;
+  text-shadow:0 3px 0 #ff3d8b,0 6px 0 #a45cff,0 9px 0 #3d9bff,0 14px 20px rgba(0,0,0,.3);animation:bob 3.2s ease-in-out infinite}
+.logo b{color:#ffd23d}
+.tag{margin:8px 0 0;font-weight:800;font-size:17px;line-height:1.3;color:#fff6ec;text-shadow:var(--ol)}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
+.how{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(50,10,40,.62);
+  font-weight:800;font-size:16px;color:#fff6ec;white-space:nowrap}
+.best{font-weight:800;font-size:15px;color:#fff6ec;text-shadow:var(--ol)}
+.best:empty{display:none}
+.small{font-weight:800;font-size:12px;letter-spacing:.4px;color:#fff6ec;text-shadow:0 1px 0 rgba(40,5,30,.8),0 0 6px rgba(40,5,30,.6)}
+.big{appearance:none;-webkit-appearance:none;border:0;font-weight:900;font-size:25px;color:#fff8f0;
+  background:linear-gradient(#ff6fa5,#e5397a 60%,#d22f6c);padding:16px 40px;border-radius:999px;min-width:230px;min-height:64px;
+  box-shadow:0 6px 0 #9a2654,0 14px 24px rgba(60,5,30,.45),inset 0 2px 0 rgba(255,255,255,.35);
+  text-shadow:0 2px 0 rgba(110,10,50,.55);transition:transform .08s ease,box-shadow .08s ease}
+.big.pulse{animation:pulse 1.7s ease-in-out infinite}
+.big:active{transform:translateY(5px) scale(.98);box-shadow:0 1px 0 #9a2654,0 6px 12px rgba(60,5,30,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+.big:focus-visible{outline:4px solid #ffd23d;outline-offset:4px}
+#over,#pause{justify-content:center;background:rgba(40,8,30,.45)}
+.card{width:min(330px,100%);padding:22px 22px 24px;border-radius:30px;color:#4a1a3a;background:linear-gradient(#fffaf4,#fbe3e8);
+  box-shadow:0 8px 0 #e0aebf,0 26px 50px rgba(30,0,20,.55),inset 0 2px 0 #fff;transform:translateY(34px) scale(.9);transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+.screen.show .card{transform:none}
+.ohead{font-weight:900;font-size:29px;color:#d22f6c;text-shadow:0 2px 0 #fcd6e2}
+.stars{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+.stars svg{width:46px;height:46px;overflow:visible}
+.stars path{fill:#f0d6de;stroke:#c99aaa;stroke-width:2.5;stroke-linejoin:round}
+.stars .on path{fill:#ffc93c;stroke:#b07a0f}
+.stars .on{animation:starpop .55s cubic-bezier(.2,1.8,.4,1) both}
+.slabel{margin-top:6px;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a06a80}
+.score{font-weight:900;font-size:62px;line-height:1.02;font-variant-numeric:tabular-nums}
+.newbest{display:inline-block;margin:2px 0 4px;padding:4px 12px;border-radius:999px;background:#8fd3b6;color:#1d4a3a;font-weight:900;font-size:14px;transform:rotate(-3deg);box-shadow:0 3px 0 #5fa889}
+.newbest[hidden]{display:none}
+.obest{font-weight:800;font-size:16px;color:#7a3a5a}
+.stats{margin-top:4px;font-weight:700;font-size:14px;line-height:1.35;color:#a06a80}
+.line{margin:12px 4px 18px;font-weight:800;font-size:17px;line-height:1.3;color:#5a2442}
+.card .big{width:100%}
+.rb{position:absolute;z-index:10;top:calc(env(safe-area-inset-top,0px) + 10px);width:48px;height:48px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,246,236,.94);box-shadow:0 4px 0 rgba(130,40,80,.55),0 8px 16px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+.rb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(130,40,80,.55)}
+.rb svg{width:26px;height:26px;fill:none;stroke:#4a1a3a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#snd{right:12px}#pz{left:12px}#pz[hidden]{display:none}#pz rect{fill:#4a1a3a;stroke:none}
+#snd .spk{fill:#4a1a3a}#snd .on{display:none}#snd.is-on .on{display:inline}#snd.is-on .off{display:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes popup{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-62%) scale(1.15);opacity:1}30%{transform:translate(-50%,-70%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-150%) scale(1);opacity:0}}
+@keyframes nudge{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-4px)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes tock{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes glow{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+
+/* speech bubble: below the speaker (tail on top) or, with .up, above them (tail underneath) */
+#say{position:absolute;left:0;top:0;z-index:4;pointer-events:none;width:max-content;max-width:min(280px,82%);padding:7px 14px 9px;border-radius:18px;
+  background:var(--bg,#fffaf4);border:3px solid #3a1630;color:#3a1630;font-weight:900;font-size:17px;line-height:1.25;text-align:center;
+  box-shadow:0 4px 0 rgba(58,22,48,.3);opacity:0;transform:translate(-50%,0) scale(.6);transform-origin:var(--tx,50%) 0;
+  transition:opacity .18s,transform .28s cubic-bezier(.2,1.6,.4,1)}
+#say.up{transform-origin:var(--tx,50%) 100%}
+#say.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#say small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#a06a80;margin-bottom:1px}
+#say::after,#say::before{content:'';position:absolute;left:var(--tx,50%);border-style:solid;border-color:transparent}
+#say::after{top:-14px;margin-left:-10px;border-width:0 10px 13px;border-bottom-color:#3a1630}
+#say::before{top:-9px;margin-left:-6px;border-width:0 6px 9px;border-bottom-color:var(--bg,#fffaf4);z-index:1}
+#say.up::after{top:auto;bottom:-14px;border-width:13px 10px 0;border-bottom-color:transparent;border-top-color:#3a1630}
+#say.up::before{top:auto;bottom:-9px;border-width:9px 6px 0;border-bottom-color:transparent;border-top-color:var(--bg,#fffaf4)}
+@media (max-width:350px){.how{font-size:14px;padding:6px 12px}}
+@media (max-height:640px){#say{font-size:15px;padding:6px 12px 7px}.bottom{gap:8px}.big{min-height:56px;padding:12px 32px;font-size:22px}.tag{font-size:15px}#score{font-size:38px}.hrow2{top:calc(env(safe-area-inset-top,0px) + 64px)}#mega{top:calc(env(safe-area-inset-top,0px) + 102px)}#hint{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}}
+@media (prefers-reduced-motion: reduce){#say{transition:opacity .18s}.logo,.big.pulse,#hint.show,#time.low,#mega.on,#combo.bump{animation:none}.card{transition:none}.stars .on{animation-duration:.01s}#splat i{animation:splatrm 2.2s linear forwards}@keyframes splatrm{0%{opacity:.9}70%{opacity:.85}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c" role="img" aria-label="Holi Splash: throwing colour balloons from a rooftop into a festive courtyard"></canvas>
+  <div id="splat"></div>
+
+  <div id="hud" aria-hidden="true">
+    <div class="mid"><div id="score">0</div><div id="ptsl">POINTS</div></div>
+    <div class="hrow2">
+      <div class="pill" id="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.8h5"/></svg><span id="tsec">60</span></div>
+      <div class="pill off" id="combo">Combo</div>
+    </div>
+    <div class="pill" id="mega">Rainbow balloon ready!</div>
+    <div id="hint"></div>
+  </div>
+  <div id="pops"></div>
+  <div id="say" aria-live="polite"></div>
+
+  <button id="snd" class="rb" aria-label="Sound off" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3.5 9.2h3.6l4.6-3.9v13.4l-4.6-3.9H3.5z"/><path class="on" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/><path class="off" d="M15.8 9.6l4.8 4.8m0-4.8l-4.8 4.8"/></svg>
+  </button>
+  <button id="pz" class="rb" aria-label="Pause" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>
+  </button>
+
+  <div id="title" class="screen show">
+    <div>
+      <h1 class="logo">Holi <b>Splash</b></h1>
+      <p class="tag">Splash the whole mohalla from the roof.<br>Just not Dadi!</p>
+    </div>
+    <div class="bottom">
+      <div class="how">Tap anyone to throw a colour balloon</div>
+      <button id="play" class="big pulse">Tap to play</button>
+      <div class="best" id="tBest"></div>
+      <div class="small">A bello game · Play while you wait</div>
+    </div>
+  </div>
+
+  <div id="over" class="screen" aria-live="polite">
+    <div class="card">
+      <div class="ohead" id="oHead">Holi hai!</div>
+      <div class="stars" id="stars"></div>
+      <div class="slabel">Points</div>
+      <div class="score" id="oScore">0</div>
+      <div class="newbest" id="oNew" hidden>New best!</div>
+      <div class="obest">Best: <span id="oBest">0</span></div>
+      <div class="stats" id="oStats"></div>
+      <p class="line" id="oLine"></p>
+      <button id="again" class="big">Play again</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen">
+    <div class="card">
+      <div class="ohead">Paused</div>
+      <p class="line">Gujiya break! The colours will wait.</p>
+      <button id="resume" class="big">Tap to continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+/* ===== mini3d: a tiny WebGL renderer for cosy low-poly bello games =====
+   No dependencies, works offline. Inlined into each game by tools/build.py.
+   - Geo: triangle lists with per-vertex colour. Build once, upload with R.mesh().
+   - XF:  a matrix stack. t() translate, rx/ry/rz() rotate, s() scale, sh() shear, push()/pop().
+   - Lighting: hemisphere ambient + one warm sun + soft rim light + distance fog. */
+
+function m4id(m) { m.fill(0); m[0] = m[5] = m[10] = m[15] = 1; return m; }
+function m4() { return m4id(new Float32Array(16)); }
+var _T16 = new Float32Array(16);
+function m4mul(o, a, b) {
+  for (var i = 0; i < 4; i++) {
+    var b0 = b[i * 4], b1 = b[i * 4 + 1], b2 = b[i * 4 + 2], b3 = b[i * 4 + 3];
+    for (var r = 0; r < 4; r++) _T16[i * 4 + r] = a[r] * b0 + a[4 + r] * b1 + a[8 + r] * b2 + a[12 + r] * b3;
+  }
+  o.set(_T16); return o;
+}
+function m4persp(o, fovy, asp, n, f) {
+  var t = 1 / Math.tan(fovy / 2); o.fill(0);
+  o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o;
+}
+function m4look(o, e, c, up) {
+  var zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz) || 1;
+  zx /= l; zy /= l; zz /= l;
+  var xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+  l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+  var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0; o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+  o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+  o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]);
+  o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1; return o;
+}
+// inverse-transpose of the upper 3x3 (up to scale), for transforming normals
+function nmat(m, o) {
+  var a00 = m[0], a01 = m[1], a02 = m[2], a10 = m[4], a11 = m[5], a12 = m[6], a20 = m[8], a21 = m[9], a22 = m[10];
+  var c00 = a11 * a22 - a12 * a21, c01 = a12 * a20 - a10 * a22, c02 = a10 * a21 - a11 * a20;
+  var c10 = a21 * a02 - a22 * a01, c11 = a22 * a00 - a20 * a02, c12 = a20 * a01 - a21 * a00;
+  var c20 = a01 * a12 - a02 * a11, c21 = a02 * a10 - a00 * a12, c22 = a00 * a11 - a01 * a10;
+  var s = (a00 * c00 + a01 * c01 + a02 * c02) < 0 ? -1 : 1;
+  o[0] = c00 * s; o[1] = c01 * s; o[2] = c02 * s; o[3] = c10 * s; o[4] = c11 * s; o[5] = c12 * s;
+  o[6] = c20 * s; o[7] = c21 * s; o[8] = c22 * s; return o;
+}
+function hex3(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
+function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+/* ---------- matrix stack ---------- */
+function XF() { this.st = []; for (var k = 0; k < 32; k++) this.st.push(m4()); this.i = 0; this.m = this.st[0]; }
+XF.prototype.reset = function () { this.i = 0; this.m = this.st[0]; m4id(this.m); return this; };
+XF.prototype.push = function () { this.st[this.i + 1].set(this.m); this.i++; this.m = this.st[this.i]; return this; };
+XF.prototype.pop = function () { this.i--; this.m = this.st[this.i]; return this; };
+XF.prototype.t = function (x, y, z) {
+  var m = this.m;
+  m[12] += m[0] * x + m[4] * y + m[8] * z; m[13] += m[1] * x + m[5] * y + m[9] * z;
+  m[14] += m[2] * x + m[6] * y + m[10] * z; m[15] += m[3] * x + m[7] * y + m[11] * z; return this;
+};
+XF.prototype.rx = function (a) {
+  if (!a) return this; var m = this.m, c = Math.cos(a), s = Math.sin(a);
+  for (var k = 0; k < 4; k++) { var y = m[4 + k], z = m[8 + k]; m[4 + k] = y * c + z * s; m[8 + k] = -y * s + z * c; } return this;
+};
+XF.prototype.ry = function (a) {
+  if (!a) return this; var m = this.m, c = Math.cos(a), s = Math.sin(a);
+  for (var k = 0; k < 4; k++) { var x = m[k], z = m[8 + k]; m[k] = x * c - z * s; m[8 + k] = x * s + z * c; } return this;
+};
+XF.prototype.rz = function (a) {
+  if (!a) return this; var m = this.m, c = Math.cos(a), s = Math.sin(a);
+  for (var k = 0; k < 4; k++) { var x = m[k], y = m[4 + k]; m[k] = x * c + y * s; m[4 + k] = -x * s + y * c; } return this;
+};
+// shear along z: x += kx * z, y += ky * z (keeps verticals vertical, e.g. to lay a street on a slope)
+XF.prototype.sh = function (kx, ky) {
+  var m = this.m; for (var k = 0; k < 4; k++) m[8 + k] += kx * m[k] + ky * m[4 + k]; return this;
+};
+XF.prototype.s = function (x, y, z) {
+  if (y === undefined) { y = x; z = x; }
+  var m = this.m; for (var k = 0; k < 4; k++) { m[k] *= x; m[4 + k] *= y; m[8 + k] *= z; } return this;
+};
+
+/* ---------- geometry ---------- */
+var _NM = new Float32Array(9), W3 = [1, 1, 1];
+function Geo() { this.a = []; }
+Geo.prototype.v = function (p, n, c) { this.a.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2]); };
+// flat triangle; its normal is flipped to point away from `ctr` (works for convex shapes)
+Geo.prototype.tri = function (p0, p1, p2, ctr, c) {
+  var ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+  var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+  nx /= l; ny /= l; nz /= l;
+  if (ctr) {
+    var mx = (p0[0] + p1[0] + p2[0]) / 3 - ctr[0], my = (p0[1] + p1[1] + p2[1]) / 3 - ctr[1], mz = (p0[2] + p1[2] + p2[2]) / 3 - ctr[2];
+    if (nx * mx + ny * my + nz * mz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  }
+  var n = [nx, ny, nz]; c = c || W3; this.v(p0, n, c); this.v(p1, n, c); this.v(p2, n, c);
+};
+Geo.prototype.quad = function (a, b, c, d, ctr, col) { this.tri(a, b, c, ctr, col); this.tri(a, c, d, ctr, col); };
+// append geometry g transformed by matrix m, tinted by colour col
+Geo.prototype.add = function (g, m, col) {
+  col = col || W3; nmat(m, _NM);
+  var A = g.a, out = this.a, n = _NM;
+  for (var i = 0; i < A.length; i += 9) {
+    var x = A[i], y = A[i + 1], z = A[i + 2], nx = A[i + 3], ny = A[i + 4], nz = A[i + 5];
+    var tx = n[0] * nx + n[3] * ny + n[6] * nz, ty = n[1] * nx + n[4] * ny + n[7] * nz, tz = n[2] * nx + n[5] * ny + n[8] * nz;
+    var l = Math.hypot(tx, ty, tz) || 1;
+    out.push(m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14],
+      tx / l, ty / l, tz / l, A[i + 6] * col[0], A[i + 7] * col[1], A[i + 8] * col[2]);
+  }
+  return this;
+};
+// unit primitives, centred on the origin
+function gBox() {
+  var g = new Geo(), h = 0.5, O = [0, 0, 0];
+  var P = [[-h, -h, -h], [h, -h, -h], [h, h, -h], [-h, h, -h], [-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]];
+  [[0, 1, 2, 3], [4, 5, 6, 7], [0, 4, 7, 3], [1, 5, 6, 2], [3, 2, 6, 7], [0, 1, 5, 4]].forEach(function (f) { g.quad(P[f[0]], P[f[1]], P[f[2]], P[f[3]], O); });
+  return g;
+}
+// cylinder / cone along y, height 1, radii rt (top) and rb (bottom)
+function gCyl(rt, rb, seg, smooth) {
+  var g = new Geo(), y0 = -0.5, y1 = 0.5, O = [0, 0, 0], TAU = Math.PI * 2;
+  for (var i = 0; i < seg; i++) {
+    var a0 = i / seg * TAU, a1 = (i + 1) / seg * TAU, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    var b0 = [c0 * rb, y0, s0 * rb], b1 = [c1 * rb, y0, s1 * rb], t0 = [c0 * rt, y1, s0 * rt], t1 = [c1 * rt, y1, s1 * rt];
+    if (smooth) {
+      var sl = rb - rt, n0 = [c0, sl, s0], n1 = [c1, sl, s1], l0 = Math.hypot(c0, sl, s0), l1 = Math.hypot(c1, sl, s1);
+      n0 = [n0[0] / l0, n0[1] / l0, n0[2] / l0]; n1 = [n1[0] / l1, n1[1] / l1, n1[2] / l1];
+      g.v(b0, n0, W3); g.v(b1, n1, W3); g.v(t1, n1, W3); g.v(b0, n0, W3); g.v(t1, n1, W3); g.v(t0, n0, W3);
+    } else if (rt > 0) g.quad(b0, b1, t1, t0, O); else g.tri(b0, b1, t0, O);
+    if (rt > 0) { g.v([0, y1, 0], [0, 1, 0], W3); g.v(t0, [0, 1, 0], W3); g.v(t1, [0, 1, 0], W3); }
+    if (rb > 0) { g.v([0, y0, 0], [0, -1, 0], W3); g.v(b1, [0, -1, 0], W3); g.v(b0, [0, -1, 0], W3); }
+  }
+  return g;
+}
+function gSphere(ws, hs, smooth) {
+  var g = new Geo(), O = [0, 0, 0];
+  function p(j, i) { var th = j / hs * Math.PI, ph = i / ws * Math.PI * 2; return [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; }
+  for (var j = 0; j < hs; j++) for (var i = 0; i < ws; i++) {
+    var a = p(j, i), b = p(j, i + 1), c = p(j + 1, i + 1), d = p(j + 1, i);
+    if (smooth) { g.v(a, a, W3); g.v(b, b, W3); g.v(c, c, W3); g.v(a, a, W3); g.v(c, c, W3); g.v(d, d, W3); }
+    else if (j === 0) g.tri(a, c, d, O); else if (j === hs - 1) g.tri(a, b, c, O); else g.quad(a, b, c, d, O);
+  }
+  return g;
+}
+function gDisc(seg) {
+  var g = new Geo(), up = [0, 1, 0];
+  for (var i = 0; i < seg; i++) {
+    var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+    g.v([0, 0, 0], up, W3); g.v([Math.cos(a1), 0, Math.sin(a1)], up, W3); g.v([Math.cos(a0), 0, Math.sin(a0)], up, W3);
+  }
+  return g;
+}
+// ring in the xz plane: radius 1, tube radius r
+function gTorus(r, seg, ts) {
+  var g = new Geo();
+  function pt(i, j) {
+    var a = i / seg * Math.PI * 2, b = j / ts * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    return [[(1 + r * cb) * ca, r * sb, (1 + r * cb) * sa], [cb * ca, sb, cb * sa]];
+  }
+  for (var i = 0; i < seg; i++) for (var j = 0; j < ts; j++) {
+    var a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1);
+    g.v(a[0], a[1], W3); g.v(b[0], b[1], W3); g.v(c[0], c[1], W3); g.v(a[0], a[1], W3); g.v(c[0], c[1], W3); g.v(d[0], d[1], W3);
+  }
+  return g;
+}
+
+/* ---------- renderer ---------- */
+function Mini3D(canvas) {
+  var opt = { antialias: true, alpha: false, depth: true, powerPreference: 'high-performance' };
+  var gl = canvas.getContext('webgl', opt) || canvas.getContext('experimental-webgl', opt);
+  if (!gl) return null;
+  var VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uNM;' +
+    'varying vec3 vN;varying vec3 vW;varying vec3 vC;' +
+    'void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=uNM*aN;vC=aC;gl_Position=uVP*w;}';
+  var FS = 'precision mediump float;varying vec3 vN;varying vec3 vW;varying vec3 vC;' +
+    'uniform vec3 uColor;uniform vec3 uSun;uniform vec3 uSunCol;uniform vec3 uSky;uniform vec3 uGround;uniform vec3 uFog;uniform vec3 uCam;' +
+    'uniform vec2 uFogR;uniform float uAlpha;uniform float uUnlit;' +
+    'void main(){vec3 base=vC*uColor;vec3 col=base;' +
+    'if(uUnlit<0.5){vec3 n=normalize(vN);float d=dot(n,uSun);float dif=max(d,0.0)*0.8+(d*0.5+0.5)*0.2;' +
+    'vec3 hemi=mix(uGround,uSky,n.y*0.5+0.5);vec3 v=normalize(uCam-vW);float rim=pow(1.0-max(dot(n,v),0.0),3.0)*0.22;' +
+    'col=base*(hemi+uSunCol*dif)+rim*uSky;}' +
+    'float f=clamp((distance(uCam,vW)-uFogR.x)/(uFogR.y-uFogR.x),0.0,1.0);f=f*f*(3.0-2.0*f);' +
+    'gl_FragColor=vec4(mix(col,uFog,f),uAlpha);}';
+  function sh(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  var prog = gl.createProgram();
+  try { gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); } catch (e) { return null; }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  var aP = gl.getAttribLocation(prog, 'aP'), aN = gl.getAttribLocation(prog, 'aN'), aC = gl.getAttribLocation(prog, 'aC');
+  gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aN); gl.enableVertexAttribArray(aC);
+  var u = {};
+  ['uVP', 'uM', 'uNM', 'uColor', 'uSun', 'uSunCol', 'uSky', 'uGround', 'uFog', 'uCam', 'uFogR', 'uAlpha', 'uUnlit'].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  var P = m4(), V = m4(), VP = m4(), NM = new Float32Array(9), cw = 1, ch = 1, fogN = 30, fogF = 90;
+  var bound = null, lastCol = null, lastA = -1, lastU = -1, lastNF = -1;
+  var R = {
+    gl: gl, xf: new XF(), canvas: canvas,
+    mesh: function (g) {
+      var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.a), gl.STATIC_DRAW); bound = null;
+      return { buf: buf, n: g.a.length / 9 };
+    },
+    free: function (m) { if (m) { gl.deleteBuffer(m.buf); if (bound === m) bound = null; } },
+    size: function (w, h, dpr) {
+      cw = w; ch = h;
+      var W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    },
+    // o: eye, target, fov (radians), near, far, fog, fogNear, fogFar, sun, sunCol, sky, ground
+    frame: function (o) {
+      m4persp(P, o.fov, cw / ch, o.near || 0.1, o.far || 240); m4look(V, o.eye, o.target, [0, 1, 0]); m4mul(VP, P, V);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(o.fog[0], o.fog[1], o.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uCam, o.eye);
+      var s = o.sun, l = Math.hypot(s[0], s[1], s[2]); gl.uniform3f(u.uSun, s[0] / l, s[1] / l, s[2] / l);
+      gl.uniform3fv(u.uSunCol, o.sunCol); gl.uniform3fv(u.uSky, o.sky); gl.uniform3fv(u.uGround, o.ground); gl.uniform3fv(u.uFog, o.fog);
+      fogN = o.fogNear; fogF = o.fogFar; gl.uniform2f(u.uFogR, fogN, fogF);
+      lastCol = null; lastA = -1; lastU = -1; lastNF = 0; bound = null;
+      this.xf.reset();
+    },
+    draw: function (mesh, col, a, unlit, noFog) {
+      if (!mesh) return;
+      var m = this.xf.m;
+      gl.uniformMatrix4fv(u.uM, false, m); nmat(m, NM); gl.uniformMatrix3fv(u.uNM, false, NM);
+      col = col || W3; if (col !== lastCol) { gl.uniform3fv(u.uColor, col); lastCol = col; }
+      a = a == null ? 1 : a; if (a !== lastA) { gl.uniform1f(u.uAlpha, a); lastA = a; }
+      var ul = unlit ? 1 : 0; if (ul !== lastU) { gl.uniform1f(u.uUnlit, ul); lastU = ul; }
+      var nf = noFog ? 1 : 0; if (nf !== lastNF) { gl.uniform2f(u.uFogR, nf ? 1e5 : fogN, nf ? 1e5 + 1 : fogF); lastNF = nf; }
+      if (mesh !== bound) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+        gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 36, 0);
+        gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 36, 12);
+        gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 36, 24);
+        bound = mesh;
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
+    },
+    blend: function (on) { if (on) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); },
+    depthWrite: function (on) { gl.depthMask(on); },
+    // world point -> CSS pixels (null if behind the camera)
+    project: function (x, y, z) {
+      var m = VP, X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13], Wc = m[3] * x + m[7] * y + m[11] * z + m[15];
+      if (Wc <= 0.01) return null;
+      return { x: (X / Wc * 0.5 + 0.5) * cw, y: (1 - (Y / Wc * 0.5 + 0.5)) * ch };
+    }
+  };
+  return R;
+}
+// builder: bake many transformed primitives into one mesh with vertex colours
+function Builder() { this.g = new Geo(); this.x = new XF(); }
+Builder.prototype.put = function (prim, col) { this.g.add(prim, this.x.m, col); return this; };
+// box/primitive at position with size and optional rotation (ry, then rx, then rz)
+Builder.prototype.at = function (prim, col, tx, ty, tz, sx, sy, sz, ry, rx, rz) {
+  this.x.push().t(tx, ty, tz).ry(ry || 0).rx(rx || 0).rz(rz || 0).s(sx, sy, sz); this.put(prim, col); this.x.pop(); return this;
+};
+
+
+/* =========================================================================
+   Holi Splash: you're on a rooftop on Holi, throwing colour balloons down
+   into the courtyard below. World: x = left/right, y = up, the courtyard
+   runs along -z away from you. The camera looks down from the roof at
+   z ~ +4. Houses line both sides (fronts at x = +-XW); the back wall has a
+   gate (z = ZB) and the lane behind it. Splash everyone for points, keep a
+   streak going for a multiplier, and never splash Dadi, Mummy or Kalu.
+   ========================================================================= */
+
+var $ = function (id) { return document.getElementById(id); };
+var BEST_KEY = 'bello-holi-splash-best';
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var ROUND = 60;
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(a) { return a[(Math.random() * a.length) | 0]; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, q = a[i]; a[i] = a[j]; a[j] = q; } return a; }
+function loadBest() { try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* storage blocked */ } }
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* unsupported */ } }
+function angTo(a, b, k) { var d = ((b - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; return a + d * k; }
+function faceYaw(dx, dz) { return Math.atan2(-dx, -dz); }
+
+var app = $('app'), cv = $('c');
+var R = Mini3D(cv);
+if (!R) {
+  document.querySelector('#title .how').textContent = 'Sorry, this phone can\'t show 3D games.';
+  $('play').hidden = true;
+  return;
+}
+
+/* ---------- palette & light: a bright Holi morning ---------- */
+var C = {
+  cream: hex3('#fff4e0'), white: hex3('#fbf7f0'), skin: hex3('#d99b6c'), skin2: hex3('#b97a4e'), skin3: hex3('#e3aa7c'),
+  ink: hex3('#3b3233'), wood: hex3('#8a5634'), wood2: hex3('#6b4128'), steel: hex3('#c9ced6'), shadow: hex3('#5a2a3a'),
+  tile: hex3('#f2d6b4'), tile2: hex3('#d68a62'), lane: hex3('#c9b8a6'), green: hex3('#5f9e58'), green2: hex3('#7cb86e'),
+  leaf: hex3('#4f8f4a'), lit: hex3('#ffcf7a'), glass: hex3('#4f7690'), frame: hex3('#fbf1e2'), tank: hex3('#3a3a42'),
+  marigold: hex3('#ff9a1f'), marigold2: hex3('#ffd23d'), grey: hex3('#d6d2cc'), trim: hex3('#fff6ea'), brown: hex3('#7a4a2a'),
+  red: hex3('#d2343a'), navy: hex3('#2f4f7a')
+};
+var WHITE = [1, 1, 1];
+var PAINT = ['#ff3d8b', '#ffd23d', '#2fd27a', '#3d9bff', '#ff7a2e', '#a45cff'].map(hex3);
+var FOG = hex3('#fde3d4');
+var LIGHT = { sun: [-0.45, 0.85, 0.5], sunCol: hex3('#d9bc98'), sky: hex3('#9a98bc'), ground: hex3('#a8786a') };
+var XW = 4.4, ZB = -13, ZN = 1.0, GATE = 1.4, GATEH = 3.2, BACKH = 5.2, LANE = -17.5, G = 9.8;
+
+/* ---------- primitive shapes ---------- */
+var PB = gBox(), PC = gCyl(1, 1, 12, true), PS = gSphere(12, 8, true), PSL = gSphere(7, 5, false), PXS = gSphere(5, 4, false);
+var PCONE = gCyl(0.62, 1, 12, true), PTRI = gCyl(0, 1, 3, false), PTOR = gTorus(0.14, 14, 5);
+function bake(fn) { var b = new Builder(); fn(b); return R.mesh(b.g); }
+var HALF_PI = Math.PI / 2;
+var DISC = R.mesh(gDisc(18)), CUBE = R.mesh(PB), SPH = R.mesh(PSL), BALL = R.mesh(PS), RING = R.mesh(gTorus(0.07, 20, 4));
+
+// a tiny 7-row pixel font for the bello sign
+var LETTERS = {
+  b: ['100', '100', '111', '101', '101', '101', '111'], e: ['000', '000', '111', '101', '111', '100', '111'],
+  l: ['1', '1', '1', '1', '1', '1', '1'], o: ['000', '000', '111', '101', '101', '101', '111']
+};
+function wordAt(b, word, cx, cy, z, px, col) {
+  var n = -1; word.split('').forEach(function (ch) { n += LETTERS[ch][0].length + 1; });
+  var lx = cx - n * px / 2 + px / 2;
+  word.split('').forEach(function (ch) {
+    var Gl = LETTERS[ch];
+    for (var ry = 0; ry < 7; ry++) for (var c2 = 0; c2 < Gl[ry].length; c2++) if (Gl[ry][c2] === '1') b.at(PB, col, lx + c2 * px, cy + 3 * px - ry * px, z, px * 0.92, px * 0.92, 0.08);
+    lx += (Gl[0].length + 1) * px;
+  });
+}
+
+/* ---------- people: jointed figures built from boxes (front is -z) ----------
+   Legs hang from the hip (y 0.58), arms from the shoulder (y 1.12). Most people wear white
+   on Holi, so every splash shows. Options add kurtas, sarees, specs, turbans and so on. */
+function kid(o) {
+  var sk = o.skin || C.skin, sh = o.shirt, pa = o.pants || C.navy, hair = o.hair || C.ink;
+  var body = bake(function (b) {
+    b.at(PB, pa, 0, 0.66, 0, 0.4, 0.2, 0.25);
+    b.at(PB, sh, 0, 0.93, 0, 0.42, 0.38, 0.26);
+    b.at(PB, sh, 0, 1.08, 0, 0.46, 0.12, 0.27);
+    if (o.stripe) b.at(PB, o.stripe, 0, 1.0, 0, 0.43, 0.08, 0.27);
+    if (o.kurta) b.at(PB, sh, 0, 0.58, 0, 0.44, 0.34, 0.28);
+    if (o.belly) b.at(PS, sh, 0, 0.84, -0.1, 0.21, 0.2, 0.15);
+    if (o.saree) { b.at(PCONE, o.saree, 0, 0.36, 0, 0.32, 0.74, 0.27); b.at(PCONE, o.border, 0, 0.04, 0, 0.33, 0.08, 0.28); b.at(PB, o.border, 0.02, 0.96, -0.01, 0.13, 0.46, 0.285, 0, 0, 0.55); }
+    if (o.dupatta) { b.at(PB, o.dupatta, 0, 1.1, -0.005, 0.5, 0.09, 0.285, 0, 0, 0.12); b.at(PB, o.dupatta, 0.2, 0.86, 0.14, 0.12, 0.5, 0.03, 0, 0, -0.1); }
+    if (o.necklace) b.at(PB, o.necklace, 0, 1.1, -0.14, 0.22, 0.04, 0.02);
+    b.at(PC, sk, 0, 1.18, 0, 0.06, 0.1, 0.06);
+  });
+  var head = bake(function (b) {          // pivot at the base of the neck (y 1.18 on the body)
+    b.at(PS, sk, 0, 0.24, 0, 0.2, 0.22, 0.2);
+    if (o.bald) b.at(PB, hair, 0, 0.25, 0.09, 0.42, 0.13, 0.22);
+    else b.at(PS, hair, 0, 0.32, 0.03, 0.21, 0.15, 0.21);
+    if (o.bun) b.at(PS, hair, 0, 0.3, 0.21, 0.1, 0.1, 0.1);
+    if (o.longHair) b.at(PB, hair, 0, 0.14, 0.12, 0.38, 0.42, 0.12);
+    if (o.cap) { b.at(PS, o.cap, 0, 0.37, 0.02, 0.215, 0.11, 0.215); b.at(PB, o.cap, 0, 0.37, o.capBack ? 0.24 : -0.24, 0.24, 0.03, 0.18); }
+    if (o.band) b.at(PC, o.band, 0, 0.36, 0.02, 0.215, 0.06, 0.215);
+    if (o.pagdi) { b.at(PS, o.pagdi, 0, 0.38, 0.02, 0.25, 0.17, 0.25); b.at(PC, o.pagdi, 0, 0.31, 0.02, 0.225, 0.08, 0.225); b.at(PB, o.pagdi, 0.06, 0.4, 0.22, 0.08, 0.22, 0.04, 0, 0.3); }
+    if (o.pigtails) [-1, 1].forEach(function (sd) { b.at(PS, hair, sd * 0.23, 0.2, 0.05, 0.08, 0.12, 0.08); b.at(PS, hex3('#ff5a8a'), sd * 0.21, 0.3, 0.05, 0.05, 0.05, 0.05); });
+    if (o.tache) b.at(PB, o.tacheCol || C.ink, 0, 0.205, -0.195, 0.17, 0.04, 0.025);
+    b.at(PB, C.ink, -0.075, 0.27, -0.19, 0.045, 0.06, 0.02); b.at(PB, C.ink, 0.075, 0.27, -0.19, 0.045, 0.06, 0.02);
+    if (o.specs) { [-1, 1].forEach(function (sd) { b.at(PB, o.specs, sd * 0.078, 0.31, -0.205, 0.105, 0.02, 0.015); b.at(PB, o.specs, sd * 0.078, 0.232, -0.205, 0.105, 0.016, 0.015); b.at(PB, o.specs, sd * 0.128, 0.27, -0.205, 0.016, 0.08, 0.015); }); b.at(PB, o.specs, 0, 0.29, -0.205, 0.05, 0.016, 0.015); }
+    if (o.shades) { b.at(PB, o.shades, -0.078, 0.272, -0.2, 0.11, 0.075, 0.02); b.at(PB, o.shades, 0.078, 0.272, -0.2, 0.11, 0.075, 0.02); b.at(PB, o.shades, 0, 0.29, -0.2, 0.06, 0.02, 0.02); }
+    if (o.bindi) b.at(PB, hex3('#d2203a'), 0, 0.335, -0.205, 0.035, 0.035, 0.012);
+    b.at(PB, hex3('#8a3b2a'), 0, 0.165, -0.19, 0.09, 0.025, 0.02);
+    if (o.cheeks) { b.at(PS, o.cheeks, -0.12, 0.2, -0.15, 0.05, 0.04, 0.03); b.at(PS, o.cheeks2 || o.cheeks, 0.12, 0.21, -0.15, 0.05, 0.04, 0.03); }
+    b.at(PS, sk, -0.2, 0.24, 0, 0.04, 0.06, 0.04); b.at(PS, sk, 0.2, 0.24, 0, 0.04, 0.06, 0.04);
+  });
+  var thigh = bake(function (b) { b.at(PB, pa, 0, -0.08, 0, 0.15, 0.2, 0.15); b.at(PB, o.shorts ? sk : pa, 0, -0.2, 0, 0.115, 0.18, 0.115); });
+  var shin = bake(function (b) { b.at(PXS, o.shorts ? sk : pa, 0, 0, 0, 0.065, 0.065, 0.065); b.at(PB, o.shorts ? sk : pa, 0, -0.12, 0, 0.105, 0.24, 0.105); b.at(PB, o.shoe || C.brown, 0, -0.265, -0.04, 0.14, 0.08, 0.22); });
+  var upper = bake(function (b) { b.at(PS, sh, 0, -0.02, 0, 0.075, 0.075, 0.075); b.at(PB, sh, 0, -0.09, 0, 0.13, 0.18, 0.13); b.at(PB, o.longSleeve ? sh : sk, 0, -0.19, 0, 0.095, 0.1, 0.095); });
+  var fore = bake(function (b) { b.at(PXS, sk, 0, 0, 0, 0.055, 0.055, 0.055); b.at(PB, o.longSleeve ? sh : sk, 0, -0.08, 0, 0.09, 0.15, 0.09); b.at(PB, sk, 0, -0.17, 0, 0.085, 0.07, 0.085); b.at(PXS, sk, 0, -0.245, 0, 0.065, 0.07, 0.065); if (o.bangles) b.at(PC, o.bangles, 0, -0.17, 0, 0.06, 0.04, 0.06); });
+  return { body: body, head: head, thigh: thigh, shin: shin, upper: upper, fore: fore };
+}
+/* ---------- posing ----------
+   A pose is a bag of joint angles (all optional):
+   hipL/hipR  thigh swing, + = forward          kneeL/kneeR  knee bend, + = shin folds back
+   armL/armR  shoulder swing, + = forward (pi = straight up)   sprL/sprR  arm out to the side   elbL/elbR  elbow bend
+   lean (+ = forward from the hips), roll (sideways), look (head yaw), nod (head pitch, + = down)
+   bob, hop (lift), stance (feet apart), seat (true: don't plant the feet, the figure sits at y)
+   The body is lowered so the longer leg just touches the ground: bent knees crouch for free. */
+var LEG1 = 0.28, LEG2 = 0.305, ARM1 = 0.24, ARM2 = 0.25;
+var POSEK = ['hipL', 'hipR', 'kneeL', 'kneeR', 'armL', 'armR', 'sprL', 'sprR', 'elbL', 'elbR', 'lean', 'roll', 'look', 'nod', 'bob', 'hop', 'stance'];
+function legLen(h, kn, st) { return (LEG1 * Math.cos(h) + LEG2 * Math.cos(h - kn)) * Math.cos(st || 0); }
+function poseDrop(p) { return p.seat ? 0 : Math.max(legLen(p.hipL || 0, p.kneeL || 0, p.stance), legLen(p.hipR || 0, p.kneeR || 0, p.stance)) - (LEG1 + LEG2); }
+function mixPose(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  var o = {}; for (var i = 0; i < POSEK.length; i++) { var n = POSEK[i], x = a[n] || 0, y = b[n] || 0; if (n === 'sprL' || n === 'sprR') { x = a[n] === undefined ? 0.1 : x; y = b[n] === undefined ? 0.1 : y; } o[n] = x + (y - x) * k; }
+  o.seat = a.seat; return o;
+}
+// two-bone reach: point the hand at (tx, ty, tz) in the figure's own space (ground under the hips = 0)
+function reach(p, side, tx, ty, tz) {
+  var L = side < 0 ? 'L' : 'R', ln = p.lean || 0, dy = poseDrop(p) + (p.bob || 0);
+  var y = ty - dy - 0.58, z = tz, c = Math.cos(ln), sn = Math.sin(ln), yy = y * c - z * sn, zz = y * sn + z * c;
+  var rx = tx - side * 0.28, ry = yy + 0.58 - 1.12, rz = zz, d0 = Math.hypot(rx, ry, rz) || 1e-4, d = clamp(d0, 0.12, ARM1 + ARM2 - 0.004);
+  rx *= d / d0; ry *= d / d0; rz *= d / d0;
+  var e = Math.PI - Math.acos(clamp((ARM1 * ARM1 + ARM2 * ARM2 - d * d) / (2 * ARM1 * ARM2), -1, 1));
+  var hy = -(ARM1 + ARM2 * Math.cos(e)), hz = -ARM2 * Math.sin(e), sp = Math.asin(clamp(-rx / hy, -1, 1));
+  p['arm' + L] = Math.atan2(rz, ry) - Math.atan2(hz, hy * Math.cos(sp)); p['spr' + L] = sp * side; p['elb' + L] = e;
+  return p;
+}
+function kneeAt(p, side) { var h = side < 0 ? p.hipL || 0 : p.hipR || 0; return [side * 0.11, 0.58 + poseDrop(p) + (p.bob || 0) - LEG1 * Math.cos(h), -LEG1 * Math.sin(h)]; }
+function handsOnKnees(p) { var a = kneeAt(p, -1), b = kneeAt(p, 1); reach(p, -1, a[0] - 0.02, a[1] + 0.06, a[2] - 0.03); return reach(p, 1, b[0] + 0.02, b[1] + 0.06, b[2] - 0.03); }
+function footTo(p, side, down, fwd) {
+  var L = side < 0 ? 'L' : 'R', d = clamp(Math.hypot(down, fwd), 0.1, LEG1 + LEG2 - 0.003);
+  p['knee' + L] = Math.PI - Math.acos(clamp((LEG1 * LEG1 + LEG2 * LEG2 - d * d) / (2 * LEG1 * LEG2), -1, 1));
+  p['hip' + L] = Math.atan2(fwd, down) + Math.acos(clamp((LEG1 * LEG1 + d * d - LEG2 * LEG2) / (2 * LEG1 * d), -1, 1));
+  return p;
+}
+function gait(ph, run, m, p) {
+  p = p || {}; m = m === undefined ? 1 : m;
+  var A = (run ? 0.78 : 0.42) * m, sn = Math.sin(ph), cs = Math.cos(ph - 0.35);
+  p.hipL = A * sn; p.hipR = -A * sn;
+  p.kneeL = m * ((run ? 0.3 : 0.08) + (run ? 1.35 : 0.55) * Math.max(0, cs));
+  p.kneeR = m * ((run ? 0.3 : 0.08) + (run ? 1.35 : 0.55) * Math.max(0, -cs));
+  p.armL = -A * 0.95 * sn; p.armR = A * 0.95 * sn;
+  p.elbL = p.elbR = (run ? 1.35 : 0.3) * m + 0.12;
+  p.sprL = p.sprR = 0.12;
+  p.bob = m * (run ? 0.07 * Math.abs(sn) : 0.02 * Math.abs(Math.cos(ph)));
+  p.lean = (run ? 0.22 : 0.06) * m; p.roll = Math.sin(ph) * (run ? 0.05 : 0.03) * m;
+  return p;
+}
+function standPose(t, seed, p) {
+  p = p || {}; var w = Math.sin(t * 0.7 + seed * 2.1);
+  p.hipL = 0.04 + Math.max(0, w) * 0.1; p.kneeL = 0.1 + Math.max(0, w) * 0.22; p.hipR = 0.04 + Math.max(0, -w) * 0.1; p.kneeR = 0.1 + Math.max(0, -w) * 0.22;
+  p.roll = w * 0.035; p.bob = Math.sin(t * 2.4 + seed) * 0.006; p.stance = 0.07;
+  p.armL = 0.08; p.armR = 0.08; p.elbL = 0.25; p.elbR = 0.25; p.sprL = 0.1; p.sprR = 0.1;
+  return p;
+}
+// dancing to the dhol. bp: how far through the beat (0..1), bc: beat count, e: energy
+function dancePose(style, bp, bc, e) {
+  var hump = Math.sin(bp * Math.PI), sw = Math.sin((bc + bp) * HALF_PI), p = { stance: 0.08 }, up = bc & 1;
+  if (style === 0) {          // bhangra: both arms up, shoulders bouncing, a knee kicked up every beat
+    p.hipL = up ? 0.05 : 0.85 * hump * e; p.kneeL = up ? 0.15 : 1.4 * hump * e; p.hipR = up ? 0.85 * hump * e : 0.05; p.kneeR = up ? 1.4 * hump * e : 0.15;
+    p.armL = p.armR = 2.7 + hump * 0.22; p.sprL = p.sprR = 0.42; p.elbL = p.elbR = 0.4 - hump * 0.25; p.hop = hump * 0.07 * e; p.roll = sw * 0.08; p.nod = -0.15;
+  } else if (style === 1) {   // screwing in a light bulb with one hand, the other on the hip, knees pumping
+    p.hipL = p.hipR = 0.22 + hump * 0.22 * e; p.kneeL = p.kneeR = 0.45 + hump * 0.5 * e;
+    p.armR = 2.95; p.elbR = 0.3 + 0.25 * Math.sin((bc + bp) * Math.PI); p.sprR = 0.25 + 0.15 * sw;
+    p.armL = 0.25; p.elbL = 1.7; p.sprL = 0.55; p.roll = sw * 0.14; p.look = sw * 0.35; p.nod = -0.1;
+  } else {                    // claps on the beat with a hip sway
+    p.hipL = 0.1 + Math.max(0, sw) * 0.3; p.kneeL = 0.2 + Math.max(0, sw) * 0.55; p.hipR = 0.1 + Math.max(0, -sw) * 0.3; p.kneeR = 0.2 + Math.max(0, -sw) * 0.55;
+    p.roll = sw * 0.13; p.armL = p.armR = 1.3 + hump * 0.4 * e; p.elbL = p.elbR = 1.15; p.sprL = p.sprR = 0.05 + (1 - hump) * 0.4; p.hop = hump * 0.04 * e; p.nod = -0.12;
+  }
+  return p;
+}
+// ducking under a splash: arms over the head, a little jump back
+function flinch(p, k) {
+  return mixPose(p, { hipL: 0.15, hipR: -0.05, kneeL: 0.6, kneeR: 0.35, armL: 2.5, armR: 2.5, elbL: 1.9, elbR: 1.9, sprL: 0.6, sprR: 0.6, lean: -0.22, nod: 0.35, hop: 0.12 * k, stance: 0.1 }, k);
+}
+// waving up at the roof: "can't hit me!"
+function tauntPose(t2, p) {
+  var w = Math.sin(t2 * 12);
+  return mixPose(p, { hipL: 0.1, hipR: 0.1, kneeL: 0.2, kneeR: 0.2, armL: 2.85 + w * 0.3, armR: 2.85 - w * 0.3, elbL: 0.25, elbR: 0.25, sprL: 0.55, sprR: 0.55, hop: Math.abs(w) * 0.08, lean: -0.12, nod: -0.4, stance: 0.1 }, 1);
+}
+var KIDOUT = [0, 0, 0];
+// draw a figure; paint (an actor) tints the clothes and adds colour blobs where the splashes landed
+function drawKid(k, x, y, z, yaw, s, p, prop, paint, bprop) {
+  var xf = R.xf, tc = paint ? paint.tint : null; p = p || {};
+  var dy = poseDrop(p) + (p.bob || 0) + (p.hop || 0), st = p.stance || 0;
+  xf.reset().t(x, y, z).ry(yaw).s(s, s, s).t(0, dy, 0);
+  for (var sd = -1; sd <= 1; sd += 2) {
+    var L = sd < 0 ? 'L' : 'R';
+    xf.push().t(sd * 0.11, 0.58, 0).rz(sd * st).rx(p['hip' + L] || 0); R.draw(k.thigh, tc);
+    xf.t(0, -LEG1, 0).rx(-(p['knee' + L] || 0)); R.draw(k.shin, tc); xf.pop();
+  }
+  xf.push().t(0, 0.58, 0).rx(-(p.lean || 0)).rz(p.roll || 0).t(0, -0.58, 0); R.draw(k.body, tc);
+  if (bprop) R.draw(bprop);
+  if (paint) drawBlobs(paint.spl, 0);
+  for (sd = -1; sd <= 1; sd += 2) {
+    L = sd < 0 ? 'L' : 'R'; var spr = p['spr' + L]; if (spr === undefined) spr = 0.1;
+    xf.push().t(sd * 0.28, 1.12, 0).rx(p['arm' + L] || 0).rz(sd * spr); R.draw(k.upper, tc);
+    xf.t(0, -ARM1, 0).rx(p['elb' + L] || 0); R.draw(k.fore, tc);
+    if (sd > 0 && prop) { xf.t(0, -ARM2, 0); R.draw(prop); var m = xf.m; KIDOUT[0] = m[12]; KIDOUT[1] = m[13]; KIDOUT[2] = m[14]; }
+    xf.pop();
+  }
+  xf.push().t(0, 1.18, 0).ry(p.look || 0).rx(-(p.nod || 0)); R.draw(k.head, tc); if (paint) drawBlobs(paint.spl, 1); xf.pop();
+  xf.pop();
+}
+function drawBlobs(L, part) {
+  var xf = R.xf;
+  for (var i = 0; i < L.length; i++) { var b = L[i]; if (b.p !== part) continue; xf.push().t(b.x, b.y, b.z).s(b.r, b.r * (b.fy || 1), b.r * (b.fz || 1)); R.draw(BALL, b.col); xf.pop(); }
+}
+
+/* ---------- the cast ---------- */
+var WSH = C.white;
+var KTINKU = kid({ shirt: WSH, pants: hex3('#3a5f9a'), shoe: hex3('#e85a3c'), cheeks: PAINT[2] });
+var KGUDIYA = kid({ shirt: WSH, pants: hex3('#ff8fb1'), pigtails: true, shoe: hex3('#d2553a'), kurta: true, bangles: PAINT[0], cheeks: PAINT[1] });
+var KGOLU = kid({ shirt: WSH, pants: hex3('#b59a6a'), belly: true, shorts: true, cap: hex3('#ffd23d'), cheeks: PAINT[0], cheeks2: PAINT[3] });
+var KRAJU = kid({ shirt: WSH, pants: WSH, kurta: true, band: hex3('#ff7a2e'), longSleeve: true, skin: C.skin2, tache: true });
+var KSHARMA = kid({ shirt: WSH, pants: WSH, kurta: true, belly: true, bald: true, hair: hex3('#8a8580'), specs: C.ink, tache: true, tacheCol: hex3('#6a6560'), longSleeve: true, shoe: hex3('#5a3a22') });
+var KDADI = kid({ shirt: WSH, pants: WSH, saree: WSH, border: hex3('#9b7fd0'), bun: true, hair: hex3('#e8e4de'), specs: hex3('#a07a3a'), skin: C.skin2, longSleeve: true, bangles: hex3('#d8b04a') });
+var KMUMMY = kid({ shirt: hex3('#ffd23d'), pants: hex3('#ffd23d'), saree: hex3('#ffd23d'), border: hex3('#d2343a'), bun: true, bindi: true, bangles: hex3('#d2343a') });
+var KBABLU = kid({ shirt: WSH, pants: hex3('#2f9a5a'), shorts: true, cap: hex3('#2fd27a'), capBack: true, skin: C.skin2 });
+var KPAPPU = kid({ shirt: WSH, pants: hex3('#e8742e'), shorts: true, cap: hex3('#ff7a2e'), capBack: true });
+var KDOODH = kid({ shirt: WSH, pants: WSH, kurta: true, pagdi: hex3('#ff9a1f'), tache: true, skin: C.skin2, longSleeve: true });
+var KPINKY = kid({ shirt: WSH, pants: WSH, kurta: true, dupatta: hex3('#ff6fa5'), longHair: true, shades: hex3('#2a2030'), skin: C.skin3, bangles: PAINT[5] });
+var KAUNTY = kid({ shirt: hex3('#a45cff'), pants: hex3('#a45cff'), saree: hex3('#a45cff'), border: hex3('#ffd23d'), bun: true, bindi: true, specs: C.ink });
+
+/* ---------- props ---------- */
+var DHOL = bake(function (b) {   // the dhol hangs across the drummer's belly (body space)
+  b.at(PC, hex3('#c0392b'), 0, 0.82, -0.32, 0.21, 0.56, 0.21, 0, 0, HALF_PI);
+  b.at(PC, C.cream, -0.29, 0.82, -0.32, 0.215, 0.03, 0.215, 0, 0, HALF_PI); b.at(PC, C.cream, 0.29, 0.82, -0.32, 0.215, 0.03, 0.215, 0, 0, HALF_PI);
+  for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; b.at(PB, C.marigold2, 0, 0.82 + Math.sin(a) * 0.21, -0.32 + Math.cos(a) * 0.21, 0.55, 0.02, 0.02, 0, a); }
+  b.at(PB, hex3('#ff7a2e'), 0.1, 1.0, -0.05, 0.05, 0.5, 0.3, 0, 0.9, -0.35);
+});
+var STICK = bake(function (b) { b.at(PC, C.wood, 0, -0.12, 0, 0.022, 0.32, 0.022); b.at(PXS, C.wood, 0, -0.28, 0, 0.035, 0.035, 0.035); });
+var CANE = bake(function (b) { b.at(PC, C.wood2, 0, -0.38, 0, 0.022, 0.86, 0.022); b.at(PC, C.wood2, 0.05, 0.05, 0, 0.02, 0.12, 0.02, 0, 0, 1.2); });
+var PICH = bake(function (b) {   // a pichkari: the water gun, pointing on along the forearm
+  b.at(PC, hex3('#2fd27a'), 0, -0.14, 0, 0.055, 0.34, 0.055); b.at(PC, hex3('#ffd23d'), 0, -0.34, 0, 0.022, 0.12, 0.022); b.at(PB, hex3('#ff3d8b'), 0, 0.03, 0.05, 0.05, 0.1, 0.07);
+});
+var PHONE = bake(function (b) { b.at(PB, hex3('#2a2030'), 0, -0.04, -0.03, 0.08, 0.15, 0.015); b.at(PB, hex3('#9be8ff'), 0, -0.04, -0.04, 0.065, 0.13, 0.01); });
+var FAN = bake(function (b) { b.at(PC, C.wood, 0, -0.06, 0, 0.012, 0.14, 0.012); b.at(PC, hex3('#e8c06a'), 0, -0.22, 0, 0.13, 0.015, 0.13, 0, HALF_PI); });
+var PLATE = bake(function (b) {   // gujiya on a steel plate, held in front (body space)
+  b.at(PC, C.steel, 0, 0.98, -0.36, 0.24, 0.02, 0.24);
+  [[-0.1, -0.08], [0.08, -0.1], [0.12, 0.06], [-0.06, 0.1], [0, -0.01]].forEach(function (g, i) { b.at(PS, hex3('#e0a04a'), g[0], 1.01 + (i === 4 ? 0.03 : 0), -0.36 + g[1], 0.08, 0.035, 0.045, i * 1.3); });
+});
+var DOG = bake(function (b) {   // Kalu, the courtyard dog; front is -z
+  var c = hex3('#7a4a2c'), d = hex3('#4a2c1a'), w = hex3('#f0dcc0');
+  b.at(PB, c, 0, 0.32, 0, 0.36, 0.3, 0.8); b.at(PB, c, 0, 0.5, -0.48, 0.3, 0.28, 0.3); b.at(PB, w, 0, 0.44, -0.66, 0.16, 0.13, 0.12);
+  b.at(PB, C.ink, 0, 0.47, -0.73, 0.06, 0.05, 0.03); b.at(PB, d, -0.12, 0.66, -0.46, 0.08, 0.14, 0.05, 0, 0, 0.3); b.at(PB, d, 0.12, 0.66, -0.46, 0.08, 0.14, 0.05, 0, 0, -0.3);
+  b.at(PB, w, -0.08, 0.55, -0.635, 0.045, 0.045, 0.02); b.at(PB, w, 0.08, 0.55, -0.635, 0.045, 0.045, 0.02);
+  b.at(PB, C.ink, -0.08, 0.55, -0.64, 0.025, 0.025, 0.02); b.at(PB, C.ink, 0.08, 0.55, -0.64, 0.025, 0.025, 0.02);
+  b.at(PB, hex3('#d2343a'), 0, 0.42, -0.4, 0.31, 0.05, 0.08);
+  [[-0.12, -0.3], [0.12, -0.3], [-0.12, 0.3], [0.12, 0.3]].forEach(function (l) { b.at(PB, c, l[0], 0.1, l[1], 0.09, 0.22, 0.09); });
+  b.at(PB, d, 0, 0.48, 0.45, 0.06, 0.06, 0.3, 0, -0.6);
+});
+var CYCLE = bake(function (b) {   // the doodhwala's cycle with two milk cans; front is -z
+  var fr = hex3('#2a2a30'), can = hex3('#dfe4ea');
+  [-0.56, 0.56].forEach(function (z) { b.x.push().t(0, 0.34, z).rz(HALF_PI).s(0.33, 0.33, 0.33); b.put(PTOR, C.ink); b.x.pop(); b.at(PC, C.steel, 0, 0.34, z, 0.04, 0.08, 0.04, 0, 0, HALF_PI); });
+  b.at(PB, fr, 0, 0.55, -0.05, 0.05, 0.05, 0.85, 0, -0.25); b.at(PB, fr, 0, 0.62, 0.08, 0.05, 0.55, 0.05, 0, 0.2);
+  b.at(PB, fr, 0, 0.5, -0.5, 0.05, 0.4, 0.05, 0, -0.3); b.at(PB, fr, 0, 0.95, -0.42, 0.62, 0.04, 0.04);
+  b.at(PB, C.ink, 0, 0.9, 0.12, 0.16, 0.05, 0.24); b.at(PB, fr, 0, 0.7, 0.45, 0.42, 0.04, 0.32);
+  [-0.26, 0.26].forEach(function (x) { b.at(PC, can, x, 0.52, 0.46, 0.13, 0.4, 0.13); b.at(PC, can, x, 0.76, 0.46, 0.07, 0.1, 0.07); b.at(PC, hex3('#a8b0ba'), x, 0.82, 0.46, 0.09, 0.03, 0.09); });
+  b.at(PC, hex3('#ffd23d'), 0.22, 0.99, -0.42, 0.04, 0.03, 0.04);
+});
+var BALLOON = bake(function (b) { b.at(PS, WHITE, 0, 0, 0, 1, 1.12, 1); b.at(PS, WHITE, 0, -1.08, 0, 0.18, 0.16, 0.18); b.at(PS, [1.4, 1.4, 1.4], -0.38, 0.42, -0.62, 0.22, 0.22, 0.12); });
+var BUCKET = bake(function (b) {
+  b.at(PCONE, hex3('#3d9bff'), 0, 0.25, 0, 0.32, 0.5, 0.32, 0, Math.PI); b.at(PC, hex3('#2f7ad0'), 0, 0.5, 0, 0.34, 0.04, 0.34);
+  b.x.push().t(0, 0.62, 0).rz(HALF_PI).s(0.34, 0.34, 0.34); b.put(PTOR, C.steel); b.x.pop();
+  for (var i = 0; i < 9; i++) { var a = i * 2.4, r = i ? 0.17 : 0; b.at(PS, PAINT[i % 6], Math.cos(a) * r, 0.52 + (i % 3) * 0.04, Math.sin(a) * r, 0.12, 0.13, 0.12); }
+});
+var POT = bake(function (b) { b.at(PCONE, hex3('#c0603a'), 0, 0.2, 0, 0.22, 0.4, 0.22, 0, Math.PI); [[0, 0.55, 0, 0.22], [-0.12, 0.45, 0.05, 0.16], [0.12, 0.48, -0.04, 0.17]].forEach(function (l) { b.at(PS, C.leaf, l[0], l[1], l[2], l[3], l[3], l[3]); }); b.at(PS, C.marigold, 0.05, 0.7, -0.05, 0.06, 0.06, 0.06); });
+// splash marks: a blob with drops thrown around it (white; tinted when drawn)
+var SPLATM = [0, 1, 2].map(function (v) {
+  var g = new Geo(), rr = Math.random, m = new XF();
+  function disc(x, z, sx, sz, a) { m.reset().t(x, 0, z).ry(a || 0).s(sx, 1, sz); g.add(gDisc(14), m.m, WHITE); }
+  disc(0, 0, 1, 0.92, v);
+  for (var i = 0; i < 5; i++) { var a = (i + rr() * 0.5) / 5 * Math.PI * 2, r = 0.55 + rr() * 0.35; disc(Math.cos(a) * r, Math.sin(a) * r, 0.35 + rr() * 0.2, 0.3 + rr() * 0.2); }
+  for (i = 0; i < 9; i++) { a = rr() * Math.PI * 2; r = 1.15 + rr() * 0.6; disc(Math.cos(a) * r, Math.sin(a) * r, 0.06 + rr() * 0.12, 0.06 + rr() * 0.12); }
+  for (i = 0; i < 3; i++) { a = rr() * Math.PI * 2; disc(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0.5, 0.1, -a); }
+  return R.mesh(g);
+});
+var FLAG = bake(function (b) { b.x.push().t(0, -0.16, 0).rz(Math.PI).s(0.2, 0.32, 0.02).ry(HALF_PI); b.put(PTRI, WHITE); b.x.pop(); });
+var KITE = bake(function (b) { b.at(PB, hex3('#ff3d8b'), 0, 0, 0, 0.9, 0.9, 0.03, 0, 0, Math.PI / 4); b.at(PB, hex3('#ffd23d'), 0, 0, -0.02, 0.45, 0.45, 0.03, 0, 0, Math.PI / 4); });
+var SHEETM = bake(function (b) { b.at(PB, WHITE, 0, -0.65, 0, 0.8, 1.3, 0.025); b.at(PB, hex3('#7fb6ea'), 0, -1.24, 0.004, 0.8, 0.08, 0.025); b.at(PB, hex3('#7fb6ea'), 0, -0.08, 0.004, 0.8, 0.05, 0.025); b.at(PB, hex3('#ff8fb1'), -0.3, 0.0, 0, 0.06, 0.06, 0.06); b.at(PB, hex3('#3d9bff'), 0.3, 0.0, 0, 0.06, 0.06, 0.06); });
+
+/* ---------- the courtyard ---------- */
+var HOUSES = [
+  { side: -1, z0: ZN, z1: -3.0, h: 7.4, col: '#f4a6b8' },
+  { side: -1, z0: -3.0, z1: -8.4, h: 6.2, col: '#7fd1c7', door: -5.6 },
+  { side: -1, z0: -8.4, z1: ZB, h: 6.9, col: '#f7d070', door: -10.8 },
+  { side: 1, z0: ZN, z1: -3.4, h: 6.9, col: '#9fdcb0', door: -1.6 },
+  { side: 1, z0: -5.0, z1: -9.6, h: 6.3, col: '#f8b98a' },
+  { side: 1, z0: -9.6, z1: ZB, h: 7.1, col: '#c6b2ec', door: -11.4, balc: -11.2 }];
+function roofAt(side, z) { for (var i = 0; i < HOUSES.length; i++) { var hs = HOUSES[i]; if (hs.side === side && z <= hs.z0 && z >= hs.z1) return hs.h; } return 0; }
+var FLAGS = [];   // bunting: [x, y, z, colour]
+var SCENE = bake(function (b) {
+  // floor: big cream and terracotta tiles, a darker lane behind the gate and in the alley
+  b.at(PB, C.lane, 0, -0.06, -8, 30, 0.1, 40);
+  for (var ix = 0; ix < 8; ix++) for (var iz = 0; iz < 13; iz++) {
+    var x = -XW + 0.55 + ix * 1.1, z = ZN - 0.55 - iz * 1.1;
+    if (z < ZB) continue;
+    b.at(PB, (ix + iz) & 1 ? C.tile2 : C.tile, x, -0.04, z, 1.07, 0.1, 1.07);
+  }
+  b.at(PB, hex3('#b8a48f'), 0, -0.03, ZB - 0.25, 2.8, 0.1, 0.5);
+  // houses on both sides
+  HOUSES.forEach(function (hs) {
+    var sd = hs.side, fx = sd * XW, zc = (hs.z0 + hs.z1) / 2, wz = hs.z0 - hs.z1, col = hex3(hs.col), dk = mix3(col, C.ink, 0.25);
+    b.at(PB, col, sd * (XW + 2), hs.h / 2, zc, 4, hs.h, wz);
+    b.at(PB, dk, fx - sd * 0.03, 0.2, zc, 0.12, 0.4, wz);
+    b.at(PB, C.trim, fx - sd * 0.07, 3.0, zc, 0.18, 0.16, wz);
+    b.at(PB, C.trim, fx - sd * 0.04, hs.h + 0.25, zc, 0.24, 0.5, wz);
+    // windows on both floors
+    for (var fl = 0; fl < 2; fl++) {
+      var wy = fl ? 4.55 : 1.65; if (wy + 0.8 > hs.h) continue;
+      for (var wzz = hs.z0 - 1.3; wzz > hs.z1 + 0.6; wzz -= 2.4) {
+        if (!fl && hs.door !== undefined && Math.abs(wzz - hs.door) < 1.2) continue;
+        if (fl === 0 && hs.balc !== undefined && Math.abs(wzz - hs.balc) < 1.4) continue;
+        if (fl === 1 && hs.balc !== undefined && Math.abs(wzz - hs.balc) < 1.4) continue;
+        b.at(PB, C.frame, fx - sd * 0.02, wy, wzz, 0.06, 1.25, 1.05);
+        b.at(PB, C.glass, fx - sd * 0.05, wy, wzz, 0.04, 1.05, 0.85);
+        b.at(PB, C.frame, fx - sd * 0.06, wy, wzz, 0.04, 1.05, 0.05);
+        b.at(PB, dk, fx - sd * 0.06, wy + 0.18, wzz - 0.62, 0.05, 1.0, 0.36); b.at(PB, dk, fx - sd * 0.06, wy + 0.18, wzz + 0.62, 0.05, 1.0, 0.36);
+        b.at(PB, C.grey, fx - sd * 0.25, wy + 0.72, wzz, 0.5, 0.07, 1.3);
+        if ((wzz * 7 | 0) & 1) b.at(PB, hex3('#c0603a'), fx - sd * 0.2, wy - 0.62, wzz, 0.3, 0.2, 0.8);
+      }
+    }
+    if (hs.door !== undefined) {
+      b.at(PB, C.trim, fx - sd * 0.02, 1.15, hs.door, 0.06, 2.4, 1.3); b.at(PB, C.wood, fx - sd * 0.05, 1.05, hs.door, 0.06, 2.1, 1.05);
+      b.at(PB, C.wood2, fx - sd * 0.07, 1.05, hs.door, 0.03, 2.1, 0.04); b.at(PB, C.grey, fx - sd * 0.25, 0.06, hs.door, 0.5, 0.12, 1.3);
+      for (var m = 0; m < 9; m++) { var mz = hs.door - 0.6 + m * 0.15; b.at(PXS, m & 1 ? C.marigold : C.marigold2, fx - sd * 0.1, 2.3 - Math.sin(m / 8 * Math.PI) * 0.18, mz, 0.06, 0.06, 0.06); }
+      b.at(PB, hex3('#2fa04a'), fx - sd * 0.1, 2.42, hs.door, 0.04, 0.04, 1.3);
+    }
+    if (hs.balc !== undefined) {   // Verma aunty's balcony
+      var bz = hs.balc, BD = 1.4, bx = fx - sd * BD / 2, rx = fx - sd * (BD - 0.03);
+      b.at(PB, C.grey, bx, 2.94, bz, BD, 0.12, 2.3);
+      b.at(PB, C.wood, fx - sd * 0.02, 4.0, bz, 0.06, 2.0, 0.95);
+      b.at(PB, C.trim, rx, 3.86, bz, 0.06, 0.06, 2.3); b.at(PB, C.trim, bx, 3.86, bz + 1.12, BD, 0.06, 0.06); b.at(PB, C.trim, bx, 3.86, bz - 1.12, BD, 0.06, 0.06);
+      for (var r2 = -1.05; r2 <= 1.06; r2 += 0.21) b.at(PB, C.trim, rx, 3.42, bz + r2, 0.035, 0.85, 0.035);
+      b.at(PB, hex3('#ffd23d'), rx, 3.55, bz, 0.04, 0.5, 2.1);
+      for (var r3 = 0; r3 < 6; r3++) b.at(PXS, PAINT[r3], rx - sd * 0.02, 3.92, bz - 0.9 + r3 * 0.36, 0.09, 0.09, 0.09);   // little pots of colour on the rail
+    }
+    // a water tank and a dish on the roof
+    b.at(PC, C.tank, sd * (XW + 1.6), hs.h + 0.6, zc, 0.55, 1.0, 0.55); b.at(PC, C.tank, sd * (XW + 1.6), hs.h + 1.15, zc, 0.2, 0.12, 0.2);
+  });
+  // the alley on the right, and the lane behind the gate
+  b.at(PB, hex3('#e3c8a8'), XW + 4.2, 3.2, -4.2, 0.3, 6.4, 1.8);
+  b.at(PB, hex3('#9ec3e6'), -(XW + GATE) / 2, BACKH / 2, ZB - 2, XW - GATE, BACKH, 4);
+  b.at(PB, hex3('#f29a8a'), (XW + GATE) / 2, BACKH / 2, ZB - 2, XW - GATE, BACKH, 4);
+  [-1, 1].forEach(function (sd) {
+    var cx = sd * (XW + GATE) / 2, col = mix3(hex3(sd < 0 ? '#9ec3e6' : '#f29a8a'), C.ink, 0.25);
+    b.at(PB, C.trim, cx, BACKH + 0.2, ZB + 0.02, XW - GATE + 0.1, 0.4, 0.2);
+    b.at(PB, col, cx, 0.2, ZB + 0.03, XW - GATE, 0.4, 0.1);
+    [-0.85, 0.85].forEach(function (o) { var wx = cx + o; b.at(PB, C.frame, wx, 2.0, ZB + 0.03, 0.95, 1.2, 0.06); b.at(PB, C.glass, wx, 2.0, ZB + 0.06, 0.78, 1.0, 0.04); b.at(PB, C.grey, wx, 2.72, ZB + 0.25, 1.2, 0.07, 0.5); });
+    b.at(PB, C.trim, sd * GATE, (GATEH + 0.7) / 2, ZB + 0.05, 0.4, GATEH + 0.7, 0.45);
+    b.at(PXS, C.marigold, sd * GATE, GATEH + 0.85, ZB + 0.05, 0.2, 0.2, 0.2);
+  });
+  b.at(PB, hex3('#e8742e'), 0, GATEH + 0.45, ZB + 0.05, GATE * 2 + 0.4, 0.5, 0.4);
+  for (var g2 = 0; g2 < 21; g2++) { var gx = -GATE + 0.1 + g2 * (GATE * 2 - 0.2) / 20; b.at(PXS, g2 & 1 ? C.marigold : C.marigold2, gx, GATEH - 0.05 - Math.sin(g2 / 20 * Math.PI) * 0.45, ZB + 0.22, 0.09, 0.09, 0.09); }
+  for (g2 = 0; g2 < 5; g2++) b.at(PB, g2 & 1 ? C.marigold2 : C.marigold, -GATE + 0.4 + g2 * 0.55, GATEH - 0.4, ZB + 0.24, 0.05, 0.7, 0.05);
+  // the row across the lane, with the bello sign
+  b.at(PB, hex3('#f6c4a0'), 0, 3.4, LANE - 2, 18, 6.8, 4);
+  for (var fw = -5; fw <= 5; fw += 2.5) { b.at(PB, C.frame, fw, 1.9, LANE + 0.03, 1.0, 1.3, 0.06); b.at(PB, C.glass, fw, 1.9, LANE + 0.06, 0.8, 1.1, 0.04); }
+  b.at(PB, hex3('#4a2a30'), 0, 5.2, LANE + 0.04, 3.7, 1.9, 0.08);
+  wordAt(b, 'bello', 0, 5.2, LANE + 0.12, 0.2, C.lit);
+  // clothesline poles (the sheets hang from the line), Dadi's charpai, a tulsi planter, the colour drum
+  [-0.4, 2.3].forEach(function (x) { b.at(PC, C.steel, x, 1.3, -2.4, 0.04, 2.6, 0.04); });
+  b.at(PB, C.ink, 0.95, 2.5, -2.4, 2.7, 0.015, 0.015);
+  var cx2 = -2.75, cz2 = -4.1;
+  [[-0.42, -0.88], [0.42, -0.88], [-0.42, 0.88], [0.42, 0.88]].forEach(function (l) { b.at(PB, C.wood, cx2 + l[0], 0.22, cz2 + l[1], 0.08, 0.44, 0.08); });
+  b.at(PB, C.wood, cx2 - 0.44, 0.42, cz2, 0.07, 0.08, 1.85); b.at(PB, C.wood, cx2 + 0.44, 0.42, cz2, 0.07, 0.08, 1.85);
+  b.at(PB, hex3('#ecdcb8'), cx2, 0.44, cz2, 0.82, 0.04, 1.8);
+  for (var w2 = -0.8; w2 <= 0.81; w2 += 0.2) b.at(PB, hex3('#c9b48a'), cx2, 0.465, cz2 + w2, 0.8, 0.01, 0.025);
+  b.at(PB, hex3('#e85a8a'), cx2, 0.52, cz2 + 0.65, 0.6, 0.1, 0.35);
+  b.at(PB, C.cream, -3.75, 0.35, -7.0, 0.65, 0.7, 0.65); b.at(PB, C.red, -3.75, 0.73, -7.0, 0.7, 0.08, 0.7); b.at(PS, C.leaf, -3.75, 0.98, -7.0, 0.26, 0.3, 0.26);
+  b.at(PC, hex3('#3d7ad0'), 3.5, 0.45, -11.6, 0.5, 0.9, 0.5); b.at(PC, hex3('#ff3d8b'), 3.5, 0.89, -11.6, 0.46, 0.02, 0.46);
+  // a stool with a thali of gulal heaps
+  b.at(PB, C.wood, -1.9, 0.25, -10.6, 0.6, 0.5, 0.6); b.at(PC, C.steel, -1.9, 0.52, -10.6, 0.36, 0.03, 0.36);
+  PAINT.forEach(function (c, i) { var a = i / 6 * Math.PI * 2; b.at(PS, c, -1.9 + Math.cos(a) * 0.2, 0.55, -10.6 + Math.sin(a) * 0.2, 0.09, 0.06, 0.09); });
+  // a neem tree in the corner
+  b.at(PC, C.wood2, -3.6, 1.6, -11.9, 0.2, 3.2, 0.2);
+  [[-3.6, 4.0, -11.9, 1.3], [-2.9, 3.6, -11.4, 0.95], [-4.1, 3.5, -11.2, 0.9], [-3.2, 4.6, -12.3, 1.0], [-4.0, 4.4, -12.6, 0.9]].forEach(function (l, i) { b.at(PSL, i & 1 ? C.green2 : C.leaf, l[0], l[1], l[2], l[3], l[3] * 0.85, l[3]); });
+  // bunting strung across the courtyard
+  [-3.9, -9.0].forEach(function (z, j) {
+    var y0 = 5.7, sg = 0.7, n = 18;
+    for (var i = 0; i <= n; i++) {
+      var a = i / n, x = -XW + a * 2 * XW, y = y0 - sg * 4 * a * (1 - a);
+      if (i < n) { var a2 = (i + 1) / n, x2 = -XW + a2 * 2 * XW, y2 = y0 - sg * 4 * a2 * (1 - a2), dx = x2 - x, dy = y2 - y; b.x.push().t((x + x2) / 2, (y + y2) / 2, z).rz(Math.atan2(dy, dx)).s(Math.hypot(dx, dy), 0.02, 0.02); b.put(PB, C.ink); b.x.pop(); }
+      if (i > 0 && i < n) FLAGS.push([x, y, z, (i + j * 3) % 6]);
+    }
+  });
+});
+var SHEETS = [];   // three white bedsheets on the clothesline: Verma aunty's
+var SKY = (function () {
+  var g = gSphere(16, 10, true), top = hex3('#7fb6ea'), mid = hex3('#ffc4dc'), low = hex3('#ffe2c8');
+  for (var i = 0; i < g.a.length; i += 9) {
+    var y = g.a[i + 1], c = y < 0.02 ? FOG : y < 0.18 ? mix3(low, mid, (y - 0.02) / 0.16) : mix3(mid, top, Math.min(1, (y - 0.18) / 0.6));
+    g.a[i + 6] = c[0]; g.a[i + 7] = c[1]; g.a[i + 8] = c[2];
+  }
+  return R.mesh(g);
+})();
+var PARAPET = bake(function (b) {   // the edge of your own roof, in the foreground
+  b.at(PB, hex3('#f4e2cc'), 0, -0.3, 0.25, 14, 0.6, 0.5); b.at(PB, hex3('#e85a8a'), 0, -0.02, 0.0, 14, 0.06, 0.04);
+  for (var x = -6.6; x <= 6.6; x += 0.55) b.at(PB, hex3('#e8cfb4'), x, 0.005, 0.25, 0.02, 0.01, 0.5);
+});
+
+/* ---------- sound (generated, off by default) ---------- */
+var Snd = {
+  on: false, ac: null, m: null, nb: null,
+  init: function () {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      var ac = new AC(); this.ac = ac; this.m = ac.createGain(); this.m.gain.value = 0.45; this.m.connect(ac.destination);
+      var len = (ac.sampleRate * 0.6) | 0, nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.nb = nb;
+    } catch (e) { this.ac = null; }
+  },
+  toggle: function () {
+    this.on = !this.on;
+    if (this.on) { if (!this.ac) this.init(); if (this.ac && this.ac.state === 'suspended') this.ac.resume(); }
+    return this.on && !!this.ac;
+  },
+  note: function (freq, dur, o) {
+    if (!this.on || !this.ac) return; o = o || {};
+    var ac = this.ac, t = ac.currentTime + (o.when || 0), osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(freq, t);
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * o.slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(this.m); osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noise: function (dur, freq, vol, q, when, to) {
+    if (!this.on || !this.ac) return;
+    var ac = this.ac, t = ac.currentTime + (when || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = this.nb; f.type = 'bandpass'; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+    if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.m); s.start(t); s.stop(t + dur + 0.02);
+  },
+  throwIt: function (big) { this.noise(0.18, 700, 0.08, 0.8, 0, 2200); this.note(big ? 420 : 640, 0.1, { type: 'triangle', vol: 0.05, slide: 1.7 }); },
+  splash: function (big) {
+    this.noise(big ? 0.55 : 0.3, 1300, big ? 0.34 : 0.24, 0.6); this.noise(0.12, 3600, 0.12, 1.5, 0.02); this.note(big ? 100 : 150, 0.2, { vol: 0.2, slide: 0.45 });
+    for (var i = 0; i < (big ? 9 : 4); i++) this.note(1300 + Math.random() * 1900, 0.05, { vol: 0.035, when: 0.06 + Math.random() * 0.3, slide: 1.5 });
+  },
+  squeal: function (hi) { var f = hi ? 820 : 560; this.note(f, 0.16, { type: 'triangle', vol: 0.06, slide: 1.7 }); this.note(f * 1.6, 0.14, { type: 'triangle', vol: 0.045, slide: 0.75, when: 0.13 }); },
+  oops: function () { this.note(330, 0.18, { type: 'triangle', vol: 0.1 }); this.note(233, 0.34, { type: 'triangle', vol: 0.1, when: 0.16, slide: 0.85 }); },
+  ding: function (n) { var f = 660 * Math.pow(2, Math.min(n, 14) / 12); this.note(f, 0.12, { type: 'triangle', vol: 0.07 }); this.note(f * 1.5, 0.12, { vol: 0.04, when: 0.06 }); },
+  mega: function () { var s = this; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { s.note(f, 0.32, { type: 'triangle', vol: 0.08, when: i * 0.05 }); }); },
+  squirt: function () { this.noise(0.5, 2400, 0.1, 0.9, 0, 4200); },
+  splat: function () { this.noise(0.22, 600, 0.28, 0.7); this.note(110, 0.22, { vol: 0.2, slide: 0.5 }); },
+  whee: function () { this.note(420, 0.9, { vol: 0.035, slide: 2.4 }); },
+  dodge: function () { this.note(380, 0.22, { vol: 0.06, slide: 2.1 }); this.noise(0.12, 1800, 0.05, 1); },
+  puff: function () { this.noise(0.35, 900, 0.04, 0.6); },
+  tick: function () { this.note(1250, 0.05, { type: 'square', vol: 0.035 }); },
+  woof: function () { this.note(300, 0.09, { type: 'sawtooth', vol: 0.05, slide: 0.55 }); this.note(280, 0.1, { type: 'sawtooth', vol: 0.05, slide: 0.55, when: 0.16 }); },
+  bell: function () { var s = this; [0, 0.16].forEach(function (w) { s.note(2350, 0.35, { type: 'triangle', vol: 0.05, when: w }); s.note(3530, 0.22, { vol: 0.02, when: w }); }); },
+  cheer: function () { var s = this; [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { s.note(f, 0.25, { type: 'triangle', vol: 0.09, when: i * 0.07 }); }); },
+  over: function () { var s = this; [523.25, 659.25, 587.3, 783.99].forEach(function (f, i) { s.note(f, 0.4, { type: 'triangle', vol: 0.1, when: i * 0.15 }); }); },
+  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); }
+};
+
+/* ---------- dialogue ----------
+   Every moment has a list of [clip id, line], and who says it (WHO). The line shows in a
+   speech bubble by that character. Recorded clips go in voice/<clip id>.mp3 next to this
+   file; set VOICE_ON once they're in. Moments and cast: docs/holi-splash-dialogues.md */
+var VOICE_ON = false, VOICE_DIR = 'voice/';
+var LINES = {
+  start: [['hs_start_01', 'Holi hai! Rang barsao!'], ['hs_start_02', 'Bura na mano, Holi hai! Shuru karo!'], ['hs_start_03', 'Chhat waale, dikhao apna nishana!']],
+  tinkuHit: [['hs_tinkuHit_01', 'Arre! Pura neela kar diya!'], ['hs_tinkuHit_02', 'Thanda paani! Brrr!'], ['hs_tinkuHit_03', 'Ruk ja, neeche aa tu!']],
+  gudiyaHit: [['hs_gudiyaHit_01', 'Meri choti gulabi ho gayi!'], ['hs_gudiyaHit_02', 'Hihi! Ek aur maaro!'], ['hs_gudiyaHit_03', 'Mummy! Dekho na!']],
+  goluHit: [['hs_goluHit_01', 'Main toh pehle se rangeen hoon!'], ['hs_goluHit_02', 'Meri topi! Meri pyaari topi!'], ['hs_goluHit_03', 'Oye! Seedha pet pe!']],
+  rajuHit: [['hs_rajuHit_01', 'Dhol pe nahi yaar!'], ['hs_rajuHit_02', 'Rang daalo, par taal mat todo!']],
+  miss: [['hs_miss_01', 'Nishana kahan hai, bhai?'], ['hs_miss_02', 'Itna bada aangan, phir bhi chook gaya!'], ['hs_miss_03', 'Haha! Nahi laga!']],
+  idle: [['hs_idle_01', 'Upar se sirf dekhega kya? Phek!'], ['hs_idle_02', 'Darr gaya kya? Maar na!']],
+  combo: [['hs_combo_01', 'Ek ke baad ek! Koi nahi bachega!'], ['hs_combo_02', 'Nishana ekdum pakka!'], ['hs_combo_03', 'Aaj toh main hi Holi ka raja hoon!']],
+  megaReady: [['hs_megaReady_01', 'Rainbow balloon ready! Ab dekho!'], ['hs_megaReady_02', 'Sabse bada gubbara aa gaya!']],
+  mega: [['hs_mega_01', 'Rainbow bomb! Sab rangeen!'], ['hs_mega_02', 'Yeh hui na Holi!']],
+  squirted: [['hs_squirted_01', 'Chhee! Seedha muh pe!'], ['hs_squirted_02', 'Kuch dikh nahi raha!']],
+  saved: [['hs_saved_01', 'Pehle main! Haha!'], ['hs_saved_02', 'Pichkari neeche, bhai!']],
+  dadiHit: [['hs_dadiHit_01', 'Arre! Dadi ko bhi nahi chhoda?'], ['hs_dadiHit_02', 'Badmaash! Ruk, abhi batati hoon!'], ['hs_dadiHit_03', 'Hai Ram! Meri saari!']],
+  dadiBless: [['hs_dadiBless_01', 'Jeete raho beta! Dadi ko bachaya!'], ['hs_dadiBless_02', 'Shabaash! Lo, gujiya khao.']],
+  dadiDance: [['hs_dadiDance_01', 'Hato hato, Dadi bhi naachegi!'], ['hs_dadiDance_02', 'Mere zamaane mein hum bhi naachte the!']],
+  dogHit: [['hs_dogHit_01', 'Kalu ko nahi! Jaanwaron pe rang nahi!'], ['hs_dogHit_02', 'Bechara Kalu! Animals ko rang mat lagao!']],
+  zoomies: [['hs_zoomies_01', 'Kalu ko zoomies aa gaye!'], ['hs_zoomies_02', 'Dhyan se, Kalu bhaag raha hai!']],
+  sharma: [['hs_sharma_01', 'Khabardaar! Bilkul naya safed kurta hai!'], ['hs_sharma_02', 'Main toh bas doodh lene jaa raha hoon. Door raho!']],
+  sharmaDodge: [['hs_sharmaDodge_01', 'Ha! Itna aasaan nahi!'], ['hs_sharmaDodge_02', 'Bach gaya!']],
+  sharmaHit: [['hs_sharmaHit_01', 'Mera kurta! Mera safed kurta!'], ['hs_sharmaHit_02', 'Kaun hai upar? Abhi aata hoon!']],
+  sharmaJoin: [['hs_sharmaJoin_01', 'Achha theek hai... Holi hai!'], ['hs_sharmaJoin_02', 'Ab rang laga hi diya, toh naachte hain!']],
+  sharmaEscape: [['hs_sharmaEscape_01', 'Haha! Kurta ekdum safed!'], ['hs_sharmaEscape_02', 'Agle saal dekhna!']],
+  pichkari: [['hs_pichkari_01', 'Pichkari gang aa gayi!'], ['hs_pichkari_02', 'Chhat waale, ab teri baari!']],
+  squirt: [['hs_squirt_01', 'Le! Pichkari ka vaar!'], ['hs_squirt_02', 'Seedha nishane pe!']],
+  pichkariHit: [['hs_pichkariHit_01', 'Uff! Thanda thanda paani!'], ['hs_pichkariHit_02', 'Meri pichkari bhi geeli!']],
+  doodh: [['hs_doodh_01', 'Doodh le lo! Rang mat daalna, bhai!'], ['hs_doodh_02', 'Side do, side do! Doodh aa raha hai!']],
+  doodhHit: [['hs_doodhHit_01', 'Arre! Ab strawberry doodh bechna padega!'], ['hs_doodhHit_02', 'Meri cycle bhi rangeen!']],
+  doodhEscape: [['hs_doodhEscape_01', 'Ghanti bajao, nikal jao!'], ['hs_doodhEscape_02', 'Doodh safed, main safed!']],
+  selfie: [['hs_selfie_01', 'Koi rang mat daalna, selfie le rahi hoon!'], ['hs_selfie_02', 'Ek perfect Holi selfie, bas!']],
+  selfieHit: [['hs_selfieHit_01', 'Meri selfie!'], ['hs_selfieHit_02', 'Phone geela ho gaya!']],
+  selfieLike: [['hs_selfieLike_01', 'Wait... rangeen selfie toh aur cute hai!'], ['hs_selfieLike_02', 'Ek aur! Is baar hara!']],
+  dance: [['hs_dance_01', 'Dance break! Double points!'], ['hs_dance_02', 'Dhol tez! Sab naacho!']],
+  gujiya: [['hs_gujiya_01', 'Gujiya taiyaar hai! Mujh pe rang mat daalna!'], ['hs_gujiya_02', 'Garam garam gujiya! Plate sambhaal ke!']],
+  gujiyaKids: [['hs_gujiyaKids_01', 'Gujiya!!'], ['hs_gujiyaKids_02', 'Pehle mujhe, Mummy!']],
+  mummyHit: [['hs_mummyHit_01', 'Kapde kaun dhoega?!'], ['hs_mummyHit_02', 'Gujiya bhi gulabi ho gayi!']],
+  sheets: [['hs_sheets_01', 'Meri safed chaadarein! Haaye!'], ['hs_sheets_02', 'Kisne meri chaadar rangi?']],
+  auntyHit: [['hs_auntyHit_01', 'Mujhe bhi? Ab toh main bhi khelungi!'], ['hs_auntyHit_02', 'Arre baba re!']],
+  timeLow: [['hs_timeLow_01', 'Aakhri das second! Sab rang do!'], ['hs_timeLow_02', 'Jaldi! Gubbare khatam karo!']],
+  best: [['hs_best_01', 'Naya record! Mohalle ka Holi king!']],
+  overGood: [['hs_overGood_01', 'Kya Holi thi! Poora mohalla rangeen!'], ['hs_overGood_02', 'Shaandaar! Agle saal bhi tu hi chhat pe!']],
+  overMeh: [['hs_overMeh_01', 'Thoda aur nishana lagao, phir aana!'], ['hs_overMeh_02', 'Koi baat nahi, Holi toh saal bhar chalegi... nahi?']]
+};
+var WHO = {
+  start: 'raju', tinkuHit: 'tinku', gudiyaHit: 'gudiya', goluHit: 'golu', rajuHit: 'raju', miss: 'tinku', idle: 'golu', combo: 'you', megaReady: 'you',
+  mega: 'raju', squirted: 'you', saved: 'you', dadiHit: 'dadi', dadiBless: 'dadi', dadiDance: 'dadi', dogHit: 'gudiya', zoomies: 'gudiya',
+  sharma: 'sharma', sharmaDodge: 'sharma', sharmaHit: 'sharma', sharmaJoin: 'sharma', sharmaEscape: 'sharma',
+  pichkari: 'bablu', squirt: 'bablu', pichkariHit: 'pappu', doodh: 'doodh', doodhHit: 'doodh', doodhEscape: 'doodh',
+  selfie: 'pinky', selfieHit: 'pinky', selfieLike: 'pinky', dance: 'raju', gujiya: 'mummy', gujiyaKids: 'golu', mummyHit: 'mummy',
+  sheets: 'aunty', auntyHit: 'aunty', timeLow: 'raju', best: 'raju', overGood: 'raju', overMeh: 'raju'
+};
+var FOLLOW = { gujiya: ['gujiyaKids', 1], squirt: ['squirted', 0.6] };
+var CAST = {
+  raju: { name: 'Raju bhaiya', bg: '#fff1c8' }, tinku: { name: 'Tinku', bg: '#e3f3e6' }, gudiya: { name: 'Gudiya', bg: '#ffe6ef' }, golu: { name: 'Golu', bg: '#fff6d8' },
+  you: { name: 'You', bg: '#e8eefc' }, dadi: { name: 'Dadi', bg: '#f1e8ff' }, sharma: { name: 'Sharma ji', bg: '#f4f4f4' }, bablu: { name: 'Bablu', bg: '#e3f7ea' },
+  pappu: { name: 'Pappu', bg: '#ffeedd' }, doodh: { name: 'Doodhwala', bg: '#fff6e0' }, pinky: { name: 'Pinky didi', bg: '#ffe3ef' }, mummy: { name: 'Mummy', bg: '#fff2c4' },
+  aunty: { name: 'Verma aunty', bg: '#efe3ff' }
+};
+// how chatty: [importance 0-3, seconds before this moment may speak again, chance]
+var QUIET = [6, 2.5, 1.2, 0];
+var SAY = {
+  start: [3, 0], tinkuHit: [1, 7, 0.75], gudiyaHit: [1, 7, 0.75], goluHit: [1, 7, 0.75], rajuHit: [1, 10, 0.8], miss: [1, 12, 0.7], idle: [1, 14],
+  combo: [1, 15, 0.8], megaReady: [2, 0], mega: [2, 0, 0.8], squirted: [2, 0], saved: [2, 0, 0.8], dadiHit: [3, 0], dadiBless: [3, 0], dadiDance: [3, 0],
+  dogHit: [3, 0], zoomies: [3, 0], sharma: [3, 0], sharmaDodge: [2, 5, 0.8], sharmaHit: [3, 0], sharmaJoin: [3, 0], sharmaEscape: [2, 0],
+  pichkari: [3, 0], squirt: [2, 0, 0.7], pichkariHit: [1, 6, 0.7], doodh: [3, 0], doodhHit: [3, 0], doodhEscape: [2, 0], selfie: [3, 0],
+  selfieHit: [3, 0], selfieLike: [2, 0], dance: [3, 0], gujiya: [3, 0], gujiyaKids: [2, 0], mummyHit: [3, 0], sheets: [3, 0], auntyHit: [2, 0], timeLow: [3, 0]
+};
+var Vo = {
+  buf: {}, src: null, q: [], busy: 0,
+  load: function (id, done) {
+    if (!VOICE_ON || !Snd.ac || !window.fetch || id in this.buf) { if (done) done(); return; }
+    var self = this; self.buf[id] = null;
+    fetch(VOICE_DIR + id + '.mp3').then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { Snd.ac.decodeAudioData(b, ok, no); }); })
+      .then(function (a) { self.buf[id] = a; })['catch'](function () { /* no clip: the bubble still shows */ })
+      .then(function () { if (done) done(); });
+  },
+  loadAll: function () {
+    var self = this, order = ['start', 'sharma', 'sharmaHit', 'dadiHit', 'mega'];
+    if (!VOICE_ON || self.q.length || self.busy) return;
+    Object.keys(LINES).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    order.forEach(function (k) { (LINES[k] || []).forEach(function (l) { if (!(l[0] in self.buf)) self.q.push(l[0]); }); });
+    function next() { var id = self.q.shift(); if (!id) { self.busy--; return; } self.load(id, next); }
+    for (var i = 0; i < 3; i++) { self.busy++; next(); }
+  },
+  play: function (id) {
+    this.stop();
+    if (!VOICE_ON || !Snd.on || !Snd.ac) return 0;
+    var b = this.buf[id]; if (!b) { this.load(id); return 0; }
+    try {
+      var s = Snd.ac.createBufferSource(), g = Snd.ac.createGain();
+      g.gain.value = 0.9; s.buffer = b; s.connect(g); g.connect(Snd.ac.destination); s.start(); this.src = s;
+      this.duck(true); var self = this; s.onended = function () { if (self.src === s) { self.src = null; self.duck(false); } };
+      return b.duration;
+    } catch (e) { return 0; }
+  },
+  stop: function () { if (this.src) { try { this.src.stop(); } catch (e) { /* already done */ } this.src = null; this.duck(false); } },
+  duck: function (on) { if (Snd.m) Snd.m.gain.setTargetAtTime(on ? 0.26 : 0.45, Snd.ac.currentTime, 0.08); Bgm.duck(on); }
+};
+
+/* ---------- background: a bhangra dhol, a tumbi riff, a shehnai tune, and the mohalla ----------
+   All made here with Web Audio (no files). Starts only when sound is on; quiet under the voices;
+   silent while paused or hidden. The dhol plays the chaal: DHA . . DHA . . DHA . */
+function bTone(t, f, dur, o) {
+  var ac = Snd.ac, osc = ac.createOscillator(), g = ac.createGain(), node = osc;
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.tt || dur));
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol, t + (o.att || 0.006));
+  if (o.hold) g.gain.setValueAtTime(o.vol, t + o.hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (o.lp) { var fl = ac.createBiquadFilter(); fl.type = o.bp ? 'bandpass' : 'lowpass'; fl.frequency.value = o.lp; fl.Q.value = o.q || 0.7; osc.connect(fl); node = fl; }
+  if (o.vib) { var l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.6; lg.gain.value = f * o.vib; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + 0.05); }
+  node.connect(g); g.connect(o.dest); osc.start(t); osc.stop(t + dur + 0.05);
+}
+function bNoise(t, dur, f, vol, q, dest, to) {
+  var ac = Snd.ac, n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = Snd.nb; fl.type = 'bandpass'; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.2, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  n.connect(fl); fl.connect(g); g.connect(dest); n.start(t); n.stop(t + dur + 0.02);
+}
+function mtof(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+// the shehnai tune: [midi note, length in eighths], two bars each; null = two bars of groove only
+var TUNE = [
+  [[74, 1], [76, 1], [78, 2], [76, 1], [74, 1], [76, 2], [78, 1], [79, 1], [81, 2], [0, 4]],
+  [[81, 1], [79, 1], [78, 1], [76, 1], [78, 2], [76, 1], [74, 1], [73, 2], [74, 2], [0, 4]], null,
+  [[74, 2], [78, 2], [81, 3], [79, 1], [78, 1], [76, 1], [78, 2], [0, 4]],
+  [[79, 1], [78, 1], [76, 1], [74, 1], [76, 2], [73, 2], [74, 4], [0, 4]], null];
+TUNE = TUNE.map(function (ph) { if (!ph) return null; var m = {}, p = 0; ph.forEach(function (n) { if (n[0]) m[p] = n; p += n[1]; }); return m; });
+var RIFF = [86, 0, 86, 0, 88, 86, 0, 83, 86, 0, 86, 0, 90, 88, 86, 0], ROOT = [38, 38, 43, 45];
+var E8 = 60 / 122 / 2;   // an eighth at 122 bpm
+var Bgm = {
+  on: false, bus: null, mus: null, amb: null, next: 0, step: 0, nextFx: 0, act: false, lvl: 1,
+  build: function () {
+    var ac = Snd.ac;
+    var comp = ac.createDynamicsCompressor(), mk = ac.createGain();
+    comp.threshold.value = -22; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2; mk.gain.value = 1.6;
+    comp.connect(mk); mk.connect(Snd.m);
+    this.bus = ac.createGain(); this.bus.gain.value = 0.0001; this.bus.connect(comp);
+    this.mus = ac.createGain(); this.mus.gain.value = 1.0; this.mus.connect(this.bus);
+    this.amb = ac.createGain(); this.amb.gain.value = 0.8; this.amb.connect(this.bus);
+    // the crowd: a soft bed of chatter (band-passed noise that swells and fades)
+    var len = ac.sampleRate * 4, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (i = 0; i < 2000; i++) { var k = i / 2000; d[i] = d[i] * k + d[len - 2000 + i] * (1 - k); }
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+    src.buffer = b; src.loop = true; src.loopEnd = (len - 2000) / ac.sampleRate; f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.8; g.gain.value = 0.02;
+    lfo.frequency.value = 0.09; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(g.gain);
+    src.connect(f); f.connect(g); g.connect(this.amb); src.start(); lfo.start();
+  },
+  start: function () { if (!Snd.ac) return; if (!this.bus) this.build(); this.on = true; },
+  stop: function () { this.on = false; this.set(false); },
+  set: function (a) { if (!this.bus || a === this.act) return; this.act = a; this.bus.gain.setTargetAtTime(a ? 1 : 0.0001, Snd.ac.currentTime, a ? 0.5 : 0.08); },
+  ducked: false,
+  duck: function (on) { this.ducked = on; if (this.mus) this.mus.gain.setTargetAtTime(on ? 0.5 : 1.0, Snd.ac.currentTime, 0.12); },
+  // the record scratch when someone you shouldn't have splashed gets splashed
+  scratch: function () { if (!this.act) return; var t = Snd.ac.currentTime + 0.01; bNoise(t, 0.32, 2600, 0.12, 1.4, this.bus, 260); bTone(t, 700, 0.28, { type: 'sawtooth', vol: 0.06, to: 110, lp: 2400, dest: this.bus }); },
+  tick: function (active) {
+    if (!this.on || !Snd.ac) return;
+    var ac = Snd.ac, now = ac.currentTime;
+    this.set(active && Snd.on && ac.state === 'running');
+    if (!this.act) return;
+    this.lvl = state !== 'play' ? 0 : (dbl || timeLeft < 10 ? 2 : 1);
+    if (this.next < now) this.next = now + 0.05;
+    while (this.next < now + 0.25) { this.beat(this.next); this.next += E8; }
+    if (now > this.nextFx) { this.fx(now + 0.05); this.nextFx = now + 2 + Math.random() * 4; }
+  },
+  beat: function (t) {
+    var s = this.step & 7, bar = this.step >> 3, L = this.lvl, P = this.mus, dha = s === 0 || s === 3 || s === 6;
+    // dhol: the deep dagga side on the chaal, the thin tilli cane in between
+    if (dha) { var bv = L >= 2 ? 0.36 : L ? 0.3 : 0.22; bTone(t, 70, 0.34, { vol: bv, to: 104, tt: 0.08, dest: P }); bTone(t, 148, 0.2, { type: 'triangle', vol: bv * 0.5, to: 190, tt: 0.06, dest: P }); bNoise(t, 0.05, 900, 0.05, 1, P); }
+    if (!dha || L >= 2) { bNoise(t, 0.04, 3500, L ? 0.085 : 0.06, 2.2, P); bTone(t, 820, 0.07, { type: 'triangle', vol: L ? 0.06 : 0.045, dest: P }); }
+    if (L >= 2 && !dha) bNoise(t + E8 / 2, 0.03, 3900, 0.06, 2.4, P);
+    // chimta jingles, and claps when it's a dance break
+    if (s === 2 || s === 6) { bNoise(t, 0.14, 7400, 0.05, 3, P); bTone(t, 5200, 0.12, { vol: 0.012, dest: P }); if (L >= 2) bNoise(t, 0.09, 1500, 0.14, 1, P); }
+    // bass: the chord root on the chaal
+    if (L && dha) bTone(t, mtof(ROOT[bar & 3]), 0.32, { type: 'triangle', vol: 0.12, dest: P });
+    // tumbi: the plucky one-string riff (it rests every fourth bar)
+    var rn = RIFF[this.step & 15];
+    if (L && rn && (bar & 3) !== 3) { bTone(t, mtof(rn), 0.16, { type: 'square', vol: 0.03, lp: 3200, dest: P }); bTone(t, mtof(rn) * 2, 0.08, { vol: 0.015, dest: P }); }
+    // the shehnai
+    var ph = TUNE[(this.step >> 4) % TUNE.length], n = ph && ph[this.step & 15];
+    if (n && L) { var f = mtof(n[0]), d = n[1] * E8; bTone(t, f, d * 0.95, { type: 'sawtooth', vol: 0.05, lp: 2400, att: 0.03, hold: d * 0.7, vib: 0.008, dest: P }); bTone(t, f * 2.001, d * 0.9, { type: 'square', vol: 0.012, lp: 3000, att: 0.04, hold: d * 0.6, dest: P }); }
+    this.step++;
+  },
+  fx: function (t) {
+    var A = this.amb, r = Math.random(), i;
+    if (r < 0.3) { for (i = 0; i < 3; i++) bTone(t + i * 0.12, 520 + i * 80, 0.5, { type: 'sawtooth', vol: 0.012, lp: 1300, bp: true, q: 3, to: 900 + i * 90, dest: A }); bNoise(t, 0.8, 1100, 0.025, 1.2, A, 1800); }   // a far-off "Holi hai!" cheer
+    else if (r < 0.55) { var f0 = 950 + Math.random() * 300; for (i = 0; i < 5; i++) bTone(t + i * 0.13, f0, 0.09, { type: 'triangle', vol: 0.012, to: f0 * 0.78, dest: A }); }   // kids giggling
+    else if (r < 0.72) { bNoise(t, 0.3, 1500, 0.02, 0.8, A); for (i = 0; i < 3; i++) bTone(t + 0.05 + Math.random() * 0.2, 1800 + Math.random() * 1500, 0.04, { vol: 0.006, dest: A }); }   // a splash two houses away
+    else if (r < 0.86) { var nb = 2 + (Math.random() * 3 | 0), b0 = 3400 + Math.random() * 1200; for (i = 0; i < nb; i++) bTone(t + i * 0.11, b0 + Math.random() * 600, 0.07, { vol: 0.012, to: b0 + 1300, tt: 0.05, dest: A }); }   // sparrows
+    else { [0, 0.15].forEach(function (w) { bTone(t + w, 2350, 0.45, { type: 'triangle', vol: 0.01, dest: A }); }); }   // a cycle bell
+  }
+};
+function beatNow() { if (Bgm.act && Snd.ac) return Math.max(0, (Bgm.step - (Bgm.next - Snd.ac.currentTime) / E8) / 2); return t * 122 / 60; }
+
+/* ---------- state ---------- */
+var state = 'title', mode = 'demo', paused = false, t = 0, playT = 0, timeLeft = ROUND, phase = 'play';
+var score = 0, best = loadBest(), combo = 0, maxCombo = 0, hitsN = 0, throws = 0, missRun = 0, megaReady = false, megaGiven = 0, dbl = false;
+var dadiHits = 0, sharmaHit = false, posted = false, endT = 0, lockUntil = 0, overAnim = null, shakeA = 0, said10 = false, lastTick = 99;
+var balloons = [], parts = [], SPL = [], cool = 0, lastThrowT = 0, demoT = 1, nextCi = 0, hintTxt = '', hintOffAt = -1, taught = 0;
+var W = 1, H = 1, dprScale = Math.min(2, window.devicePixelRatio || 1), FOV = 1.2;
+var EYE = [0, 9, 0.4], TGT = [0, 0, -7.8], F = [0, 0, -1], RT = [1, 0, 0], UP = [0, 1, 0], HAND = [0, 0, 0];
+
+/* ---------- actors: everyone in the courtyard you can splash ---------- */
+var ACT = [];
+function actor(o) {
+  var a = { id: o.id, role: o.role || o.id, k: o.k, x: o.x || 0, z: o.z || 0, yaw: o.yaw === undefined ? Math.PI : o.yaw, s: o.s || 0.95, y0: o.y0 || 0, h: o.h || 1.56,
+    r: o.r || 0.42, nohit: !!o.nohit, on: o.on !== false, who: o.who || o.id, name: o.name || null, hx: o.x || 0, hz: o.z || 0, hyaw: o.yaw === undefined ? Math.PI : o.yaw,
+    tint: [1, 1, 1], spl: [], hits: 0, hitT: 9, run: 0, mb: 0, path: null, sp: 1.2, mode: o.mode || 'idle', mt: 0, seed: Math.random() * 9, dvx: 0, dvz: 0, dodge: 0, dodgeCd: 0 };
+  ACT.push(a); return a;
+}
+var RINGC = { x: 0.4, z: -7.3, a: 0 };
+var RAJU = actor({ id: 'raju', k: KRAJU, x: RINGC.x, z: RINGC.z, s: 1.1, h: 1.82 });
+var FR = [actor({ id: 'tinku', k: KTINKU, x: -1.4, z: -6.9 }), actor({ id: 'gudiya', k: KGUDIYA, x: 2.2, z: -6.8, s: 0.88, h: 1.45 }), actor({ id: 'golu', k: KGOLU, x: 0.5, z: -9.1 })];
+FR.forEach(function (f, i) { f.role = 'friend'; f.style = i; f.mode = 'dance'; f.gul = 2 + i * 1.5; f.taunt = 0; f.thr = 9; });
+var DADI = actor({ id: 'dadi', k: KDADI, x: -2.42, z: -3.95, yaw: -HALF_PI, s: 1.02, h: 1.25, nohit: true, mode: 'sit' });
+var DOG2 = actor({ id: 'dog', role: 'dog', k: null, x: -1.25, z: -2.75, yaw: 0.7, h: 0.75, r: 0.5, nohit: true, mode: 'sleep', who: 'gudiya' });
+[0.1, 0.95, 1.8].forEach(function (x, i) { SHEETS.push(actor({ id: 'sheet' + i, role: 'sheet', k: null, x: x, z: -2.4, y0: 1.15, h: 1.3, r: 0.5, who: 'aunty' })); });
+var AUNTY = actor({ id: 'aunty', k: KAUNTY, x: XW - 1.15, z: -11.2, y0: 3.0, yaw: HALF_PI, s: 1.08, h: 1.85, on: false });
+var SHARMA = actor({ id: 'sharma', k: KSHARMA, s: 1.16, h: 1.9, r: 0.46, on: false });
+var TWINS = [actor({ id: 'bablu', role: 'twin', k: KBABLU, s: 0.84, h: 1.38, on: false, name: 'Bablu', who: 'bablu' }), actor({ id: 'pappu', role: 'twin', k: KPAPPU, s: 0.84, h: 1.38, on: false, name: 'Pappu', who: 'pappu' })];
+var DOODH = actor({ id: 'doodh', k: KDOODH, s: 1.12, h: 2.1, r: 0.6, on: false });
+var PINKY = actor({ id: 'pinky', k: KPINKY, s: 1.02, h: 1.68, on: false });
+var MUMMY = actor({ id: 'mummy', k: KMUMMY, s: 1.08, h: 1.78, nohit: true, on: false });
+var BASE = { friend: 10, raju: 15, sheet: 15, aunty: 40, twin: 25, sharma: 50, doodh: 50, pinky: 40, dadi: 50, dog: 30, mummy: 30 };
+
+function goPath(a, pts, sp, done) { a.path = pts.map(function (p) { return p.slice(); }); a.sp = sp; a.done = done || null; }
+function stepMove(a, dt) {
+  if (!a.path || !a.path.length) { a.mb = Math.max(0, a.mb - dt * 5); return false; }
+  var p = a.path[0], dx = p[0] - a.x, dz = p[1] - a.z, d = Math.hypot(dx, dz), st = a.sp * dt, mv = Math.min(d, st);
+  if (d > 1e-4) { a.x += dx / d * mv; a.z += dz / d * mv; a.yaw = angTo(a.yaw, faceYaw(dx, dz), Math.min(1, dt * 9)); }
+  a.run += mv * (a.sp > 2.2 ? 3.7 : 5.7) / a.s;
+  a.mb = Math.min(1, a.mb + dt * 5);
+  if (d <= st) { a.path.shift(); if (!a.path.length) { a.path = null; var f = a.done; a.done = null; if (f) f(a); } }
+  return true;
+}
+function camYaw(a) { return faceYaw(EYE[0] - a.x, EYE[2] - a.z); }
+function inYard(x, z) { return [clamp(x, -XW + 0.6, XW - 0.6), clamp(z, ZB + 0.8, -1.7)]; }
+function headOf(a) { return [a.x, a.y0 + a.h + 0.12, a.z]; }
+
+/* ---------- events: every few seconds somebody new turns up ---------- */
+var EV = {
+  sharma: 'Sharma ji in a spotless white kurta! 100 points!', pichkari: 'Pichkari twins! Splash them before they splash you!',
+  doodh: 'The doodhwala is cycling through!', selfie: 'Pinky didi is taking a selfie!', dadi: 'Dadi is dancing! Don\'t splash her!',
+  dance: 'Dance break! Double points!', gujiya: 'Gujiya time! Don\'t splash Mummy!', zoomies: 'Kalu has the zoomies! No colour on animals!'
+};
+var evNow = null, evPool = [], evNext = 6.3;
+function evStart(id) {
+  evNow = { id: id, t: 0 };
+  banner(EV[id], 2.6);
+  if (id === 'sharma') { var s = SHARMA; s.on = true; s.x = 6.0; s.z = -4.2; s.mode = 'walk'; s.hits = 0; s.joined = false; s.angry = 0; goPath(s, [[3.0, -4.2], [2.6, -9.4], [0, -11.8], [0, -16.5]], 1.35, function () { s.on = false; if (!s.hits) say('sharmaEscape', false, [0, 2.3, -13]); evEnd(); }); say('sharma'); }
+  else if (id === 'pichkari') { TWINS.forEach(function (k, i) { k.on = true; k.x = i ? 0.6 : -0.6; k.z = -16; k.mode = 'run'; k.charge = 0; k.cycles = 0; k.mt = 0; k.hits = 0; twinNext(k, i * 0.9); }); say('pichkari', false, [0, 2, -12]); }
+  else if (id === 'doodh') { var d = DOODH; d.on = true; d.x = 0; d.z = -16.5; d.mode = 'ride'; d.hits = 0; d.wob = 0; Snd.bell(); goPath(d, [[0, -11.5], [-2.4, -8.2], [-1.5, -4.6], [2.8, -4.2], [7.0, -4.2]], 2.7, function () { d.on = false; if (!d.hits) say('doodhEscape', false, [4.6, 2.4, -4.2]); evEnd(); }); say('doodh'); }
+  else if (id === 'selfie') { var p = PINKY; p.on = true; p.x = 6.0; p.z = -4.2; p.mode = 'walk'; p.hits = 0; goPath(p, [[3.0, -4.3], [0.9, -5.2]], 1.6, function () { p.mode = 'pose'; p.mt = 0; }); say('selfie'); }
+  else if (id === 'dadi') { DADI.mode = 'up'; DADI.mt = 0; say('dadiDance'); }
+  else if (id === 'dance') { dbl = true; say('dance'); FR.forEach(function (f) { f.gul = rnd(0.2, 1.2); }); }
+  else if (id === 'gujiya') { var m = MUMMY; m.on = true; m.x = -4.2; m.z = -5.6; m.mode = 'walk'; m.hits = 0; goPath(m, [[-1.8, -5.5]], 1.2, function () { m.mode = 'serve'; m.mt = 0; m.yaw = -HALF_PI; }); say('gujiya'); }
+  else if (id === 'zoomies') { DOG2.mode = 'zoom'; DOG2.mt = 0; Snd.woof(); var L = [[-1.2, -3.4], [2.2, -4.6], [2.8, -9.0], [-0.4, -10.8], [-2.6, -8.0], [-2.0, -5.0], [1.6, -4.0], [2.6, -7.8], [0.2, -10.2], [-2.4, -7.0], [-1.25, -2.75]]; goPath(DOG2, L, 4.6, function () { DOG2.mode = 'sleep'; DOG2.yaw = 0.7; evEnd(); }); say('zoomies'); }
+}
+function evEnd() { if (!evNow) return; if (evNow.id === 'dance') dbl = false; evNow = null; evNext = playT + rnd(2.2, 3.6); }
+// the twins: run to a spot, aim up at you, pump, squirt; then giggle and find a new spot
+function twinNext(k, delay) {
+  var o = TWINS[0] === k ? TWINS[1] : TWINS[0], x, z, tries = 0;
+  do { x = rnd(-2.6, 2.9); z = rnd(-10.8, -4.4); tries++; } while (tries < 20 && (Math.hypot(x - RAJU.x, z - RAJU.z) < 1.4 || Math.hypot(x - o.x, z - o.z) < 1.6 || Math.hypot(x - DADI.x, z - DADI.z) < 1.6));
+  k.mode = 'run'; k.wait = delay || 0;
+  goPath(k, [[x, z]], 3.2, function () { k.mode = 'aim'; k.charge = 0; k.mt = 0; Snd.whee(); popAt('!', k.x, k.y0 + k.h + 0.5, k.z, 'bad'); });
+}
+function twinsLeave() { TWINS.forEach(function (k) { if (!k.on) return; k.mode = 'leave'; goPath(k, [[k.x < 0 ? -0.5 : 0.5, -12.2], [k.x < 0 ? -0.5 : 0.5, -16.5]], 3.3, function () { k.on = false; if (!TWINS[0].on && !TWINS[1].on) evEnd(); }); }); }
+
+/* ---------- aiming: from a tap to a person, a wall or the floor ---------- */
+function rayAt(px, py) {
+  var nx = px / W * 2 - 1, ny = 1 - py / H * 2, tv = Math.tan(FOV / 2), th = tv * W / H;
+  return [F[0] + RT[0] * nx * th + UP[0] * ny * tv, F[1] + RT[1] * nx * th + UP[1] * ny * tv, F[2] + RT[2] * nx * th + UP[2] * ny * tv];
+}
+function camPoint(nx, ny, dist) {   // a world point at screen position (nx, ny in -1..1) and this far from the eye
+  var tv = Math.tan(FOV / 2), th = tv * W / H, d = [F[0] + RT[0] * nx * th + UP[0] * ny * tv, F[1] + RT[1] * nx * th + UP[1] * ny * tv, F[2] + RT[2] * nx * th + UP[2] * ny * tv], l = Math.hypot(d[0], d[1], d[2]);
+  return [EYE[0] + d[0] / l * dist, EYE[1] + d[1] / l * dist, EYE[2] + d[2] / l * dist];
+}
+// the person nearest the tap on screen (a capsule from their feet to their head)
+function pickActor(px, py) {
+  var bestA = null, bs = 1;
+  for (var i = 0; i < ACT.length; i++) {
+    var a = ACT[i]; if (!a.on) continue;
+    var p0 = R.project(a.x, a.y0 + 0.1, a.z), p1 = R.project(a.x, a.y0 + a.h, a.z); if (!p0 || !p1) continue;
+    var dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy), rad = Math.max(22, len / a.h * a.r * 1.15);
+    var u = clamp(((px - p0.x) * dx + (py - p0.y) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(px - (p0.x + dx * u), py - (p0.y + dy * u)), sc = d / rad;
+    if (sc < bs) { bs = sc; bestA = a; }
+  }
+  return bestA;
+}
+function worldHit(px, py) {
+  var d = rayAt(px, py), e = EYE, best = null, bt = 1e9, tt, x, y, z;
+  if (d[1] < -1e-4) {
+    tt = -e[1] / d[1]; x = e[0] + d[0] * tt; z = e[2] + d[2] * tt;
+    var yard = Math.abs(x) < XW && z < ZN && z > ZB, alley = x >= XW && x < XW + 4 && z < -3.4 && z > -5.0, gate = z <= ZB && z > LANE && Math.abs(x) < GATE + 1.2;
+    if (yard || alley || gate) { bt = tt; best = { x: x, y: 0, z: z, n: 'y' }; }
+  }
+  [-1, 1].forEach(function (sd) {
+    if (d[0] * sd <= 1e-4) return;
+    var tw = (sd * XW - e[0]) / d[0]; if (tw >= bt) return;
+    var wy = e[1] + d[1] * tw, wz = e[2] + d[2] * tw;
+    if (wz < ZN && wz > ZB && wy > 0 && wy < roofAt(sd, wz)) { bt = tw; best = { x: sd * (XW - 0.03), y: wy, z: wz, n: sd < 0 ? 'xp' : 'xn' }; }
+  });
+  if (d[2] < -1e-4) {
+    var tb = (ZB - e[2]) / d[2];
+    if (tb < bt) { var bx = e[0] + d[0] * tb, by = e[1] + d[1] * tb; if (Math.abs(bx) < XW && by > 0 && by < BACKH && !(Math.abs(bx) < GATE && by < GATEH)) { bt = tb; best = { x: bx, y: by, z: ZB + 0.06, n: 'z' }; } }
+    var tl = (LANE - e[2]) / d[2];
+    if (tl < bt) { var lx = e[0] + d[0] * tl, ly = e[1] + d[1] * tl; if (Math.abs(lx) < 9 && ly > 0 && ly < 6.8) { bt = tl; best = { x: lx, y: ly, z: LANE + 0.06, n: 'z' }; } }
+  }
+  if (!best) { var l = Math.hypot(d[0], d[1], d[2]); best = { x: e[0] + d[0] / l * 24, y: e[1] + d[1] / l * 24, z: e[2] + d[2] / l * 24, n: null }; }
+  return best;
+}
+function throwAt(px, py) {
+  if (cool > 0 || phase !== 'play') return;
+  var a = pickActor(px, py);
+  if (a) launch([a.x, a.y0 + a.h * 0.55, a.z], 'a', a);
+  else { var w = worldHit(px, py); launch([w.x, w.y, w.z], w.n, null); }
+}
+function launch(E, n, a) {
+  var S = HAND.slice(), d = Math.hypot(E[0] - S[0], E[1] - S[1], E[2] - S[2]), mega = megaReady && mode === 'play';
+  if (mega) { megaReady = false; $('mega').classList.remove('on'); }
+  balloons.push({ S: S, E: E, n: n, tgt: a, u: 0, T: clamp(0.36 + d * 0.019, 0.42, 0.82), arc: 0.7 + d * 0.045, col: PAINT[nextCi], ci: nextCi, mega: mega, drift: 0, trail: [], x: S[0], y: S[1], z: S[2], st: 'fly', dodged: false });
+  cool = mega ? 0.5 : 0.24; if (mode === 'play') { throws++; lastThrowT = playT; }
+  nextCi = (nextCi + 1 + (Math.random() * 4 | 0)) % 6;
+  Snd.throwIt(mega);
+}
+
+/* ---------- splashes ---------- */
+var HOME = 1.0;   // how far a balloon bends after the person it was thrown at
+function updateBalloons(dt) {
+  for (var i = balloons.length - 1; i >= 0; i--) {
+    var b = balloons[i], px = b.x, py = b.y, pz = b.z;
+    if (b.st === 'fall') {
+      b.vy -= G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      if (b.y <= 0.02) { b.y = 0; land(b, 'y', null); balloons.splice(i, 1); }
+      continue;
+    }
+    b.u += dt / b.T;
+    var a = b.tgt;
+    if (a && a.on) {
+      var dx = a.x - b.E[0], dz = a.z - b.E[2], dd = Math.hypot(dx, dz), mv = Math.min(dd, HOME - b.drift, dt * 6);
+      if (dd > 1e-4 && mv > 0) { b.E[0] += dx / dd * mv; b.E[2] += dz / dd * mv; b.drift += mv; }
+      b.E[1] = a.y0 + a.h * 0.55;
+    }
+    // Sharma ji sees it coming and hops aside (not always, and not twice in a row)
+    if (!b.dodged && SHARMA.on && !SHARMA.joined && SHARMA.dodgeCd <= 0 && SHARMA.x < XW - 0.6 && SHARMA.z > ZB + 0.6 && (1 - b.u) * b.T < 0.34 && Math.hypot(b.E[0] - SHARMA.x, b.E[2] - SHARMA.z) < 1.3) {
+      b.dodged = true;
+      if (Math.random() < (SHARMA.hits ? 0.45 : 0.7)) {
+        var hx = -Math.cos(SHARMA.yaw), hz = Math.sin(SHARMA.yaw), sgn = ((b.E[0] - SHARMA.x) * hx + (b.E[2] - SHARMA.z) * hz) > 0 ? -1 : 1;
+        if (Math.abs(SHARMA.x + hx * sgn * 1.4) > XW - 0.7 || SHARMA.z + hz * sgn * 1.4 > -1.8) sgn = -sgn;
+        SHARMA.dvx = hx * sgn * 4.6; SHARMA.dvz = hz * sgn * 4.6; SHARMA.dodge = 0.3; SHARMA.dodgeCd = 1.5; Snd.dodge();
+        if (mode === 'play') say('sharmaDodge');
+      }
+    }
+    var u = Math.min(1, b.u);
+    b.x = lerp(b.S[0], b.E[0], u); b.y = lerp(b.S[1], b.E[1], u) + b.arc * 4 * u * (1 - u); b.z = lerp(b.S[2], b.E[2], u);
+    b.trail.push([b.x, b.y, b.z]); if (b.trail.length > 6) b.trail.shift();
+    if (b.u >= 1) {
+      if (b.n === 'a') {
+        if (a && a.on && Math.hypot(a.x - b.x, a.z - b.z) < a.r + 0.32 && b.y > a.y0 - 0.2 && b.y < a.y0 + a.h + 0.3) { land(b, 'a', a); balloons.splice(i, 1); }
+        else { var idt = 1 / Math.max(dt, 1e-3); b.st = 'fall'; b.vx = (b.x - px) * idt * 0.6; b.vy = Math.min(0, (b.y - py) * idt); b.vz = (b.z - pz) * idt * 0.6; }
+      } else { land(b, b.n, null); balloons.splice(i, 1); }
+    }
+  }
+}
+function land(b, n, direct) {
+  var x = b.x, y = b.y, z = b.z, col = b.col, big = b.mega, hit = [];
+  if (direct) hit.push(direct);
+  for (var i = 0; i < ACT.length; i++) {
+    var a = ACT[i]; if (!a.on || a === direct) continue;
+    if (big) { if (Math.hypot(a.x - x, a.z - z) < 2.4 && Math.abs(a.y0 + a.h * 0.5 - y) < 2.4) hit.push(a); }
+    else if (n === 'y' && a.y0 < 0.5 && Math.hypot(a.x - x, a.z - z) < a.r + 0.22) hit.push(a);
+  }
+  // the mark it leaves: on the floor under the splash, or on the wall
+  if (n === 'y' || direct) addSplat(x, 0, z, 'y', big ? 2.0 : direct ? 0.42 : rnd(0.5, 0.7), col);
+  else if (n) addSplat(x, y, z, n, big ? 1.5 : rnd(0.45, 0.62), col);
+  burst(x, n === 'y' ? 0.05 : y, z, col, big);
+  if (big) shake(0.35);
+  Snd.splash(big);
+  if (n === 'y' && !hit.length) dogSniff(x, z);
+  if (mode !== 'play' || phase !== 'play') { hit.forEach(function (a) { paintActor(a, col, big); a.hitT = 0; }); return; }
+  if (!hit.length) {   // a miss
+    combo = 0; missRun++; updateCombo();
+    if (missRun >= 3) say('miss');
+    var nf = null, nd = 2.2; FR.forEach(function (f) { var dd = Math.hypot(f.x - x, f.z - z); if (dd < nd) { nd = dd; nf = f; } });
+    if (nf) { nf.taunt = 1.3; if (Math.random() < 0.5) popAt(pick(['Missed!', 'Nahi laga!', 'Haha!']), nf.x, nf.h + 0.6, nf.z, 'sub'); }
+    return;
+  }
+  missRun = 0;
+  if (big) { say('mega'); popAt('RAINBOW BOMB!', x, 1.5, z, 'whack w2'); }
+  hit.forEach(function (a, k) { if (!k) hitActor(a, col, big); else setTimeout(function () { if (mode === 'play' && phase === 'play') hitActor(a, col, big); }, k * 70); });
+}
+function hitActor(a, col, big) {
+  a.hits++; a.hitT = 0; paintActor(a, col, big);
+  var hp = headOf(a), dbg = dbl ? 2 : 1;
+  if (a.nohit) {
+    var pen = BASE[a.role] || 30;
+    score = Math.max(0, score - pen); combo = 0; updateCombo(); updateHUD();
+    popAt('-' + pen, hp[0], hp[1] + 0.3, hp[2], 'bad');
+    popAt(a.role === 'dadi' ? 'Sorry Dadi!' : a.role === 'dog' ? 'Not Kalu!' : 'Sorry Mummy!', hp[0], hp[1] - 0.2, hp[2], 'whack w3');
+    Snd.oops(); Bgm.scratch(); buzz([30, 40, 30]); shake(0.2);
+    if (a.role === 'dadi') { dadiHits++; a.angry = 2; say('dadiHit'); }
+    else if (a.role === 'dog') { a.mode = 'shake'; a.mt = 0; a.path = null; Snd.woof(); say('dogHit'); }
+    else { a.angry = 2; say('mummyHit'); }
+    return;
+  }
+  combo++; maxCombo = Math.max(maxCombo, combo); hitsN++;
+  var mult = combo >= 12 ? 4 : combo >= 7 ? 3 : combo >= 3 ? 2 : 1, base = BASE[a.role] || 10;
+  if (a.role === 'sharma' && a.hits === 1) base = 100;
+  if (a.role === 'twin' && a.mode === 'aim') { base += 25; a.mode = 'hurt'; popAt('Saved!', hp[0], hp[1] + 0.7, hp[2], 'mint'); say('saved'); }
+  var pts = base * mult * dbg; score += pts;
+  popAt('+' + pts, hp[0], hp[1] + 0.25, hp[2], pts >= 100 ? 'big' : 'gold');
+  if (Math.random() < 0.55 || big) popAt(pick(['SPLASH!', 'CHHAPAAK!', 'SPLAT!', 'PHACHAK!', 'DHAPP!', 'SPLOOSH!']), hp[0] + rnd(-0.4, 0.4), hp[1] - 0.4, hp[2], 'whack ' + pick(['', 'w2', 'w3', 'w4']));
+  Snd.squeal(a.s < 1); Snd.ding(combo); buzz(18);
+  updateCombo(combo >= 3);
+  if (combo === 6 || (combo > 6 && combo % 12 === 0)) say('combo');
+  if (combo > 0 && combo % 8 === 0 && !megaReady) { megaReady = true; megaGiven++; $('mega').classList.add('on'); say('megaReady'); Snd.mega(); }
+  // and how they take it
+  var r = a.role;
+  if (r === 'friend') { say(a.id + 'Hit'); if (Math.random() < 0.55 && a.mode === 'dance') { var p = inYard(a.x + rnd(-2.6, 2.6), a.z + rnd(-2.4, 2.4)); a.mode = 'scatter'; goPath(a, [p], 3.3, function () { a.mode = 'dance'; }); } }
+  else if (r === 'raju') say('rajuHit');
+  else if (r === 'twin') { say('pichkariHit', false, null, a.name); if (a.mode === 'aim' || a.mode === 'hurt') { a.mode = 'hurt'; a.mt = 0; } }
+  else if (r === 'sharma') {
+    sharmaHit = true;
+    if (a.hits === 1) { a.angry = 1.8; a.mode = 'angry'; say('sharmaHit'); popAt('Kurta ruined!', hp[0], hp[1] + 0.8, hp[2], 'whack w2'); }
+    else if (!a.joined) { a.joined = true; a.mode = 'join'; a.path = null; say('sharmaJoin'); }
+  }
+  else if (r === 'doodh') { a.wob = 1.2; say('doodhHit'); }
+  else if (r === 'pinky') { say(a.hits >= 2 ? 'selfieLike' : 'selfieHit'); a.mt = Math.min(a.mt, 3); }
+  else if (r === 'sheet') { if (SHEETS.every(function (s) { return s.hits > 0; }) && !AUNTY.on && !AUNTY.done) { AUNTY.on = true; AUNTY.done = true; AUNTY.mt = 0; AUNTY.hits = 0; say('sheets'); } }
+  else if (r === 'aunty') say('auntyHit');
+  updateHUD();
+}
+// colour on clothes: a tint, plus blobs where the balloons landed (on whichever side faced you)
+function paintActor(a, col, big) {
+  a.tint = mix3(a.tint, mix3(WHITE, col, 0.6), a.role === 'sheet' ? 0.25 : 0.42);
+  var n = big ? 5 : 3, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), dx = EYE[0] - a.x, dz = EYE[2] - a.z, front = (dx * sy + dz * cy) < 0 ? -1 : 1;
+  for (var i = 0; i < n; i++) {
+    var b = { col: mix3(col, WHITE, rnd(0, 0.15)), r: rnd(0.06, 0.1) };
+    if (a.role === 'sheet') { b.p = 2; b.x = rnd(-0.34, 0.34); b.y = rnd(-1.2, -0.1); b.z = 0.016; b.r = rnd(0.1, 0.24); b.fz = 0.05; }
+    else if (a.role === 'dog') { b.p = 3; b.x = rnd(-0.17, 0.17); b.y = 0.46; b.z = rnd(-0.4, 0.4); b.fy = 0.4; }
+    else if (i === 0) { b.p = 1; var ang = rnd(-1.2, 1.2); b.x = Math.sin(ang) * 0.17; b.y = 0.3 + rnd(-0.05, 0.08); b.z = front * Math.cos(ang) * 0.14; b.r = rnd(0.05, 0.08); }
+    else if (Math.random() < 0.25) { b.p = 0; b.x = pick([-0.2, 0.2]); b.y = 1.13; b.z = rnd(-0.08, 0.08); b.fy = 0.5; }
+    else { b.p = 0; b.x = rnd(-0.17, 0.17); b.y = rnd(0.62, 1.05); b.z = front * 0.125; b.fz = 0.45; }
+    a.spl.push(b); if (a.spl.length > (a.role === 'sheet' ? 16 : 14)) a.spl.shift();
+  }
+}
+function addSplat(x, y, z, n, r, col) {
+  SPL.push({ x: x, y: y, z: z, n: n, r: r, col: col, rot: Math.random() * 6.3, m: SPLATM[(Math.random() * 3) | 0], age: 0 });
+  if (SPL.length > 120) SPL.shift();
+}
+function dogSniff(x, z) {
+  var d = DOG2; if (d.mode !== 'sleep' || Math.hypot(x - d.x, z - d.z) > 4 || mode !== 'play') return;
+  var p = inYard(x, z); d.mode = 'sniff'; d.mt = 0; goPath(d, [p], 2.6, function () { d.mode = 'sniffing'; d.mt = 0; });
+}
+
+/* ---------- particles ---------- */
+function part(o) { if (parts.length < (RM ? 70 : 170)) { o.max = o.life; parts.push(o); } }
+function burst(x, y, z, col, big) {
+  var n = RM ? (big ? 12 : 6) : big ? 34 : 14;
+  for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, s = rnd(1.2, big ? 5.5 : 3.4); part({ k: 'drop', x: x, y: y + 0.1, z: z, vx: Math.cos(a) * s, vy: rnd(1.5, big ? 5 : 3.6), vz: Math.sin(a) * s, life: rnd(0.35, 0.65), size: rnd(0.05, 0.1), col: Math.random() < 0.8 ? col : WHITE, g: 9 }); }
+  part({ k: 'puff', x: x, y: y + 0.3, z: z, vx: 0, vy: 0.5, vz: 0, life: big ? 1.3 : 0.8, size: big ? 1.4 : 0.55, grow: big ? 2.2 : 1.4, col: col, g: 0 });
+  part({ k: 'ring', x: x, y: Math.max(0.03, y), z: z, vx: 0, vy: 0, vz: 0, life: 0.45, size: big ? 2.2 : 0.7, col: WHITE, g: 0, flat: y < 0.2 });
+  if (big) PAINT.forEach(function (c) { part({ k: 'puff', x: x + rnd(-1, 1), y: y + 0.6, z: z + rnd(-1, 1), vx: rnd(-0.4, 0.4), vy: rnd(0.6, 1.2), vz: rnd(-0.4, 0.4), life: rnd(1.2, 1.8), size: rnd(0.6, 0.9), grow: 1.8, col: c, g: 0 }); });
+}
+function gulal(x, y, z, col) {
+  for (var i = 0; i < (RM ? 2 : 5); i++) part({ k: 'puff', x: x + rnd(-0.2, 0.2), y: y + rnd(0, 0.4), z: z + rnd(-0.2, 0.2), vx: rnd(-0.5, 0.5), vy: rnd(0.5, 1.4), vz: rnd(-0.5, 0.5), life: rnd(1.2, 2), size: rnd(0.25, 0.42), grow: 2.4, col: col, g: -0.1 });
+  for (i = 0; i < (RM ? 4 : 10); i++) part({ k: 'dust', x: x, y: y + 0.2, z: z, vx: rnd(-1, 1), vy: rnd(1.5, 3), vz: rnd(-1, 1), life: rnd(0.8, 1.3), size: rnd(0.03, 0.05), col: col, g: 2 });
+}
+function updateParts(dt) {
+  for (var i = parts.length - 1; i >= 0; i--) {
+    var p = parts[i]; p.life -= dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    if (p.dl && p.max - p.life < p.dl) continue;   // not set off yet
+    p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.k === 'drop' && p.y < 0.02) { p.y = 0.02; p.vx = p.vz = p.vy = 0; p.life = Math.min(p.life, 0.12); }
+    if (p.k === 'puff') { p.vx *= 1 - dt; p.vz *= 1 - dt; }
+  }
+}
+function shake(a) { if (!RM) shakeA = Math.max(shakeA, a); }
+var popsEl = $('pops'), splatEl = $('splat');
+function popEl(text, x, y, cls) {
+  var d = document.createElement('div'); d.className = 'pop ' + (cls || ''); d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = y + 'px'; popsEl.appendChild(d);
+  setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
+}
+function popAt(text, x, y, z, cls) { var p = R.project(x, y, z); if (p) popEl(text, clamp(p.x, 70, W - 70), clamp(p.y, 140, H - 60), cls); }
+function popMid(text, cls, dy) { popEl(text, W / 2, H * 0.4 + (dy || 0), cls); }
+// a pichkari got you: colour all over the screen for a couple of seconds
+function screenSplat(col) {
+  var c = 'rgb(' + col.map(function (v) { return Math.round(v * 255); }).join(',') + ')', cx = W * rnd(0.3, 0.7), cy = H * rnd(0.35, 0.6), n = RM ? 4 : 8;
+  for (var i = 0; i < n; i++) {
+    var e = document.createElement('i'), big = i === 0, sz = big ? rnd(0.42, 0.52) * W : rnd(0.07, 0.2) * W, a = Math.random() * 6.28, r = big ? 0 : rnd(0.25, 0.5) * W;
+    e.className = i % 3 === 2 ? 'd' : ''; e.style.cssText = 'left:' + (cx + Math.cos(a) * r) + 'px;top:' + (cy + Math.sin(a) * r) + 'px;width:' + sz + 'px;height:' + sz * rnd(0.85, 1.15) + 'px;--c:' + c;
+    splatEl.appendChild(e);
+    (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800); })(e);
+  }
+  Snd.splat(); buzz([20, 30, 60]); shake(0.25);
+}
+
+/* ---------- dialogue playback ---------- */
+var sayEl = $('say'), sayNow = null, sayW = 200, sayH = 50, sayNext = {}, sayBags = {}, sayLast = {}, sayGapT = -9, sayAfter = null, sayLastEv = null;
+function linePick(ev) {
+  var Ls = LINES[ev]; if (!Ls || !Ls.length) return null;
+  var b = sayBags[ev];
+  if (!b || !b.length) { b = sayBags[ev] = shuffle(Ls.slice()); if (b.length > 1 && b[b.length - 1] === sayLast[ev]) { var q = b[0]; b[0] = b[b.length - 1]; b[b.length - 1] = q; } }
+  return (sayLast[ev] = b.pop());
+}
+// at: optional speaker position; nm: optional name for the bubble (for the twins)
+function say(ev, follow, at, nm) {
+  var cfg = SAY[ev] || [1, 0], pri = cfg[0];
+  if (mode !== 'play' || !LINES[ev] || !LINES[ev].length) return false;
+  if (sayNext[ev] > playT) return false;
+  if (sayNow) {
+    if (pri >= 3 && sayNow.pri < 3) { sayStop(); return say(ev, follow, at, nm); }
+    if (pri >= 2 && !sayAfter) sayAfter = { ev: ev, until: playT + sayNow.left + 1.5, at: at, nm: nm };
+    return false;
+  }
+  if (!follow && playT - sayGapT < QUIET[pri]) return false;
+  if (!follow && pri < 3 && ev === sayLastEv) return false;
+  if (!follow && cfg[2] && Math.random() > cfg[2]) return false;
+  var line = linePick(ev), who = WHO[ev] || 'raju', cast = CAST[who];
+  sayNext[ev] = playT + cfg[1] * (LINES[ev].length === 1 ? 2 : 1); sayLastEv = ev;
+  var dur = clamp(1.2 + line[1].split(/\s+/).length * 0.3, 2, 4), vd = Vo.play(line[0]);
+  if (vd) dur = Math.max(dur, vd + 0.35);
+  sayNow = { ev: ev, pri: pri, left: dur, who: who, at: at };
+  sayEl.innerHTML = '<small></small>'; sayEl.firstChild.textContent = nm || cast.name; sayEl.appendChild(document.createTextNode(line[1]));
+  sayEl.style.setProperty('--bg', cast.bg);
+  sayEl.className = 'show';
+  sayW = sayEl.offsetWidth || 200; sayH = sayEl.offsetHeight || 50;
+  sayPlace();
+  var fl = FOLLOW[ev];
+  if (fl && Math.random() < fl[1]) sayAfter = { ev: fl[0], until: playT + dur + 3 };
+  return true;
+}
+function sayStop() { if (sayNow) sayGapT = playT; sayNow = null; sayEl.className = sayEl.className.replace('show', ''); Vo.stop(); }
+function sayUpdate(dt) {
+  if (!sayNow) return;
+  sayNow.left -= dt;
+  if (sayNow.left <= 0) { sayStop(); if (sayAfter) { var q = sayAfter; sayAfter = null; if (playT <= q.until) say(q.ev, true, q.at, q.nm); } }
+}
+var WHOA = { raju: RAJU, tinku: FR[0], gudiya: FR[1], golu: FR[2], dadi: DADI, sharma: SHARMA, bablu: TWINS[0], pappu: TWINS[1], doodh: DOODH, pinky: PINKY, mummy: MUMMY, aunty: AUNTY };
+function speakerPos(who, at) {
+  if (at) return at;
+  if (who === 'you') return camPoint(0, -0.62, 3);
+  var a = WHOA[who];
+  if (a && (a.on || who === 'raju')) return headOf(a);
+  if (who === 'gudiya' || who === 'golu' || who === 'tinku') return headOf(FR[0]);
+  return headOf(RAJU);
+}
+function sayPlace() {
+  if (!sayNow) return;
+  var w = speakerPos(sayNow.who, sayNow.at), p = R.project(w[0], w[1], w[2]);
+  if (!p) return;
+  var up = sayNow.who === 'you' || (p.y - sayH - 18 >= 160 && p.y + sayH + 30 > H * 0.55);
+  var cx = clamp(p.x, sayW / 2 + 8, W - sayW / 2 - 8), tx = clamp(p.x - cx + sayW / 2, 20, sayW - 20);
+  var top = up ? p.y - sayH - 18 : p.y + 16;
+  top = clamp(top, 150, H - sayH - (hintTxt ? 140 : 14));
+  sayEl.style.left = cx + 'px'; sayEl.style.top = top + 'px'; sayEl.style.setProperty('--tx', tx + 'px');
+  sayEl.classList.toggle('up', up);
+}
+
+/* ---------- HUD ---------- */
+var hintEl = $('hint'), lastHud = '';
+function updateHUD() {
+  var tl = Math.max(0, Math.ceil(timeLeft)), key = score + '|' + tl;
+  if (key === lastHud) return; lastHud = key;
+  $('score').textContent = score; $('tsec').textContent = tl;
+  $('time').classList.toggle('low', tl <= 10 && state === 'play');
+}
+function updateCombo(bump) {
+  var el = $('combo'), mult = combo >= 12 ? 4 : combo >= 7 ? 3 : combo >= 3 ? 2 : 1;
+  el.textContent = combo + ' in a row' + (mult > 1 ? ' · x' + mult : '');
+  el.classList.toggle('off', combo < 2);
+  if (bump && !RM) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function hint(txt) { hintEl.classList.remove('evt'); if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl.textContent = txt; hintEl.classList.toggle('show', !!txt); }
+function banner(txt, dur) { hintTxt = txt; hintEl.textContent = txt; hintEl.classList.add('show', 'evt'); hintOffAt = playT + dur; }
+
+/* ---------- flow ---------- */
+function show(id) { ['title', 'over', 'pause'].forEach(function (s) { $(s).classList.toggle('show', s === id); }); }
+function resetWorld() {
+  SPL = []; parts = []; balloons = []; splatEl.innerHTML = '';
+  ACT.forEach(function (a) { a.tint = [1, 1, 1]; a.spl = []; a.hits = 0; a.hitT = 9; a.path = null; a.mb = 0; a.angry = 0; a.dodge = 0; a.dodgeCd = 0; a.x = a.hx; a.z = a.hz; a.yaw = a.hyaw; });
+  FR.forEach(function (f) { f.mode = 'dance'; f.taunt = 0; f.thr = 9; });
+  [AUNTY, SHARMA, TWINS[0], TWINS[1], DOODH, PINKY, MUMMY].forEach(function (a) { a.on = false; });
+  AUNTY.done = false; DADI.mode = 'sit'; DOG2.mode = 'sleep'; evNow = null; dbl = false;
+}
+function startGame() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  state = 'play'; mode = 'play'; paused = false; phase = 'play'; show(null); $('hud').classList.add('show'); $('pz').hidden = false;
+  score = 0; combo = 0; maxCombo = 0; hitsN = 0; throws = 0; missRun = 0; megaReady = false; megaGiven = 0; dadiHits = 0; sharmaHit = false;
+  playT = 0; timeLeft = ROUND; posted = false; overAnim = null; shakeA = 0; endT = 0; said10 = false; lastTick = 99; lastThrowT = 0; taught = 0; lastHud = '';
+  popsEl.innerHTML = ''; $('mega').classList.remove('on');
+  evPool = shuffle(Object.keys(EV)); evNext = 6.3;
+  resetWorld(); updateHUD(); updateCombo();
+  sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; sayLastEv = null;
+  hint('Tap anyone to splash them!');
+  say('start');
+}
+function endRound() {
+  phase = 'end'; hint(''); sayStop(); sayAfter = null;
+  if (evNow && evNow.id === 'dance') dbl = false;
+  if (!dadiHits) { score += 100; updateHUD(); popMid('Dadi\'s blessing +100', 'big'); say('dadiBless'); Snd.cheer(); gulal(DADI.x, DADI.y0 + 1.6, DADI.z, PAINT[1]); endT = 2.6; }
+  else { popMid('Time up!', 'big'); endT = 1.5; }
+}
+function showOver() {
+  state = 'over'; mode = 'demo'; $('hud').classList.remove('show'); $('pz').hidden = true; hint(''); $('mega').classList.remove('on');
+  var newBest = score > best && score > 0;
+  if (newBest) { best = score; saveBest(best); }
+  var stars = score >= 2200 ? 3 : score >= 1000 ? 2 : score >= 400 ? 1 : 0;
+  var lines = ['Every rangeela starts somewhere. One more round?', 'Nice splashing! The mohalla is getting colourful.',
+    'Shaandaar! Even Sharma ji is smiling now.', 'Holi legend! The whole mohalla is a rainbow.'];
+  var starSvg = '<svg viewBox="0 0 48 48"><path d="M24 4l6 13 14 1.6-10.5 9.5 3 14L24 35l-12.5 7.1 3-14L4 18.6 18 17z"/></svg>', h = '';
+  for (var i = 0; i < 3; i++) h += '<span class="' + (i < stars ? 'on' : '') + '" style="animation-delay:' + (0.45 + i * 0.18) + 's">' + starSvg + '</span>';
+  $('stars').innerHTML = h; $('stars').setAttribute('aria-label', stars + ' of 3 stars');
+  $('oHead').textContent = stars >= 2 ? 'Holi hai!' : 'Time up!';
+  $('oScore').textContent = '0'; $('oBest').textContent = best; $('oNew').hidden = !newBest;
+  var acc = throws ? Math.min(100, Math.round(hitsN / throws * 100)) : 0;
+  $('oStats').textContent = hitsN + ' splashes · ' + acc + '% aim · best streak ' + maxCombo + (sharmaHit ? ' · Sharma ji coloured!' : '') + (dadiHits ? '' : ' · Dadi stayed dry');
+  sayStop(); sayAfter = null;
+  var quote = linePick(newBest ? 'best' : stars >= 2 ? 'overGood' : 'overMeh');
+  $('oLine').textContent = quote ? '“' + quote[1] + '”' : lines[stars];
+  if (quote) Vo.play(quote[0]);
+  overAnim = { t: -0.3, dur: Math.min(1.4, 0.5 + score / 2500), score: score };
+  lockUntil = performance.now() + 700;
+  show('over'); Snd.over(); buzz(50);
+  if (!posted) {
+    posted = true;
+    try { window.parent.postMessage({ type: 'bello-game-over', game: 'holi-splash', score: score }, '*'); } catch (e) { /* ignore */ }
+  }
+  resetWorld();
+}
+function pauseGame() { if (state !== 'play' || paused) return; paused = true; sayStop(); sayAfter = null; show('pause'); }
+function resume() { if (!paused) return; paused = false; show(null); last = performance.now(); }
+
+/* ---------- input: tap where you want the balloon to land ---------- */
+cv.addEventListener('pointerdown', function (e) {
+  e.preventDefault();
+  if (state !== 'play' || paused) return;
+  var r = cv.getBoundingClientRect();
+  throwAt((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+});
+cv.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+// keyboard: Space throws at someone (never at the people you mustn't splash)
+function keyThrow() {
+  var c = ACT.filter(function (a) { return a.on && !a.nohit && a.role !== 'sheet'; });
+  if (!c.length || cool > 0 || phase !== 'play') return;
+  var a = pick(c); launch([a.x, a.y0 + a.h * 0.55, a.z], 'a', a);
+}
+window.addEventListener('keydown', function (e) {
+  var k = e.code || e.key;
+  if (e.target && e.target.tagName === 'BUTTON' && state !== 'play' && (k === 'Space' || k === 'Enter')) return;
+  if (paused && (k === 'Space' || k === 'Enter')) { e.preventDefault(); resume(); return; }
+  if (state === 'title' && (k === 'Space' || k === 'Enter')) { e.preventDefault(); startGame(); return; }
+  if (state === 'over' && (k === 'Space' || k === 'Enter')) { e.preventDefault(); if (performance.now() >= lockUntil) startGame(); return; }
+  if (state !== 'play' || e.repeat) return;
+  if (k === 'Space' || k === 'Enter') { e.preventDefault(); keyThrow(); }
+  else if (k === 'KeyP' || k === 'Escape') pauseGame();
+});
+$('play').addEventListener('click', function () { Snd.click(); startGame(); });
+$('again').addEventListener('click', function () { if (performance.now() < lockUntil) return; Snd.click(); startGame(); });
+$('resume').addEventListener('click', function () { Snd.click(); resume(); });
+$('pz').addEventListener('click', function () { Snd.click(); pauseGame(); });
+$('snd').addEventListener('click', function () {
+  var on = Snd.toggle(), b = $('snd');
+  b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+  if (on) { Snd.click(); Vo.loadAll(); Bgm.start(); } else { Vo.stop(); Bgm.stop(); }
+});
+document.addEventListener('visibilitychange', function () { if (document.hidden) { pauseGame(); Bgm.set(false); } });
+cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pauseGame(); });
+cv.addEventListener('webglcontextrestored', function () { location.reload(); });
+function resize() {
+  var r = app.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); R.size(W, H, dprScale);
+  FOV = clamp(2 * Math.atan(Math.tan(0.33) / (W / H)), 0.95, 1.32);   // narrow phones see a little more
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function () { setTimeout(resize, 150); });
+
+/* ---------- update ---------- */
+function update(dt) {
+  t += dt; playT += dt;
+  shakeA = Math.max(0, shakeA - dt * 0.9); cool -= dt;
+  if (hintOffAt > 0 && playT > hintOffAt) { hint(''); hintOffAt = -1; }
+  sayUpdate(dt);
+  if (mode === 'play' && phase === 'play') {
+    timeLeft -= dt;
+    if (timeLeft <= 10 && !said10) { said10 = true; say('timeLow'); }
+    var tl = Math.ceil(timeLeft); if (tl <= 5 && tl < lastTick && tl > 0) { lastTick = tl; Snd.tick(); }
+    if (timeLeft <= 0) { timeLeft = 0; endRound(); }
+    if (!evNow && playT >= evNext && timeLeft > 9 && evPool.length) evStart(evPool.pop());
+    if (playT - lastThrowT > 6.5) { say('idle'); lastThrowT = playT - 3; }
+    if (taught === 0 && (throws > 0 && playT > 1.2 || playT > 3)) { taught = 1; hint('Never splash Dadi, Mummy or Kalu!'); hintOffAt = Math.max(playT + 2.6, 5.8); }
+  } else if (phase === 'end') {
+    endT -= dt; if (endT <= 0 && state === 'play') showOver();
+  }
+  if (evNow) evNow.t += dt;
+  if (evNow && evNow.id === 'dance' && evNow.t > 7) evEnd();
+  updateActors(dt);
+  updateBalloons(dt);
+  updateParts(dt);
+  for (var i = 0; i < SPL.length; i++) SPL[i].age += dt;
+  updateHUD();
+  // on the title screen the balloons fly by themselves
+  if (mode === 'demo') {
+    demoT -= dt;
+    if (demoT <= 0) { demoT = rnd(0.9, 1.7); var c = ACT.filter(function (a) { return a.on && !a.nohit; }); if (c.length) { var a = pick(c); launch([a.x, a.y0 + a.h * 0.55, a.z], 'a', a); } }
+  }
+}
+
+function updateActors(dt) {
+  RINGC.a += dt * (dbl ? 0.5 : 0.22);
+  var beats = beatNow();
+  ACT.forEach(function (a) { a.hitT += dt; a.mt += dt; if (a.dodgeCd > 0) a.dodgeCd -= dt; if (a.angry > 0) a.angry -= dt; });
+  // the dancers in their ring around the dhol (or round Mummy when there's gujiya)
+  var serve = MUMMY.on && MUMMY.mode === 'serve';
+  FR.forEach(function (f, i) {
+    f.taunt -= dt; f.gul -= dt; f.thr += dt;
+    if (f.mode === 'scatter') { stepMove(f, dt); return; }
+    var ang = RINGC.a + i * 2.094 + 0.5, rr = (dbl ? 2.6 : 2.0) + Math.sin(t * 0.7 + i * 2) * 0.25, sx = RINGC.x + Math.cos(ang) * rr, sz = RINGC.z + Math.sin(ang) * rr * 0.8;
+    if (serve) { sx = MUMMY.x + 0.95 + (i - 1) * 0.15; sz = MUMMY.z + (i - 1) * 0.7; }
+    var dx = sx - f.x, dz = sz - f.z, d = Math.hypot(dx, dz);
+    if (d > 0.35) { f.path = [[sx, sz]]; f.sp = d > 1.5 ? 3.0 : 1.6; stepMove(f, dt); }
+    else { f.path = null; f.x += dx * Math.min(1, dt * 4); f.z += dz * Math.min(1, dt * 4); f.mb = Math.max(0, f.mb - dt * 5); f.yaw = angTo(f.yaw, serve ? faceYaw(MUMMY.x - f.x, MUMMY.z - f.z) : camYaw(f) + Math.sin(t * 0.8 + i * 2) * 0.6, Math.min(1, dt * 5)); }
+    if (f.gul <= 0 && f.mb < 0.3 && !serve) { f.gul = dbl ? rnd(1, 2) : rnd(3.5, 6.5); f.thr = 0; gulal(f.x, f.h + 0.4, f.z, pick(PAINT)); if (mode === 'play') Snd.puff(); }
+  });
+  // Raju just keeps drumming
+  RAJU.yaw = angTo(RAJU.yaw, camYaw(RAJU) + Math.sin(t * 0.5) * 0.4, Math.min(1, dt * 3));
+  // Dadi: on her charpai, unless she's off for a dance
+  var dd = DADI;
+  if (dd.mode === 'up') { if (dd.mt > 0.6) { dd.mode = 'walk'; dd.y = 0; goPath(dd, [[-1.95, -4.0], [-1.1, -5.6]], 0.95, function () { dd.mode = 'dance'; dd.mt = 0; }); } }
+  else if (dd.mode === 'walk' || dd.mode === 'back') stepMove(dd, dt);
+  else if (dd.mode === 'dance') { dd.yaw = angTo(dd.yaw, camYaw(dd) + Math.sin(t * 1.6) * 0.8, Math.min(1, dt * 3)); if (dd.mt > 4.2) { dd.mode = 'back'; goPath(dd, [[-1.95, -4.0], [-2.42, -3.95]], 0.95, function () { dd.mode = 'sit'; dd.yaw = -HALF_PI; dd.x = dd.hx; dd.z = dd.hz; if (evNow && evNow.id === 'dadi') evEnd(); }); } }
+  else if (dd.mode === 'sit') dd.yaw = angTo(dd.yaw, -HALF_PI, Math.min(1, dt * 4));
+  // Kalu
+  var g = DOG2;
+  if (g.mode === 'sniff' || g.mode === 'zoom' || g.mode === 'home') stepMove(g, dt);
+  else if (g.mode === 'sniffing' && g.mt > 1.6) { g.mode = 'home'; goPath(g, [[g.hx, g.hz]], 1.8, function () { g.mode = 'sleep'; g.yaw = g.hyaw; }); }
+  else if (g.mode === 'shake' && g.mt > 1.2) { g.mode = evNow && evNow.id === 'zoomies' ? 'zoom' : 'home'; if (g.mode === 'home') goPath(g, [[g.hx, g.hz]], 1.8, function () { g.mode = 'sleep'; g.yaw = g.hyaw; }); else goPath(g, [[-1.25, -2.75]], 4.2, function () { g.mode = 'sleep'; g.yaw = 0.7; evEnd(); }); }
+  if (g.mode === 'shake' && g.mt < 1 && Math.random() < dt * 20) part({ k: 'drop', x: g.x + rnd(-0.3, 0.3), y: 0.5, z: g.z + rnd(-0.3, 0.3), vx: rnd(-2, 2), vy: rnd(1, 2), vz: rnd(-2, 2), life: 0.4, size: 0.04, col: pick(g.spl.length ? g.spl : [{ col: WHITE }]).col, g: 9 });
+  // Verma aunty on her balcony
+  if (AUNTY.on && AUNTY.mt > 8) AUNTY.on = false;
+  // the guests
+  var s = SHARMA;
+  if (s.on) {
+    if (s.dodge > 0) { s.dodge -= dt; var q = inYard(s.x + s.dvx * dt, s.z + s.dvz * dt); s.x = q[0]; s.z = q[1]; }
+    else if (s.mode === 'angry') { if (s.angry <= 0) s.mode = 'walk'; }
+    else if (s.mode === 'join') { if (!s.path) { goPath(s, [[RINGC.x - 1.6, RINGC.z + 1.1]], 1.8, function () { s.mode = 'dancing'; s.mt = 0; }); } stepMove(s, dt); }
+    else if (s.mode === 'dancing') { s.yaw = angTo(s.yaw, camYaw(s), Math.min(1, dt * 4)); if (s.mt > 5.5) { s.mode = 'leaving'; goPath(s, [[0, -11.8], [0, -16.5]], 1.5, function () { s.on = false; evEnd(); }); } }
+    else stepMove(s, dt);
+  }
+  TWINS.forEach(function (k) {
+    if (!k.on) return;
+    if (k.wait > 0) { k.wait -= dt; return; }
+    if (k.mode === 'run' || k.mode === 'leave') stepMove(k, dt);
+    else if (k.mode === 'aim') {
+      k.yaw = angTo(k.yaw, camYaw(k), Math.min(1, dt * 8)); k.charge += dt;
+      if (k.charge > 1.8) {
+        k.mode = 'giggle'; k.mt = 0; k.cycles++; Snd.squirt();
+        var c = pick(PAINT); k.jet = c;
+        for (var j = 0; j < (RM ? 6 : 16); j++) { var u = j / 16; part({ k: 'jet', x: k.x, y: k.h, z: k.z, vx: (EYE[0] - k.x) * 0.9 + rnd(-0.3, 0.3), vy: (EYE[1] - k.h) * 0.9 + 4.2, vz: (EYE[2] - k.z) * 0.9 + rnd(-0.3, 0.3), life: 0.55 - u * 0.2, size: rnd(0.08, 0.13), col: c, g: 7.6, dl: u * 0.25 }); }
+        if (mode === 'play') setTimeout(function () { if (mode === 'play' && !paused) { screenSplat(c); combo = 0; updateCombo(); say('squirt', false, headOf(k), k.name); } }, 420);
+      }
+    } else if (k.mode === 'giggle') { if (k.mt > 1.0) { if (evNow && evNow.t > 13) twinsLeave(); else twinNext(k, 0); } }
+    else if (k.mode === 'hurt') { if (k.hitT > 0.8) { if (evNow && evNow.t > 13) twinsLeave(); else twinNext(k, 0); } }
+    if (evNow && evNow.id === 'pichkari' && evNow.t > 16 && k.mode !== 'leave') twinsLeave();
+  });
+  if (DOODH.on) { stepMove(DOODH, dt); DOODH.wob = Math.max(0, (DOODH.wob || 0) - dt); if (DOODH.wob === 0 && Math.random() < dt * 0.3) Snd.bell(); }
+  var p = PINKY;
+  if (p.on) {
+    if (p.mode === 'walk' || p.mode === 'out') stepMove(p, dt);
+    else if (p.mode === 'pose') { p.yaw = angTo(p.yaw, camYaw(p) + 0.3, Math.min(1, dt * 4)); if (p.mt > 9) { p.mode = 'out'; goPath(p, [[3.0, -4.3], [6.4, -4.2]], 1.7, function () { p.on = false; evEnd(); }); } }
+  }
+  var m = MUMMY;
+  if (m.on) {
+    if (m.mode === 'walk' || m.mode === 'in') stepMove(m, dt);
+    else if (m.mode === 'serve' && m.mt > 7) { m.mode = 'in'; goPath(m, [[-4.3, -5.6]], 1.2, function () { m.on = false; evEnd(); }); }
+  }
+}
+
+/* ---------- render ---------- */
+var BNOW = 0;
+function render() {
+  var xf = R.xf, i, sk = shakeA * shakeA;
+  BNOW = beatNow();
+  var bc = Math.floor(BNOW), bp = BNOW - bc;
+  EYE[0] = Math.sin(t * 0.37) * 0.12 + (sk ? rnd(-1, 1) * sk * 0.6 : 0); EYE[1] = 9 + Math.sin(t * 0.5) * 0.06 + (sk ? rnd(-1, 1) * sk * 0.4 : 0); EYE[2] = 0.4;
+  TGT[0] = Math.sin(t * 0.29) * 0.18; TGT[1] = 0; TGT[2] = -7.8;
+  var fx = TGT[0] - EYE[0], fy = TGT[1] - EYE[1], fz = TGT[2] - EYE[2], fl = Math.hypot(fx, fy, fz); F[0] = fx / fl; F[1] = fy / fl; F[2] = fz / fl;
+  var rx = -F[2], rz = F[0], rl = Math.hypot(rx, rz); RT[0] = rx / rl; RT[1] = 0; RT[2] = rz / rl;
+  UP[0] = RT[1] * F[2] - RT[2] * F[1]; UP[1] = RT[2] * F[0] - RT[0] * F[2]; UP[2] = RT[0] * F[1] - RT[1] * F[0];
+  R.frame({ eye: EYE, target: TGT, fov: FOV, near: 0.1, far: 200, fog: FOG, fogNear: 24, fogFar: 70, sun: LIGHT.sun, sunCol: LIGHT.sunCol, sky: LIGHT.sky, ground: LIGHT.ground });
+  xf.reset(); R.draw(SCENE);
+  // the sheets on the line swing in the breeze
+  SHEETS.forEach(function (s, j) {
+    var sw = Math.sin(t * 1.6 + j * 1.3) * 0.1 + (s.hitT < 0.6 ? Math.sin(s.hitT * 20) * (0.6 - s.hitT) * 0.6 : 0);
+    xf.reset().t(s.x, 2.5, s.z).rx(sw); R.draw(SHEETM, s.tint); drawBlobs(s.spl, 2);
+  });
+  // splash marks (no depth writes, so they all sit flat on the tiles and walls)
+  R.blend(true); R.depthWrite(false);
+  for (i = 0; i < SPL.length; i++) {
+    var sp = SPL[i], gr = Math.min(1, sp.age * 9), rr2 = sp.r * (0.5 + 0.5 * gr);
+    xf.reset().t(sp.x, sp.n === 'y' ? 0.012 : sp.y, sp.z);
+    if (sp.n === 'xp' || sp.n === 'xn') xf.rz(HALF_PI); else if (sp.n === 'z') xf.rx(HALF_PI);
+    xf.ry(sp.rot).s(rr2, 1, rr2); R.draw(sp.m, sp.col, 0.86, true);
+  }
+  // shadows
+  for (i = 0; i < ACT.length; i++) { var sa = ACT[i]; if (!sa.on || sa.y0 > 0.5) continue; xf.reset().t(sa.x, 0.02, sa.z).s(sa.role === 'dog' ? 0.55 : 0.36 * sa.s / 0.95, 1, sa.role === 'dog' ? 0.7 : 0.36 * sa.s / 0.95); R.draw(DISC, C.shadow, 0.26, true); }
+  if (DOODH.on) { xf.reset().t(DOODH.x, 0.02, DOODH.z).ry(DOODH.yaw).s(0.35, 1, 0.9); R.draw(DISC, C.shadow, 0.24, true); }
+  // where the next balloon is heading
+  for (i = 0; i < balloons.length; i++) { var bb = balloons[i]; if (bb.st !== 'fly') continue; var gy = bb.n === 'y' || bb.n === 'a' ? 0.03 : -1; if (gy < 0) continue; xf.reset().t(bb.E[0], gy, bb.E[2]).s(bb.mega ? 2.0 : 0.4, 0.4, bb.mega ? 2.0 : 0.4); R.draw(RING, bb.col, 0.55 * Math.min(1, bb.u * 3), true); }
+  R.depthWrite(true); R.blend(false);
+
+  // people
+  FR.forEach(function (f, j) {
+    var e = dbl ? 1.35 : 1, pp = dancePose(f.style, (bp + j * 0.17) % 1, bc + (j === 1 ? 1 : 0), e);
+    if (f.mb > 0) pp = mixPose(pp, gait(f.run, 1, 1), f.mb);
+    if (f.thr < 0.7) { var tk = Math.sin(f.thr / 0.7 * Math.PI); pp = mixPose(pp, { armL: 3.0, armR: 3.0, elbL: 0.2, elbR: 0.2, sprL: 0.3, sprR: 0.3, hop: 0.1, nod: -0.4, kneeL: 0.3, kneeR: 0.3, hipL: 0.15, hipR: 0.15 }, tk); }
+    if (f.taunt > 0) pp = tauntPose(t + j, pp);
+    if (MUMMY.on && MUMMY.mode === 'serve' && f.mb < 0.5) { pp = standPose(t, j); reach(pp, 1, 0.1, 1.05, -0.45); pp.hop = Math.abs(Math.sin(t * 7 + j)) * 0.05; pp.nod = -0.1; }
+    if (f.hitT < 0.8) pp = flinch(pp, Math.sin(Math.min(1, f.hitT / 0.8) * Math.PI));
+    drawKid(f.k, f.x, 0, f.z, f.yaw, f.s, pp, null, f);
+  });
+  // Raju on the dhol: the dagga on the beat, the tilli in between
+  var rp = dancePose(2, bp, bc, 0.5), hitR = Math.pow(1 - bp, 5), hitL = Math.pow(1 - ((bp + 0.5) % 1), 5);
+  rp.armL = rp.armR = 0; reach(rp, 1, 0.36, 0.92 + 0.28 * (1 - hitR), -0.26 - 0.1 * (1 - hitR)); reach(rp, -1, -0.36, 0.9 + 0.22 * (1 - hitL), -0.3);
+  rp.nod = 0.1 - hitR * 0.15; rp.lean = 0.05;
+  if (RAJU.hitT < 0.6) { rp.lean = -0.2; rp.hop = Math.sin(RAJU.hitT / 0.6 * Math.PI) * 0.1; }
+  drawKid(RAJU.k, RAJU.x, 0, RAJU.z, RAJU.yaw, RAJU.s, rp, STICK, RAJU, DHOL);
+  drawDadi(bp, bc);
+  drawDog();
+  if (AUNTY.on) {
+    var ap = Math.min(1, AUNTY.mt * 3) * Math.min(1, (6.5 - AUNTY.mt) * 3), apz = standPose(t, 3);
+    if (AUNTY.hitT < 1.2 || AUNTY.mt < 2.5) { apz.armR = 2.6 + Math.sin(t * 12) * 0.3; apz.elbR = 1.0; apz.sprR = 0.3; reach(apz, -1, -0.26, 0.82, 0.02); apz.hop = Math.abs(Math.sin(t * 9)) * 0.04; }
+    else { reach(apz, -1, -0.27, 0.82, 0.02); reach(apz, 1, 0.27, 0.82, 0.02); }
+    drawKid(KAUNTY, AUNTY.x + (1 - ap) * 1.0, AUNTY.y0, AUNTY.z, AUNTY.yaw, AUNTY.s, apz, null, AUNTY);
+  }
+  if (SHARMA.on) {
+    var s = SHARMA, sp2;
+    if (s.mode === 'dancing') sp2 = dancePose(0, bp, bc, 1);
+    else {
+      sp2 = mixPose(standPose(t, 4), gait(s.run, 0, 1), s.mb);
+      if (!s.hits) { reach(sp2, -1, -0.14, 0.95, -0.24); reach(sp2, 1, 0.14, 0.95, -0.24); }   // tiptoeing, holding his kurta clear
+      if (s.mode === 'angry') { sp2 = standPose(t, 4); sp2.armR = 2.7 + Math.sin(t * 14) * 0.35; sp2.elbR = 0.9; sp2.armL = 2.4 - Math.sin(t * 14) * 0.3; sp2.elbL = 1.0; sp2.sprL = sp2.sprR = 0.35; sp2.hop = Math.abs(Math.sin(t * 9)) * 0.1; sp2.nod = -0.45; s.yaw = angTo(s.yaw, camYaw(s), 0.2); }
+    }
+    if (s.dodge > 0) { var dk = Math.sin((0.3 - s.dodge) / 0.3 * Math.PI); sp2.hop = (sp2.hop || 0) + dk * 0.35; sp2.roll = (sp2.roll || 0) + dk * 0.3 * Math.sign(s.dvx || 1); sp2.kneeL = sp2.kneeR = 0.8 * dk; sp2.hipL = sp2.hipR = 0.4 * dk; }
+    if (s.hitT < 0.7) sp2 = flinch(sp2, Math.sin(Math.min(1, s.hitT / 0.7) * Math.PI));
+    drawKid(s.k, s.x, 0, s.z, s.yaw, s.s, sp2, null, s);
+  }
+  TWINS.forEach(function (k) {
+    if (!k.on) return;
+    var tp;
+    if (k.mode === 'aim') { tp = standPose(t, 6); tp.stance = 0.16; tp.kneeL = tp.kneeR = 0.35; tp.hipL = tp.hipR = 0.2; var pump = Math.abs(Math.sin(k.charge * 9)); reach(tp, 1, 0.05, 1.3, -0.42); reach(tp, -1, -0.02, 1.18 - pump * 0.06, -0.24 + pump * 0.1); tp.nod = -0.5; tp.lean = -0.1; }
+    else if (k.mode === 'giggle') { tp = standPose(t, 6); reach(tp, -1, -0.12, 0.85, -0.2); reach(tp, 1, 0.12, 0.85, -0.2); tp.lean = -0.25 + Math.abs(Math.sin(t * 14)) * 0.12; tp.hop = Math.abs(Math.sin(t * 7)) * 0.06; tp.nod = -0.3; }
+    else tp = mixPose(standPose(t, 6), gait(k.run, 1, 1), k.mb);
+    if (k.hitT < 0.8) tp = flinch(tp, Math.sin(Math.min(1, k.hitT / 0.8) * Math.PI));
+    drawKid(k.k, k.x, 0, k.z, k.yaw, k.s, tp, PICH, k);
+  });
+  if (DOODH.on) {
+    var d = DOODH, wob = Math.sin(t * 16) * (d.wob || 0) * 0.25;
+    xf.reset().t(d.x, 0, d.z).ry(d.yaw).rz(wob); R.draw(CYCLE, d.tint);
+    var cp = { seat: true, lean: 0.25, look: Math.sin(t * 0.8) * 0.4, nod: -0.1 }, ph = d.run * 1.1;
+    footTo(cp, -1, 0.42 + Math.sin(ph) * 0.14, 0.12 + Math.cos(ph) * 0.14); footTo(cp, 1, 0.42 - Math.sin(ph) * 0.14, 0.12 - Math.cos(ph) * 0.14);
+    reach(cp, -1, -0.28, 0.86, -0.45); reach(cp, 1, 0.28, 0.86, -0.45);
+    if (d.hitT < 0.8) { cp.armL = 2.4; cp.elbL = 1.4; }
+    // sitting on the seat (0.12 behind the cycle's middle), leaning with the wobble
+    cp.roll = wob;
+    drawKid(d.k, d.x + Math.sin(d.yaw) * 0.12, 0.9 - 0.58 * d.s, d.z + Math.cos(d.yaw) * 0.12, d.yaw, d.s, cp, null, d);
+  }
+  if (PINKY.on) {
+    var pk = PINKY, pp2 = mixPose(standPose(t, 8), gait(pk.run, 0, 1), pk.mb), ph2 = PHONE;
+    if (pk.mode === 'pose') {
+      var pose = Math.floor(pk.mt / 1.6) % 3;
+      reach(pp2, 1, 0.22, 1.68, -0.5);
+      if (pose === 0) reach(pp2, -1, -0.24, 1.5, -0.15); else if (pose === 1) reach(pp2, -1, -0.26, 0.8, 0.02); else { pp2.armL = 2.7; pp2.elbL = 0.4; pp2.sprL = 0.4; }
+      pp2.roll = [0.12, -0.08, 0.05][pose]; pp2.nod = -0.2; pp2.look = 0.25; pp2.stance = 0.1;
+      if (pk.hits >= 2) pp2.hop = Math.abs(Math.sin(t * 8)) * 0.06;
+    }
+    if (pk.hitT < 0.8) pp2 = flinch(pp2, Math.sin(Math.min(1, pk.hitT / 0.8) * Math.PI));
+    drawKid(pk.k, pk.x, 0, pk.z, pk.yaw, pk.s, pp2, ph2, pk);
+  }
+  if (MUMMY.on) {
+    var mm = MUMMY, mp = mixPose(standPose(t, 2), gait(mm.run, 0, 1), mm.mb);
+    reach(mp, -1, -0.17, 0.98, -0.32); reach(mp, 1, 0.17, 0.98, -0.32);
+    if (mm.angry > 0) { mp.armR = 2.5 + Math.sin(t * 12) * 0.3; mp.elbR = 1; mp.sprR = 0.3; mp.nod = -0.4; }
+    if (mm.hitT < 0.6) mp = flinch(mp, Math.sin(Math.min(1, mm.hitT / 0.6) * Math.PI));
+    drawKid(mm.k, mm.x, 0, mm.z, mm.yaw, mm.s, mp, null, mm, PLATE);
+  }
+  // balloons in the air
+  for (i = 0; i < balloons.length; i++) {
+    var b = balloons[i], wob2 = Math.sin(t * 22 + i) * 0.12, bs = (b.mega ? 0.4 : 0.15) * lerp(b.mega ? 0.19 : 0.3, 1, Math.min(1, b.u * 2.5)), bcol = b.mega ? PAINT[(t * 12 | 0) % 6] : b.col;
+    xf.reset().t(b.x, b.y, b.z).ry(t * 3).rz(Math.sin(t * 9 + i) * 0.4).s(bs * (1 + wob2), bs * (1 - wob2), bs * (1 + wob2)); R.draw(BALLOON, bcol);
+  }
+  // the balloon in your hand, and your bucket on the parapet
+  var hand = camPoint(0.4, -0.7, 1.6);
+  HAND[0] = hand[0]; HAND[1] = hand[1]; HAND[2] = hand[2];
+  var ready = cool <= 0 && phase === 'play', grow = clamp(1 - cool / 0.24, 0, 1);
+  if (state === 'play' && ready || grow > 0.2) {
+    var hs = (megaReady ? 0.075 : 0.045) * (0.3 + 0.7 * grow), hb = Math.sin(t * 3) * 0.008;
+    xf.reset().t(hand[0], hand[1] + hb, hand[2]).ry(t).s(hs, hs, hs); R.draw(BALLOON, megaReady ? PAINT[(t * 8 | 0) % 6] : PAINT[nextCi], 1, false, true);
+  }
+  // the parapet: placed so it fills the bottom of the screen whatever the shape of the phone
+  var pa = camPoint(0, -0.86, 1), dyp = pa[1] - EYE[1], tp2 = -1.15 / dyp, pz2 = EYE[2] + (pa[2] - EYE[2]) * tp2, py2 = EYE[1] - 1.15;
+  if (tp2 > 0) {
+    xf.reset().t(0, py2, pz2); R.draw(PARAPET, null, 1, false, true);
+    var hw = ((py2 - EYE[1]) * F[1] + (pz2 - EYE[2]) * F[2]) * Math.tan(FOV / 2) * W / H;
+    xf.reset().t(hw * 0.84, py2, pz2 + 0.1).s(0.17); R.draw(BUCKET, null, 1, false, true);
+    xf.reset().t(-hw * 0.86, py2, pz2 + 0.1).s(0.22); R.draw(POT, null, 1, false, true);
+  }
+  // particles
+  for (i = 0; i < parts.length; i++) {
+    var p = parts[i]; if (p.k === 'puff' || p.k === 'ring') continue;
+    if (p.dl && p.max - p.life < p.dl) continue;
+    xf.reset().t(p.x, p.y, p.z).s(p.size); R.draw(SPH, p.col, 1, p.k === 'jet');
+  }
+  // bunting
+  for (i = 0; i < FLAGS.length; i++) { var fg = FLAGS[i]; xf.reset().t(fg[0], fg[1], fg[2]).rx(Math.sin(t * 3 + i * 0.8 + fg[0]) * 0.3); R.draw(FLAG, PAINT[fg[3]]); }
+  // sky and kites
+  xf.reset().t(EYE[0], 0, EYE[2]).s(180, 180, 180); R.draw(SKY, null, 1, true, true);
+  xf.reset().t(5 + Math.sin(t * 0.5) * 1.5, 13 + Math.sin(t * 0.9), -30).rz(Math.sin(t * 1.3) * 0.3).s(1.2); R.draw(KITE, null, 1, true);
+  xf.reset().t(-7 + Math.sin(t * 0.4 + 2) * 1.2, 11.5 + Math.sin(t * 0.7 + 1) * 0.8, -26).rz(Math.sin(t * 1.1 + 2) * 0.3).s(1.0); R.draw(KITE, [0.6, 1.2, 1.4], 1, true);
+  // see-through things last: gulal clouds, splash rings, balloon trails
+  R.blend(true); R.depthWrite(false);
+  for (i = 0; i < parts.length; i++) {
+    var q = parts[i]; if (q.k !== 'puff' && q.k !== 'ring') continue;
+    var kq = q.life / q.max;
+    if (q.k === 'ring') { xf.reset().t(q.x, q.y, q.z); if (!q.flat) xf.rx(HALF_PI); xf.s(q.size * (1.4 - kq), 0.5, q.size * (1.4 - kq)); R.draw(RING, q.col, 0.7 * kq, true); }
+    else { var gs = q.size * (1 + (1 - kq) * (q.grow - 1)); xf.reset().t(q.x, q.y, q.z).s(gs); R.draw(SPH, q.col, 0.42 * kq, true); }
+  }
+  for (i = 0; i < balloons.length; i++) {
+    var tb = balloons[i];
+    for (var j = 0; j < tb.trail.length - 1; j++) { var tr = tb.trail[j]; xf.reset().t(tr[0], tr[1], tr[2]).s((tb.mega ? 0.25 : 0.07) * (0.4 + j * 0.12)); R.draw(SPH, tb.mega ? PAINT[j % 6] : tb.col, 0.15 + j * 0.05, true); }
+  }
+  R.depthWrite(true); R.blend(false);
+  sayPlace();
+}
+function drawDadi(bp, bc) {
+  var d = DADI, p, prop = FAN, y = 0;
+  if (d.mode === 'sit') {
+    p = { seat: true, lean: 0.12, look: Math.sin(t * 0.4) * 0.5, nod: 0.05 };
+    footTo(p, -1, 0.5, 0.2); footTo(p, 1, 0.5, 0.24); handsOnKnees(p);
+    p.armR = 1.2 + Math.sin(t * 7) * 0.25; p.elbR = 1.2; p.sprR = 0.25;   // fanning herself
+    if (d.angry > 0) { p.armR = 2.4 + Math.sin(t * 13) * 0.35; p.elbR = 0.8; p.look = lookA(d); p.nod = -0.5; prop = CANE; }
+    y = 0.47 - 0.58 * d.s;
+  } else if (d.mode === 'dance') {
+    p = dancePose(1, bp, bc, 0.45); p.lean = 0.1; prop = CANE;
+  } else {
+    p = mixPose(standPose(t, 1), gait(d.run, 0, 0.75), d.mb); p.lean = 0.16; p.armR = 0.5 + Math.sin(d.run) * 0.15; p.elbR = 0.45; prop = CANE;
+    if (d.mode === 'up') { var k = Math.min(1, d.mt / 0.6); p = { seat: true, lean: 0.4 * (1 - k) + 0.16 }; footTo(p, -1, 0.5 + 0.08 * k, 0.2 * (1 - k)); footTo(p, 1, 0.5 + 0.08 * k, 0.24 * (1 - k)); handsOnKnees(p); y = (0.47 - 0.58 * d.s) * (1 - k); }
+  }
+  if (d.hitT < 0.7) p = flinch(p, Math.sin(Math.min(1, d.hitT / 0.7) * Math.PI) * 0.7);
+  drawKid(d.k, d.x, y, d.z, d.yaw, d.s, p, prop, d);
+}
+function lookA(a) { return lookAt2(a.x, a.z, a.yaw, EYE[0], EYE[2]); }
+function lookAt2(x, z, yaw, wx, wz) { var a = Math.atan2(-(wx - x), -(wz - z)) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); return clamp(a, -1.15, 1.15); }
+function drawDog() {
+  var g = DOG2, xf = R.xf, mv = g.path && g.path.length, sleep = g.mode === 'sleep';
+  xf.reset().t(g.x, mv ? Math.abs(Math.sin(g.run * 2.2)) * 0.1 : 0, g.z).ry(g.yaw);
+  if (g.mode === 'shake') xf.rz(Math.sin(g.mt * 40) * 0.35 * Math.max(0, 1 - g.mt));
+  if (g.mode === 'sniffing') xf.rx(0.12 + Math.sin(t * 9) * 0.05);
+  if (sleep) xf.s(1, 0.72 + Math.sin(t * 1.6) * 0.02, 1);
+  R.draw(DOG, g.tint); drawBlobs(g.spl, 3);
+}
+
+/* ---------- main loop ---------- */
+var last = performance.now(), perfAcc = 0, perfN = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  var raw = (now - last) / 1000, dt = raw; last = now;
+  if (!(dt > 0)) dt = 0; if (dt > 0.05) dt = 0.05;
+  Bgm.tick(!paused && !document.hidden);
+  if (paused) return;
+  update(dt); render(); updateOver(dt);
+  if (raw > 0 && raw < 0.2) { perfAcc += raw; perfN++; }
+  if (perfN >= 90) {
+    if (perfAcc / perfN > 0.024 && dprScale > 1) { dprScale = Math.max(1, dprScale - 0.25); resize(); }
+    perfAcc = 0; perfN = 0;
+  }
+}
+function updateOver(dt) {
+  if (!overAnim) return;
+  overAnim.t += dt;
+  var k = clamp(overAnim.t / overAnim.dur, 0, 1);
+  $('oScore').textContent = Math.round(overAnim.score * (1 - Math.pow(1 - k, 3)));
+  if (k >= 1) overAnim = null;
+}
+resize(); updateHUD(); updateCombo();
+if (best > 0) $('tBest').textContent = 'Best: ' + best + ' points';
+requestAnimationFrame(function (n) { last = n; loop(n); });
+})();
+</script>
+</body>
+</html>
