@@ -44,6 +44,8 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipul
 #ma.look{background:#e0284f;font-size:17px;animation:glow .5s ease-in-out infinite}
 #ma.look b{background:#fff}
 #ma.off{opacity:0}
+#ma.dark{background:#2a2350}#ma.dark b{background:#ffd23d}
+#ma.busy{background:#8a5a20}#ma.busy b{background:#ffd23d}
 #hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);padding:10px 18px;border-radius:999px;
   background:rgba(20,30,70,.72);color:#fffaf0;font-weight:900;font-size:18px;line-height:1.25;width:max-content;max-width:min(340px,92%);text-align:center;opacity:0;transition:opacity .3s}
 #hint.evt{background:#2f56c8;box-shadow:0 4px 0 #1b3486,0 10px 20px rgba(10,20,60,.35);font-size:19px;padding:11px 20px;border-radius:22px}
@@ -641,7 +643,24 @@ var KKIDS = [
   kid({ sweater: hex3('#2f6a4a'), skin: C.skin2 }), kid({ pony: true, pinafore: C.navy, skirt: C.navy, specs: hex3('#2a2a30') }),
   kid({ spiky: true, shorts: true, skin: C.skin2, sweater: hex3('#5a3a8a') }), kid({ side: true, tie: hex3('#2c3e72'), skin: C.skin3 })];
 var KMAAM = kid({ saree: hex3('#2a8a8a'), border: hex3('#e8b84a'), shirt: hex3('#2a8a8a'), pants: hex3('#2a8a8a'), bun: true, hair: hex3('#3a3030'), specs: hex3('#6a3a20'), bindi: true, necklace: hex3('#e8b84a'), bangles: hex3('#e8b84a'), shoe: hex3('#7a3a2a'), skin: C.skin2 });
+var KPRIN = kid({ shirt: hex3('#e6eef8'), pants: hex3('#5a5f6e'), longSleeve: true, sweater: hex3('#3a4a6a'), hair: hex3('#9a9aa2'), side: true, tache: true, tacheCol: hex3('#6a6a70'), specs: hex3('#2a2a30'), tie: hex3('#8a2f3a'), shoe: hex3('#3a2418'), skin: C.skin2 });
+var MONKM = bake(function (b) {          // a cheeky rhesus monkey, sitting; front is -z
+  var fur = hex3('#a07850'), face = hex3('#e8a88a'), dk = hex3('#6a4a30');
+  b.at(PS, fur, 0, 0.17, 0.01, 0.1, 0.13, 0.09); b.at(PS, fur, 0, 0.33, -0.01, 0.075, 0.075, 0.075);
+  b.at(PS, face, 0, 0.32, -0.065, 0.05, 0.045, 0.03); b.at(PB, C.ink, -0.02, 0.335, -0.09, 0.012, 0.012, 0.006); b.at(PB, C.ink, 0.02, 0.335, -0.09, 0.012, 0.012, 0.006);
+  b.at(PS, face, -0.075, 0.34, 0, 0.025, 0.03, 0.015); b.at(PS, face, 0.075, 0.34, 0, 0.025, 0.03, 0.015);
+  [-1, 1].forEach(function (sd) { b.at(PB, fur, sd * 0.07, 0.06, -0.06, 0.05, 0.05, 0.14); b.at(PB, fur, sd * 0.09, 0.15, -0.08, 0.035, 0.12, 0.035, 0, 0.5); });
+  for (var i = 0; i < 6; i++) b.at(PB, dk, 0, 0.05 + i * 0.045, 0.11 + Math.sin(i * 0.6) * 0.05, 0.025, 0.05, 0.025, 0, -0.4 + i * 0.15);   // the tail curling up
+  b.at(PB, hex3('#ffd23d'), 0.06, 0.2, -0.12, 0.02, 0.1, 0.025, 0, 0, 0.4);   // a banana
+});
+var PLANEM = bake(function (b) {         // a folded notebook page, nose at -z
+  var w = hex3('#fbf8f2'), l = hex3('#c9daf5');
+  b.at(PB, w, -0.022, 0, 0, 0.045, 0.002, 0.13, 0.17, 0, -0.18); b.at(PB, w, 0.022, 0, 0, 0.045, 0.002, 0.13, -0.17, 0, 0.18);
+  b.at(PB, w, 0, -0.012, 0.005, 0.003, 0.025, 0.12); b.at(PB, l, -0.02, 0.0015, 0.01, 0.002, 0.001, 0.11, 0.17); b.at(PB, l, 0.02, 0.0015, 0.01, 0.002, 0.001, 0.11, -0.17);
+});
+var ZM = bake(function (b) { var c = hex3('#d8e6ff'); b.at(PB, c, 0, 0.05, 0, 0.06, 0.012, 0.006); b.at(PB, c, 0, 0, 0, 0.075, 0.012, 0.006, 0, 0, 0.93); b.at(PB, c, 0, -0.05, 0, 0.06, 0.012, 0.006); });
 var CHALK = bake(function (b) { b.at(PC, C.chalk, 0, -0.02, -0.02, 0.012, 0.06, 0.012, 0, 0.4); });
+var DUSTER = bake(function (b) { b.at(PB, hex3('#4a3a6a'), 0, -0.03, -0.05, 0.07, 0.05, 0.16); b.at(PB, hex3('#e8e2d8'), 0, -0.065, -0.05, 0.075, 0.02, 0.165); });
 var RULER = bake(function (b) { b.at(PB, hex3('#e8c25a'), 0, -0.2, -0.02, 0.035, 0.42, 0.006); for (var i = 0; i < 8; i++) b.at(PB, C.ink, 0.012, -0.03 - i * 0.05, -0.024, 0.012, 0.003, 0.002); });
 
 /* ---------- pens: built lying along +x (tip at +x), centred ----------
@@ -695,6 +714,37 @@ var HAND_ME = handMesh(C.skin, hex3('#ff9a1f'));
 /* ---------- the classroom ---------- */
 var ROWS = [0, -1.15, -2.3, -3.45];      // desk centres down the middle; benches sit 0.48 behind each
 var COLX = [-1.5, 1.5];                  // the side columns
+
+/* ---------- chalk lettering: a little stroke font (x-height 1, ascenders 2) ---------- */
+function arcPts(cx, cy, rx, ry, a0, a1, n) { var o = []; for (var i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; }
+var GLYPH = {
+  b: { w: 1, s: [[[0, 0], [0, 2]], arcPts(0.5, 0.5, 0.5, 0.5, 0, 360, 14)] },
+  e: { w: 1, s: [[[0.02, 0.5], [1, 0.5]].concat(arcPts(0.5, 0.5, 0.5, 0.5, 0, 318, 14))] },
+  l: { w: 0.45, s: [[[0.2, 0], [0.2, 2]]] },
+  o: { w: 1, s: [arcPts(0.5, 0.5, 0.5, 0.5, 0, 360, 14)] },
+  i: { w: 0.45, s: [[[0.2, 0], [0.2, 1]], [[0.2, 1.35], [0.2, 1.5]]] },
+  s: { w: 0.9, s: [arcPts(0.45, 0.75, 0.42, 0.25, 15, 270, 8).concat(arcPts(0.45, 0.25, 0.42, 0.25, 90, -165, 8))] },
+  t: { w: 0.8, s: [[[0.35, 1.7], [0.35, 0.2]].concat(arcPts(0.6, 0.2, 0.25, 0.2, 180, 300, 4)), [[0, 1], [0.8, 1]]] },
+  '!': { w: 0.4, s: [[[0.2, 2], [0.2, 0.55]], [[0.2, 0.15], [0.2, 0]]] },
+  ' ': { w: 0.6, s: [] }
+};
+// write text in chalk on a wall facing +z; (x, y) is the left end of the baseline, h the x-height
+function chalkText(b, txt, x, y, z, h, col, th) {
+  var cx = x;
+  for (var i = 0; i < txt.length; i++) {
+    var g = GLYPH[txt[i]]; if (!g) continue;
+    g.s.forEach(function (pl) {
+      for (var j = 1; j < pl.length; j++) {
+        var x1 = cx + pl[j - 1][0] * h, y1 = y + pl[j - 1][1] * h, x2 = cx + pl[j][0] * h, y2 = y + pl[j][1] * h, len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 1e-4) continue;
+        b.at(PB, col, (x1 + x2) / 2, (y1 + y2) / 2, z, len + th * 0.8, th, 0.006, 0, 0, Math.atan2(y2 - y1, x2 - x1));
+      }
+    });
+    cx += (g.w + 0.32) * h;
+  }
+  return cx;
+}
+function textWidth(txt, h) { var w = 0; for (var i = 0; i < txt.length; i++) w += ((GLYPH[txt[i]] || GLYPH[' ']).w + 0.32) * h; return w - 0.32 * h; }
 var SCENE = bake(function (b) {
   var i, x, z;
   // floor: speckled mosaic tiles
@@ -710,15 +760,19 @@ var SCENE = bake(function (b) {
   });
   b.at(PB, C.wallLo, 0, 0.5, -5.3, 5.6, 1.0, 0.1); b.at(PB, C.wallHi, 0, 2.1, -5.3, 5.6, 2.2, 0.1); b.at(PB, hex3('#5f9a7e'), 0, 1.0, -5.24, 5.6, 0.04, 0.04);
   b.at(PB, hex3('#fbf6ea'), 0, 3.2, -1.6, 5.6, 0.08, 8.2);
-  // the blackboard, with today's lesson: the leaf and the sun
+  // the blackboard: today's lesson (the leaf and the sun) and, in big letters, the most important fact of all
   b.at(PB, C.wood2, 0, 1.6, -5.24, 3.9, 1.5, 0.05); b.at(PB, C.board, 0, 1.6, -5.21, 3.7, 1.32, 0.04);
   b.at(PB, C.wood2, 0, 0.88, -5.15, 3.9, 0.04, 0.16);
-  [[0.5, 0.52], [0.2, 0.62], [0.9, 0.36], [0.7, 0.52], [0.4, 0.3], [0.65, 0.44]].forEach(function (l, j) { b.at(PB, C.chalk, -1.75 + l[1] / 2 + l[0] * 0.25, 2.05 - j * 0.14, -5.185, l[1], 0.035, 0.01); });
-  for (i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2; b.at(PB, hex3('#ffe36b'), 0.95 + Math.cos(a) * 0.17, 1.95 + Math.sin(a) * 0.17, -5.185, 0.05, 0.022, 0.01, 0, 0, a + HALF_PI); }
-  for (i = 0; i < 8; i++) { var a2 = i / 8 * Math.PI * 2; b.at(PB, hex3('#ffe36b'), 0.95 + Math.cos(a2) * 0.27, 1.95 + Math.sin(a2) * 0.27, -5.185, 0.08, 0.018, 0.01, 0, 0, a2); }
-  for (i = 0; i < 14; i++) { var u = i / 14 * Math.PI * 2; b.at(PB, hex3('#8fe08a'), 0.15 + Math.cos(u) * 0.24, 1.35 + Math.sin(u) * 0.13, -5.185, 0.06, 0.022, 0.01, 0, 0, u + HALF_PI); }
-  b.at(PB, hex3('#8fe08a'), 0.15, 1.35, -5.185, 0.44, 0.018, 0.01, 0, 0, 0.1); b.at(PB, hex3('#8fe08a'), -0.16, 1.28, -5.185, 0.2, 0.018, 0.01, 0, 0, 0.5);
-  b.at(PB, C.chalk, 0.55, 1.65, -5.185, 0.3, 0.018, 0.01, 0, 0, -0.5); b.at(PB, C.chalk, 1.3, 1.25, -5.185, 0.42, 0.03, 0.01); b.at(PB, C.chalk, 1.3, 1.16, -5.185, 0.3, 0.03, 0.01);
+  for (i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2; b.at(PB, hex3('#ffe36b'), 0.85 + Math.cos(a) * 0.13, 2.0 + Math.sin(a) * 0.13, -5.185, 0.04, 0.02, 0.01, 0, 0, a + HALF_PI); }
+  for (i = 0; i < 8; i++) { var a2 = i / 8 * Math.PI * 2; b.at(PB, hex3('#ffe36b'), 0.85 + Math.cos(a2) * 0.21, 2.0 + Math.sin(a2) * 0.21, -5.185, 0.06, 0.016, 0.01, 0, 0, a2); }
+  for (i = 0; i < 14; i++) { var u = i / 14 * Math.PI * 2; b.at(PB, hex3('#8fe08a'), -0.35 + Math.cos(u) * 0.2, 1.98 + Math.sin(u) * 0.1, -5.185, 0.05, 0.02, 0.01, 0, 0, u + HALF_PI); }
+  b.at(PB, hex3('#8fe08a'), -0.35, 1.98, -5.185, 0.36, 0.016, 0.01, 0, 0, 0.1); b.at(PB, hex3('#8fe08a'), -0.6, 1.92, -5.185, 0.16, 0.016, 0.01, 0, 0, 0.5);
+  for (i = 0; i < 3; i++) b.at(PB, C.chalk, 0.1 + i * 0.16, 2.0 + (i & 1) * 0.04, -5.185, 0.1, 0.016, 0.01, 0, 0, i & 1 ? -0.5 : 0.5);   // arrows: sun -> leaf
+  var BH = 0.17, bx = -textWidth('bello is best!', BH) / 2, bcol = hex3('#ffe36b');
+  bx = chalkText(b, 'bello', bx, 1.16, -5.185, BH, bcol, 0.034);
+  chalkText(b, ' is best!', bx, 1.16, -5.185, BH, C.chalk, 0.034);
+  for (i = 0; i < 24; i++) { var ux = -1.22 + i * 0.106; b.at(PB, hex3('#ff9ac2'), ux, 1.06 + Math.sin(i * 1.3) * 0.015, -5.185, 0.11, 0.022, 0.01, 0, 0, Math.cos(i * 1.3) * 0.18); }   // a wavy underline
+  [[1.45, 1.42], [1.55, 1.3]].forEach(function (h) { for (var k = 0; k < 10; k++) { var hu = k / 10 * Math.PI * 2; b.at(PB, hex3('#ff9ac2'), h[0] + 16 * Math.pow(Math.sin(hu), 3) * 0.0045, h[1] + (13 * Math.cos(hu) - 5 * Math.cos(2 * hu) - 2 * Math.cos(3 * hu)) * 0.0045, -5.185, 0.03, 0.018, 0.01, 0, 0, hu); } });   // little hearts
   b.at(PB, C.chalk, 1.6, 0.92, -5.12, 0.07, 0.02, 0.02); b.at(PB, hex3('#4a3a6a'), -1.4, 0.93, -5.12, 0.18, 0.05, 0.07);   // chalk stub and duster on the ledge
   // the clock above the board (its hands are drawn every frame)
   b.at(PC, hex3('#fbf6ea'), 0, 2.72, -5.22, 0.2, 0.03, 0.2, 0, HALF_PI); b.at(PC, hex3('#c0392b'), 0, 2.72, -5.235, 0.22, 0.02, 0.22, 0, HALF_PI);
@@ -735,12 +789,11 @@ var SCENE = bake(function (b) {
   b.at(PB, C.wood2, 2.74, 1.75, -2.4, 0.05, 0.85, 1.5); b.at(PB, hex3('#c99a5f'), 2.72, 1.75, -2.4, 0.04, 0.76, 1.4);
   [['#ffe36b', -0.45, 0.15], ['#9be8ff', 0.0, 0.2], ['#ff9ac2', 0.45, 0.1], ['#b7f59a', -0.25, -0.2], ['#fbf6ea', 0.3, -0.18]].forEach(function (n) { b.at(PB, hex3(n[0]), 2.69, 1.75 + n[2], -2.4 + n[1], 0.01, 0.28, 0.34, 0, 0, 0); });
   b.at(PB, hex3('#fbf6ea'), 2.73, 1.9, -0.5, 0.03, 0.7, 0.9); [['#d2343a', 0.15], ['#2a5bd7', 0.0], ['#2f9a5a', -0.15]].forEach(function (n) { b.at(PB, hex3(n[0]), 2.71, 1.95 + n[1], -0.5, 0.01, 0.06, 0.7); });
-  // the teacher's table: a register, the chalk box, a globe
-  b.at(PB, C.wood2, 1.55, 0.92, -4.55, 1.2, 0.05, 0.6); [[-0.55, -0.25], [0.55, -0.25], [-0.55, 0.25], [0.55, 0.25]].forEach(function (l) { b.at(PB, C.wood2, 1.55 + l[0], 0.53, -4.55 + l[1], 0.05, 0.75, 0.05); });
-  b.at(PB, C.wood, 1.55, 0.6, -4.27, 1.15, 0.6, 0.03);
-  b.at(PB, hex3('#2a5bd7'), 1.25, 0.96, -4.5, 0.26, 0.03, 0.34); b.at(PB, C.white, 1.25, 0.976, -4.5, 0.24, 0.006, 0.32);
-  b.at(PB, C.white, 1.62, 0.98, -4.62, 0.12, 0.07, 0.09);
-  b.at(PC, C.wood2, 1.95, 1.0, -4.6, 0.06, 0.12, 0.06); b.at(PS, hex3('#3d8fd8'), 1.95, 1.16, -4.6, 0.12, 0.12, 0.12); b.at(PS, hex3('#5fbf6a'), 1.98, 1.2, -4.55, 0.07, 0.06, 0.06);
+  // the teacher's table, front right: a register, the chalk box, a globe
+  b.at(PB, C.wood2, 1.15, 0.92, -4.0, 0.95, 0.05, 0.5); [[-0.43, -0.2], [0.43, -0.2], [-0.43, 0.2], [0.43, 0.2]].forEach(function (l) { b.at(PB, C.wood2, 1.15 + l[0], 0.46, -4.0 + l[1], 0.05, 0.9, 0.05); });
+  b.at(PB, C.wood, 1.15, 0.6, -3.77, 0.9, 0.6, 0.03);
+  b.at(PB, hex3('#2a5bd7'), 1.42, 0.96, -3.98, 0.26, 0.03, 0.34); b.at(PB, C.white, 1.42, 0.976, -3.98, 0.24, 0.006, 0.32);
+  b.at(PB, C.white, 1.2, 0.98, -4.12, 0.12, 0.07, 0.09);
   // desks and benches: wood on iron frames
   function desk(cx, cz, w, mine) {
     var top = mine ? C.wood3 : C.wood;
@@ -823,7 +876,11 @@ var Snd = {
   pop: function () { this.note(880, 0.08, { type: 'triangle', vol: 0.07, slide: 1.6 }); },
   tick: function () { this.note(1250, 0.05, { type: 'square', vol: 0.035 }); },
   over: function () { var s = this; [523.25, 659.25, 587.3, 783.99].forEach(function (f, i) { s.note(f, 0.4, { type: 'triangle', vol: 0.1, when: i * 0.15 }); }); },
-  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); }
+  click: function () { this.note(620, 0.07, { type: 'triangle', vol: 0.09 }); },
+  powerDown: function () { this.note(220, 0.7, { type: 'sawtooth', vol: 0.05, slide: 0.25 }); this.noise(0.08, 3000, 0.15, 2); },
+  powerUp: function () { this.note(60, 0.6, { type: 'sawtooth', vol: 0.05, slide: 3 }); this.note(120, 0.5, { type: 'square', vol: 0.02, slide: 2, when: 0.1 }); },
+  whoosh: function () { this.noise(0.5, 600, 0.12, 0.9, 0, 3200); },
+  monkey: function () { var s = this; [0, 0.18, 0.36, 0.62].forEach(function (w, i) { s.note(i === 3 ? 700 : 520, i === 3 ? 0.3 : 0.14, { type: 'sawtooth', vol: 0.04, when: w, slide: i === 3 ? 1.6 : 1.35 }); }); }
 };
 
 /* ---------- dialogue ----------
@@ -874,6 +931,16 @@ var LINES = {
   timeLow: [['pf_timeLow_01', 'Ghanti bajne wali hai! Jaldi!'], ['pf_timeLow_02', 'Bas thoda time bacha hai!']],
   lostPen: [['pf_lostPen_01', 'Mera lucky pen!'], ['pf_lostPen_02', 'Nahi! Mera pen!']],
   lastPen: [['pf_lastPen_01', 'Aakhri pen bacha hai, sambhal ke!']],
+  evPrincipal: [['pf_evPrincipal_01', 'Principal sir aa gaye! Sab statue ban jao!'], ['pf_evPrincipal_02', 'Ssh! Principal sir! Pen neeche!']],
+  evPrincipalSir: [['pf_evPrincipalSir_01', 'Good morning sir! Bachche bilkul shaant hain.'], ['pf_evPrincipalSir_02', 'Ji sir, aaj photosynthesis padha rahi hoon.']],
+  evPowerCut: [['pf_evPowerCut_01', 'Bijli gayi! Ab Ma\'am ko kuch nahi dikhega!'], ['pf_evPowerCut_02', 'Andhera! Jaldi maar, double points!']],
+  evPowerBack: [['pf_evPowerBack_01', 'Light aa gayi! Sab dhyan se, haan!'], ['pf_evPowerBack_02', 'Andhere mein kya khichdi pak rahi thi?']],
+  evPlane: [['pf_evPlane_01', 'Kaagaz ka jahaaz! Usse gira de, bonus milega!'], ['pf_evPlane_02', 'Kisne jahaaz udaya? Usse nishana bana!']],
+  evPlaneHit: [['pf_evPlaneHit_01', 'Jahaaz crash! Bonus mera!'], ['pf_evPlaneHit_02', 'Seedha jahaaz pe! Pilot bhi main!']],
+  evMonkey: [['pf_evMonkey_01', 'Bandar! Ma\'am ki table pe bandar!'], ['pf_evMonkey_02', 'Arre, bandar chalk le ja raha hai!']],
+  evMonkeyMaam: [['pf_evMonkeyMaam_01', 'Shoo! Bhaag yahan se! Mera register!'], ['pf_evMonkeyMaam_02', 'Arre bandar! Chalk wapas do!']],
+  evFreeFlick: [['pf_evFreeFlick_01', 'Sab bandar dekh rahe hain. Mera chance!'], ['pf_evFreeFlick_02', 'Free flick! Thank you, bandar bhai!']],
+  evDuster: [['pf_evDuster_01', 'Silence! Ekdum shaant!'], ['pf_evDuster_02', 'Itna shor? Yeh class hai ya sabzi mandi?']],
   bell: [['pf_bell_01', 'Chalo, period khatam! Pen andar rakho.'], ['pf_bell_02', 'Ghanti baj gayi. Kal test hai, padh ke aana!']],
   best: [['pf_best_01', 'Naya record! Back bench ka badshah!']],
   overGood: [['pf_overGood_01', 'Kya fight thi! Poori class dekh rahi thi!'], ['pf_overGood_02', 'Champion! Kal phir khelenge!']],
@@ -882,7 +949,8 @@ var LINES = {
 var WHO = {
   start: 'monu', teacherWarn: 'monu', teacherLook: 'teacher', caught: 'teacher', oppCaught: 'teacher', lecture: 'teacher', safe: 'you', oneShot: 'you',
   closeCall: 'you', bothOut: 'monu', selfOut: 'monu', streak: 'monu', idle: 'monu', timeLow: 'monu', lostPen: 'you', lastPen: 'monu', bell: 'teacher',
-  best: 'monu', overGood: 'monu', overMeh: 'monu'
+  best: 'monu', overGood: 'monu', overMeh: 'monu', evPrincipal: 'monu', evPrincipalSir: 'teacher', evPowerCut: 'monu', evPowerBack: 'teacher', evPlane: 'monu',
+  evPlaneHit: 'you', evMonkey: 'monu', evMonkeyMaam: 'teacher', evFreeFlick: 'you', evDuster: 'teacher'
 };
 var CAST = {
   you: { name: 'You', bg: '#e8eefc' }, monu: { name: 'Monu', bg: '#fff1c8' }, teacher: { name: 'Mishra ma\'am', bg: '#e3f5ef' },
@@ -894,7 +962,9 @@ var FOLLOW = {};
 var QUIET = [4, 2.5, 1.2, 0];
 var SAY = {
   start: [3, 0], teacherWarn: [3, 0, 1, true], teacherLook: [2, 0, 0.6], caught: [3, 0, 1, true], oppCaught: [3, 0, 1, true], lecture: [0, 12, 0.6], safe: [2, 0, 0.8], oneShot: [3, 0],
-  closeCall: [2, 0], bothOut: [3, 0], selfOut: [3, 0], streak: [2, 0], idle: [1, 12], timeLow: [3, 0], lostPen: [2, 0], lastPen: [2, 0], bell: [3, 0]
+  closeCall: [2, 0], bothOut: [3, 0], selfOut: [3, 0], streak: [2, 0], idle: [1, 12], timeLow: [3, 0], lostPen: [2, 0], lastPen: [2, 0], bell: [3, 0],
+  evPrincipal: [3, 0, 1, true], evPrincipalSir: [3, 0], evPowerCut: [3, 0, 1, true], evPowerBack: [3, 0, 1, true], evPlane: [3, 0], evPlaneHit: [3, 0, 1, true],
+  evMonkey: [3, 0, 1, true], evMonkeyMaam: [3, 0], evFreeFlick: [3, 0], evDuster: [3, 0, 1, true]
 };
 ['bunty', 'sweety', 'bholu', 'rahul', 'anjali'].forEach(function (id) {
   WHO[id + 'Intro'] = WHO[id + 'Hit'] = WHO[id + 'Out'] = WHO[id + 'Win'] = WHO[id + 'Taunt'] = id;
@@ -911,7 +981,7 @@ var Vo = {
       .then(function () { if (done) done(); });
   },
   loadAll: function () {
-    var self = this, order = ['start', 'buntyIntro', 'teacherWarn', 'teacherLook', 'caught'];
+    var self = this, order = ['start', 'buntyIntro', 'teacherWarn', 'teacherLook', 'caught', 'evDuster', 'evPlane'];
     if (!VOICE_ON || self.q.length || self.busy) return;
     Object.keys(LINES).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
     order.forEach(function (k) { (LINES[k] || []).forEach(function (l) { if (!(l[0] in self.buf)) self.q.push(l[0]); }); });
@@ -1046,7 +1116,7 @@ var OK = { x: 0, yaw: Math.PI, hide: 0, lean: 0, cheer: 0, sad: 0, hand: 0, hx: 
 
 /* ---------- pens on the desk ----------
    st: 'desk' (sliding about), 'fall' (going over the edge), 'floor', 'taken' (Ma'am has it). */
-function penObj(type) { var o = PENS[type]; return { type: type, o: o, L: o.L, r: o.r, m: o.m, I: o.I, x: 0, z: 0, th: 0, vx: 0, vz: 0, w: 0, roll: 0, st: 'desk', y: 0, vy: 0, tum: 0, tumW: 0, drop: 0, teeter: 0, tk: 0, tx: 0, tz: 0 }; }
+function penObj(type) { var o = PENS[type]; return { type: type, o: o, L: o.L, r: o.r, m: o.m, I: o.I, x: 0, z: 0, th: 0, vx: 0, vz: 0, w: 0, roll: 0, st: 'desk', hop: 0, y: 0, vy: 0, tum: 0, tumW: 0, drop: 0, teeter: 0, tk: 0, tx: 0, tz: 0 }; }
 var ME = penObj('mine'), OPN = penObj('bunty');
 var SIM = [penObj('mine'), penObj('bunty')];
 function copyPen(a, b) { b.type = a.type; b.o = a.o; b.L = a.L; b.r = a.r; b.m = a.m; b.I = a.I; b.x = a.x; b.z = a.z; b.th = a.th; b.vx = a.vx; b.vz = a.vz; b.w = a.w; b.st = a.st === 'desk' ? 'desk' : 'gone'; return b; }
@@ -1087,6 +1157,7 @@ function stepPens(P, h, real) {
     if (real) p.roll += vq * h / p.r;
     if (Math.abs(p.x) > DX || Math.abs(p.z) > DZ) {
       if (!real) { p.st = 'gone'; continue; }
+      if (noFall) { p.x = clamp(p.x, -DX + 0.004, DX - 0.004); p.z = clamp(p.z, -DZ + 0.004, DZ - 0.004); p.vx = p.vz = 0; continue; }
       p.st = 'fall'; p.y = DESK_Y + p.r; p.vy = 0.2; p.tumW = rnd(-14, 14);
       var out = Math.abs(p.x) / DX > Math.abs(p.z) / DZ ? [Math.sign(p.x), 0] : [0, Math.sign(p.z)];   // make sure it clears the edge
       p.vx += out[0] * 0.25; p.vz += out[1] * 0.25;
@@ -1120,7 +1191,7 @@ function stepPens(P, h, real) {
   if (real) penHit(cx, cz, j);
   else SIMHIT = true;
 }
-var SIMHIT = false;
+var SIMHIT = false, noFall = false;
 
 /* ---------- the AI: try a few dozen flicks in its head and keep the best ---------- */
 function simShot(shooter, target, s, dx, dz, pw, str) {
@@ -1158,11 +1229,34 @@ function planShot(shooter, target, str, aim, pwN, sloppy) {
 
 /* ---------- Ma'am ----------
    write (back to the class) -> warn (the chalk stops, her head turns) -> look -> back -> write */
-var TEA = { st: 'write', t: 7, x: -0.6, tx: -0.6, yaw: 0, look: 0, held: false, catching: 0, walk: 0, mv: 0, careRoll: false };
+var TEA = { busy: 0, duster: 0, wx: -1.8, wy: 1.95, bx: -1.8, wT: 0, st: 'write', t: 7, x: -1.5, tx: -1.5, yaw: 0, look: 0, held: false, catching: 0, walk: 0, mv: 0, careRoll: false };
+var CHALKS = [];   // what Ma'am has written so far: [x, y, length, angle, born]
+function chalkWrite(T, dt) {
+  // she writes in a block of short lines beside her, left to right, top to bottom; a full block gets wiped
+  if (Math.abs(T.bx - (T.x - 0.12)) > 0.15) { T.bx = clamp(T.x - 0.12, -1.8, 1.42); T.wx = T.bx; T.wy = 1.95; }
+  T.wT -= dt; if (T.wT > 0) return;
+  T.wT = rnd(0.08, 0.16);
+  var gap = Math.random() < 0.18;
+  if (!gap) CHALKS.push([T.wx, T.wy + rnd(-0.012, 0.012), rnd(0.018, 0.034), rnd(-0.6, 0.6) + (Math.random() < 0.3 ? HALF_PI : 0), t]);
+  T.wx += gap ? 0.03 : rnd(0.016, 0.026);
+  if (T.wx > T.bx + 0.36) { T.wx = T.bx; T.wy -= 0.09; if (Math.random() < 0.3) say('lecture'); }
+  if (T.wy < 1.56) {   // the block is full: wipe it and start again
+    var bx = T.bx; CHALKS = CHALKS.filter(function (c) { return c[0] < bx - 0.02 || c[0] > bx + 0.4; }); T.wy = 1.95; T.wx = bx;
+  }
+  if (CHALKS.length > 160) CHALKS.shift();
+}
 function teacherUpdate(dt) {
-  var T = TEA; T.t -= dt; T.catching = Math.max(0, T.catching - dt);
+  var T = TEA; T.t -= dt; T.catching = Math.max(0, T.catching - dt); T.duster = Math.max(0, T.duster - dt);
+  if (T.busy > 0) {   // shooing the monkey off her table
+    T.busy -= dt; if (T.st !== 'write') T.st = 'write'; T.t = Math.max(T.t, 1.2);
+    var bdx = T.tx - T.x, bst = Math.sign(bdx) * Math.min(Math.abs(bdx), dt * 1.3); T.x += bst; T.mv = Math.abs(bst) > 1e-4 ? 1 : Math.max(0, T.mv - dt * 4); T.walk += Math.abs(bst) * 9;
+    var mw = MONKEY ? faceYaw(MONKEY.x - T.x, MONKEY.z + 4.7) : 0; T.tx = MONKEY ? Math.min(MONKEY.x + 0.35, 1.6) : 1.25;
+    T.yaw = angTo(T.yaw, mw, Math.min(1, dt * 8)); T.look = 0;
+    return;
+  }
   if (T.st === 'write') {
-    if (Math.abs(T.tx - T.x) < 0.02 && Math.random() < dt * 0.25) T.tx = rnd(-1.3, 1.1);
+    if (T.mv < 0.3 && T.duster <= 0) chalkWrite(T, dt);
+    if (Math.abs(T.tx - T.x) < 0.02 && Math.random() < dt * 0.25) T.tx = Math.random() < 0.6 ? rnd(-1.78, -1.55) : rnd(1.5, 1.68);   // she writes at the sides, so the middle of the board stays readable
     var dx = T.tx - T.x, st = Math.sign(dx) * Math.min(Math.abs(dx), dt * 0.5); T.x += st; T.mv = Math.abs(st) > 1e-4 ? Math.min(1, T.mv + dt * 4) : Math.max(0, T.mv - dt * 4); T.walk += Math.abs(st) * 9;
     if (T.t <= 0 && (mode !== 'play' || playT > 6)) { T.st = 'warn'; T.t = 0.85; T.held = false; T.careRoll = false; if (mode === 'play') { say('teacherWarn'); Snd.warn(); } }
     else if (mode === 'play' && Math.random() < dt * 0.08) say('lecture');
@@ -1182,6 +1276,140 @@ function teacherUpdate(dt) {
   T.look = clamp(T.yaw / Math.PI, 0, 1);
 }
 function watching() { return TEA.st === 'look' || TEA.catching > 0; }
+
+/* ---------- random events ----------
+   Every 15-22 seconds something happens in class:
+   principal  Principal sir walks across the front. Ma'am faces the class the whole time: don't flick.
+   powercut   the lights go out. Ma'am can't see a thing: double points till the light comes back
+              (and then she turns round straight away, so be quick).
+   plane      someone's paper plane lands on your desk: flick your pen into it for +75.
+   monkey     a monkey raids Ma'am's table. She chases it and your rival can't stop watching:
+              you get a free extra flick.
+   duster     Ma'am bangs the duster for silence: the whole desk jumps and the pens hop about. */
+var EV_IDS = ['principal', 'powercut', 'plane', 'monkey', 'duster'];
+var evNow = null, evNext = 16, evBag = [], freeFlick = false, dark = 0, PLANE = null, MONKEY = null, PRIN = null, joltFrom = null, planesN = 0, evN = 0;
+function evPick() {
+  if (!evBag.length) { evBag = shuffle(EV_IDS.slice()); }
+  return evBag.pop();
+}
+function evCanStart() {
+  return mode === 'play' && state === 'play' && !paused && (phase === 'aim' || phase === 'oppThink') && TEA.st === 'write' && TEA.t > 2.5 &&
+    TEA.catching <= 0 && TEA.busy <= 0 && timeLeft > 10 && !drag && !PLANE;
+}
+function evStart(id) {
+  var T = TEA; evNow = { id: id, t: 0, dur: 2 }; evN++;
+  if (id === 'principal') {
+    PRIN = { x: 2.9, walk: 0, mv: 1, yaw: HALF_PI, stopX: T.x < 0 ? 0.72 : -0.72 };   // he stops where the class can see him
+    evNow.dur = 6.5; T.st = 'look'; T.t = 6.5; T.held = false; T.yaw = Math.PI * 0.9;
+    evNow.pill = ['look', 'Principal sir! Sit still!'];
+    say('evPrincipal'); sayAfter = { ev: 'evPrincipalSir', until: playT + 6 };
+    banner('Principal sir is here! Don\'t flick!', 2.4); Snd.warn();
+  } else if (id === 'powercut') {
+    evNow.dur = 7; T.t = Math.max(T.t, 9);
+    evNow.pill = ['dark', 'Power cut! She can\'t see you'];
+    say('evPowerCut'); banner('Power cut! Double points in the dark', 2.4); Snd.powerDown();
+  } else if (id === 'plane') {
+    var x = 0, z = 0, k = 0;
+    do { x = rnd(-0.3, 0.3); z = rnd(-0.17, 0.17); k++; } while (k < 40 && (Math.hypot(x - ME.x, z - ME.z) < 0.11 || Math.hypot(x - OPN.x, z - OPN.z) < 0.11));
+    PLANE = { st: 'fly', k: 0, x: -1.6, y: 2.0, z: -2.6, tx: x, tz: z, yaw: 0, pitch: 0, roll: 0, vx: 0, vy: 0, vz: 0, life: 15 };
+    evNow.dur = 99; planesN++;
+    say('evPlane'); banner('Paper plane! Flick your pen into it: +75', 2.4); Snd.whoosh();
+  } else if (id === 'monkey') {
+    MONKEY = { x: 3.0, y: 0, z: -3.5, t: 0, yaw: HALF_PI, hop: 0 };
+    evNow.dur = 6.5; T.t = Math.max(T.t, 8.5); T.busy = 6.2;
+    evNow.pill = ['busy', 'Ma\'am is chasing a monkey!'];
+    if (turn === 'opp' && phase === 'oppThink') { startTurn('me'); freeFlick = false; banner(oppName() + ' is watching the monkey. Your turn!', 2.6); }
+    else { freeFlick = true; banner('A monkey! ' + oppName() + ' is busy watching: free flick', 2.6); }
+    say('evMonkey'); sayAfter = { ev: 'evMonkeyMaam', until: playT + 5 }; Snd.monkey();
+  } else if (id === 'duster') {
+    evNow.dur = 1.6; T.duster = 0.6;
+    say('evDuster'); wakeT = 2.6;
+    setTimeout(function () { if (!evNow || evNow.id !== 'duster') return; Snd.thwack(); shake(0.25); buzz([40, 30, 40]); joltPens(); }, RM ? 0 : 330);
+  }
+}
+// the desk jumps: both pens hop and slide a little, never far enough to fall off
+function joltPens() {
+  if (phase !== 'aim' && phase !== 'oppThink') return;
+  joltFrom = { phase: phase, phaseT: phaseT, turn: turn };
+  [ME, OPN].forEach(function (p) {
+    if (p.st !== 'desk') return;
+    var a = rnd(0, Math.PI * 2), sp = Math.min(rnd(0.14, 0.3), Math.sqrt(2 * A_PAR * Math.max(0, edgeDist(p) - 0.03)));
+    p.vx = Math.cos(a) * sp; p.vz = Math.sin(a) * sp; p.w = rnd(-7, 7); p.hop = 0.35;
+  });
+  phase = 'jolt'; drag = null;
+}
+function evUpdate(dt) {
+  dark = clamp(dark + (evNow && evNow.id === 'powercut' ? dt * 3 : -dt * 2), 0, 1);
+  updatePlane(dt);
+  if (mode !== 'play' || state !== 'play') return;
+  if (!evNow) { if (playT > evNext && evCanStart()) evStart(evPick()); return; }
+  var e = evNow, T = TEA; e.t += dt;
+  if (e.id === 'principal' && PRIN) {
+    // in from the door, a long stop in the middle to look at the class, then out the other side
+    var sx = PRIN.stopX, px = e.t < 2.2 ? lerp(2.9, sx, e.t / 2.2) : e.t < 4.2 ? sx : lerp(sx, -3.0, (e.t - 4.2) / 2.3);
+    PRIN.mv = e.t < 2.2 || e.t > 4.2 ? 1 : Math.max(0, PRIN.mv - dt * 4); PRIN.walk += Math.abs(px - PRIN.x) * 8; PRIN.x = px;
+    PRIN.yaw = angTo(PRIN.yaw, e.t < 2.2 || e.t > 4.2 ? HALF_PI : Math.PI, Math.min(1, dt * 6));
+    if (T.st === 'look') T.t = Math.max(T.t, e.dur - e.t);
+  } else if (e.id === 'monkey' && MONKEY) {
+    var M = MONKEY, mt = e.t; M.t = mt;
+    if (mt < 1.1) { M.x = lerp(3.0, 1.75, mt / 1.1); M.z = -4.45; M.y = 0.15; M.yaw = HALF_PI; M.hop = Math.abs(Math.sin(mt * 14)) * 0.06; }
+    else if (mt < 1.5) { var hk = (mt - 1.1) / 0.4; M.x = lerp(1.75, 1.0, hk); M.z = lerp(-4.45, -4.05, hk); M.y = lerp(0.15, 0.945, hk) + Math.sin(hk * Math.PI) * 0.25; M.hop = 0; }
+    else if (mt < 5.2) { M.x = 1.0; M.z = -4.05; M.y = 0.945; M.yaw = angTo(M.yaw, mt < 3 ? Math.PI : faceYaw(TEA.x - M.x, -4.7 - M.z), dt * 4); M.hop = Math.abs(Math.sin(mt * 5)) * 0.02; }
+    else { var ok2 = (mt - 5.2) / 1.3; M.x = lerp(1.0, 3.1, ok2); M.z = lerp(-4.05, -4.45, Math.min(1, ok2 * 3)); M.y = Math.max(0.15, 0.945 - ok2 * 3) + Math.abs(Math.sin(mt * 14)) * 0.05; M.yaw = -HALF_PI; M.hop = 0; }
+  }
+  if (e.id === 'plane' && !PLANE) e.t = e.dur;
+  if (e.t >= e.dur) evEnd(false);
+}
+function evEnd(quiet) {
+  var e = evNow; if (!e) return; evNow = null; evNext = playT + rnd(15, 22);
+  if (e.id === 'principal') { PRIN = null; if (TEA.st === 'look') TEA.t = 0.2; }
+  else if (e.id === 'powercut') { Snd.powerUp(); if (!quiet) { say('evPowerBack'); TEA.st = 'warn'; TEA.t = 0.7; TEA.held = false; TEA.careRoll = false; } }
+  else if (e.id === 'monkey') { MONKEY = null; TEA.busy = 0; }
+  else if (e.id === 'plane' && PLANE && quiet) PLANE = null;
+}
+// the plane: glides in, lands on the desk; a flicked pen that runs into it sends it flying
+function updatePlane(dt) {
+  var P = PLANE; if (!P) return;
+  if (P.st === 'fly') {
+    P.k = Math.min(1, P.k + dt / 1.5); var k = P.k, e = 1 - (1 - k) * (1 - k);
+    var x0 = -1.6, y0 = 2.0, z0 = -2.6, cx = -0.6, cy = 1.7, cz = -0.2, x1 = P.tx, y1 = DESK_Y + 0.017, z1 = P.tz;
+    var nx = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * cx + e * e * x1, ny = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy + e * e * y1, nz = (1 - e) * (1 - e) * z0 + 2 * (1 - e) * e * cz + e * e * z1;
+    if (dt > 0) { P.yaw = faceYaw(nx - P.x, nz - P.z); P.pitch = -Math.atan2(ny - P.y, Math.hypot(nx - P.x, nz - P.z) + 1e-5) * 0.6; }
+    P.roll = Math.sin(k * 9) * 0.35 * (1 - k); P.x = nx; P.y = ny; P.z = nz;
+    if (k >= 1) { P.st = 'land'; P.pitch = 0; P.roll = 0; Snd.slide(); }
+  } else if (P.st === 'land') {
+    P.life -= dt; if (P.life <= 0 || state !== 'play') { planeAway(rnd(-0.5, 0.5), -1); }
+  } else if (P.st === 'away') {
+    P.vy -= 1.2 * dt; P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt; P.roll += dt * 6; P.pitch = -0.3;
+    P.life -= dt; if (P.life <= 0) PLANE = null;
+  }
+}
+function planeAway(dx, dz) { var P = PLANE; P.st = 'away'; P.life = 1.6; var l = Math.hypot(dx, dz) || 1; P.vx = dx / l * 2.4; P.vz = dz / l * 2.4; P.vy = 1.6; P.yaw = faceYaw(P.vx, P.vz); Snd.whoosh(); }
+function planeCheck() {
+  var P = PLANE; if (!P || P.st !== 'land') return;
+  [ME, OPN].forEach(function (p) {
+    if (!PLANE || PLANE.st !== 'land' || p.st !== 'desk' || Math.hypot(p.vx, p.vz) < 0.05) return;
+    var ax = Math.cos(p.th) * p.L / 2, az = Math.sin(p.th) * p.L / 2, dx = P.x - (p.x - ax), dz = P.z - (p.z - az);
+    var u = clamp((dx * ax * 2 + dz * az * 2) / (p.L * p.L), 0, 1), qx = p.x - ax + ax * 2 * u, qz = p.z - az + az * 2 * u;
+    if (Math.hypot(P.x - qx, P.z - qz) > p.r + 0.03) return;
+    planeAway(p.vx, p.vz); sparks(P.x, DESK_Y + 0.02, P.z, 8, WHITE);
+    if (p === ME && shot && shot.by === 'me' && mode === 'play') { addScore(75, 'Plane down! +75', 'gold', [P.x, DESK_Y + 0.05, P.z]); say('evPlaneHit'); confetti(P.x, DESK_Y + 0.05, P.z, RM ? 8 : 20); Snd.win(); }
+    else if (mode === 'play') popAt(p === ME ? 'Whoosh!' : oppName() + ' got it!', P.x, DESK_Y + 0.05, P.z, 'sub');
+  });
+}
+function drawPlane() {
+  var P = PLANE; if (!P) return;
+  R.xf.reset().t(P.x, P.y, P.z).ry(P.yaw).rx(P.pitch).rz(P.roll).s(1.6); R.draw(PLANEM);
+  if (P.st === 'land') { R.blend(true); R.depthWrite(false); R.xf.reset().t(P.x, DESK_Y + 0.0015, P.z + 0.004).ry(P.yaw).s(0.06, 1, 0.1); R.draw(DISC, C.shadow, 0.25, true); R.depthWrite(true); R.blend(false); }
+}
+function drawEventPeople() {
+  if (PRIN) {
+    var pp = mixPose(standPose(t, 5), gait(PRIN.walk, 0.8), PRIN.mv);
+    if (PRIN.mv < 0.5) { pp.armL = pp.armR = -0.25; pp.sprL = pp.sprR = 0.12; pp.elbL = pp.elbR = 0.4; pp.nod = 0.1; pp.look = Math.sin(t * 1.5) * 0.5; }   // hands behind his back, looking the class over
+    drawKid(KPRIN, PRIN.x, 0.15, -4.4, PRIN.yaw, 1.15, pp);
+  }
+  if (MONKEY) { var M = MONKEY; R.xf.reset().t(M.x, M.y + M.hop, M.z).ry(M.yaw).s(1.1); R.draw(MONKM); }
+}
 
 /* ---------- particles and pops ---------- */
 function part(o) { if (parts.length < (RM ? 60 : 160)) { o.max = o.life; parts.push(o); } }
@@ -1211,6 +1439,7 @@ function popAt(text, x, y, z, cls) { var p = R.project(x, y, z); if (p) popEl(te
 function popMid(text, cls, dy) { popEl(text, W / 2, H * 0.42 + (dy || 0), cls); }
 function addScore(n, label, cls, at) {
   if (mode !== 'play') return;
+  if (evNow && evNow.id === 'powercut' && n > 0) { n *= 2; if (label) label = label.replace(/\+\d+/, '+' + n) + ' ×2'; }
   score += n; updateHUD();
   if (label) { if (at) popAt(label, at[0], at[1], at[2], cls); else popMid(label, cls); }
 }
@@ -1218,6 +1447,7 @@ function addScore(n, label, cls, at) {
 /* ---------- what happens when pens meet, and when one goes over ---------- */
 function penHit(x, z, j) {
   var k = clamp(j / 14, 0, 1);
+  if (k > 0.12 && !RM) RINGS.push({ x: x, z: z, t: 0, k: k });
   if (k > 0.05) { Snd.tak(k); sparks(x, DESK_Y + 0.01, z, RM ? 3 : 4 + (k * 8 | 0), k > 0.5 ? hex3('#ffd36b') : WHITE); if (k > 0.45) shake(0.06 * k); }
   if (!shot || shot.hit) return;
   shot.hit = true;
@@ -1278,7 +1508,7 @@ function headPos(x, z, s, up) { return [x, seatY(s) + (1.18 + 0.48) * s + (up ||
 function speakerPos(who) {
   if (who === 'you') return camPoint(0, -0.5, 1.0);
   if (who === 'monu') return headPos(MONU.x, MONU.z, MONU.s);
-  if (who === 'teacher') return [TEA.x, 0.15 + 1.95 * 1.12, -4.45];
+  if (who === 'teacher') return [TEA.x, 0.15 + 1.95 * 1.12, -4.55];
   return headPos(OK.x, OPPZ, OPP.s, 0.02);
 }
 function sayPlace() {
@@ -1303,10 +1533,10 @@ function updateHUD() {
     $('time').classList.toggle('low', tl <= 15 && state === 'play');
     var li = $('lives').children; for (var i = 0; i < li.length; i++) li[i].classList.toggle('gone', i >= lives);
   }
-  var st = state !== 'play' ? 'off' : TEA.st === 'warn' ? 'warn' : watching() ? 'look' : 'write';
+  var st = state !== 'play' ? 'off' : evNow && evNow.pill ? evNow.pill[0] : TEA.st === 'warn' ? 'warn' : watching() ? 'look' : 'write';
   if (st !== lastMa) {
     lastMa = st; var el = $('ma'); el.className = 'pill ' + st;
-    $('mat').textContent = st === 'warn' ? 'She\'s turning round!' : st === 'look' ? 'Ma\'am is watching! Don\'t flick!' : 'Ma\'am is writing';
+    $('mat').textContent = evNow && evNow.pill && st === evNow.pill[0] ? evNow.pill[1] : st === 'warn' ? 'She\'s turning round!' : st === 'look' ? 'Ma\'am is watching! Don\'t flick!' : 'Ma\'am is writing';
   }
 }
 function hint(txt) { hintEl.classList.remove('evt'); if (txt === hintTxt) return; hintTxt = txt; if (txt) hintEl.textContent = txt; hintEl.classList.toggle('show', !!txt); }
@@ -1355,10 +1585,12 @@ function resolveShot() {
   if (oOut) { winDuel(false); return; }
   if (mOut) { loseDuel(shot.by === 'me'); return; }
   if (shot.by === 'me') {
-    if (!shot.hit) say(OPP.id + 'Taunt');
+    if (freeFlick && mode === 'play') { /* the rival is watching the monkey, not the desk */ }
+    else if (!shot.hit) say(OPP.id + 'Taunt');
     else say(OPP.id + 'Hit');
     if (edgeDist(ME) < 0.022) { ME.teeter = 1.2; say('closeCall'); addScore(25, 'Close one! +25', 'mint', [ME.x, DESK_Y + 0.06, ME.z]); }
-    startTurn(mode === 'play' ? 'opp' : 'opp');
+    if (freeFlick && mode === 'play') { freeFlick = false; banner('Free flick! ' + oppName() + ' is still watching the monkey', 2); say('evFreeFlick'); startTurn('me'); return; }
+    startTurn('opp');
   } else startTurn('me');
   if (mode !== 'play' && turn === 'opp') { phase = 'oppThink'; phaseT = rnd(0.6, 1.1); }
 }
@@ -1408,7 +1640,8 @@ function startGame() {
   score = 0; lives = LIVES; wins = 0; streak = 0; maxStreak = 0; caughtN = 0; lostN = 0; shotsN = 0; hitsN = 0; duelN = 0;
   playT = 0; timeLeft = ROUND; posted = false; overAnim = null; shakeA = 0; endT = 0; said20 = false; lastTick = 99; taught = 0; lastHud = ''; lastMa = '';
   popsEl.innerHTML = ''; parts = []; slowT = 0; timeScale = 1;
-  TEA.st = 'write'; TEA.t = rnd(7, 9); TEA.catching = 0; TEA.yaw = 0;
+  TEA.st = 'write'; TEA.t = rnd(7, 9); TEA.catching = 0; TEA.yaw = 0; TEA.busy = 0; TEA.duster = 0; CHALKS = []; RINGS = [];
+  evNow = null; evNext = rnd(14, 19); evBag = []; freeFlick = false; PLANE = null; MONKEY = null; PRIN = null; dark = 0; wakeT = 0; planesN = 0; evN = 0;
   sayStop(); sayNext = {}; sayGapT = -9; sayAfter = null; sayLastEv = null;
   startDuel(true);
   sayStop(); say('start'); sayAfter = { ev: 'buntyIntro', until: 8 };
@@ -1423,6 +1656,7 @@ function endRound(why) {
   } else endT = 1.6;
 }
 function showOver() {
+  if (evNow) evEnd(true);
   state = 'over'; mode = 'demo'; $('hud').classList.remove('show'); $('pz').hidden = true; hint('');
   var newBest = score > best && score > 0;
   if (newBest) { best = score; saveBest(best); }
@@ -1446,7 +1680,7 @@ function showOver() {
     posted = true;
     try { window.parent.postMessage({ type: 'bello-game-over', game: 'pen-fight', score: score }, '*'); } catch (e) { /* ignore */ }
   }
-  duelN = 0; startDuel(true); TEA.catching = 0;
+  duelN = 0; startDuel(true); TEA.catching = 0; PLANE = null; MONKEY = null; PRIN = null; dark = 0;
 }
 function pauseGame() { if (state !== 'play' || paused) return; paused = true; drag = null; sayStop(); sayAfter = null; show('pause'); }
 function resume() { if (!paused) return; paused = false; show(null); last = performance.now(); }
@@ -1533,7 +1767,7 @@ cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pause
 cv.addEventListener('webglcontextrestored', function () { location.reload(); });
 function resize() {
   var r = app.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); R.size(W, H, dprScale);
-  FOV = clamp(2 * Math.atan(0.283 / (W / H)), 1.1, 1.3);   // the whole desk across, Ma'am at the board above
+  FOV = clamp(2 * Math.atan(0.316 / (W / H)), 1.2, 1.38);   // the whole desk across, Ma'am at the board above
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', function () { setTimeout(resize, 150); });
@@ -1546,12 +1780,13 @@ function update(dtRaw) {
   shakeA = Math.max(0, shakeA - dtRaw * 0.9);
   if (hintOffAt > 0 && playT > hintOffAt) { hint(''); hintOffAt = -1; }
   sayUpdate(dtRaw);
+  evUpdate(dtRaw);
   teacherUpdate(dtRaw);
   if (mode === 'play' && phase !== 'end') {
     timeLeft -= dtRaw;
     if (timeLeft <= 20 && !said20) { said20 = true; say('timeLow'); }
     var tl = Math.ceil(timeLeft); if (tl <= 5 && tl < lastTick && tl > 0) { lastTick = tl; Snd.tick(); }
-    if (timeLeft <= 0) { timeLeft = 0; endRound('bell'); }
+    if (timeLeft <= 0) { timeLeft = 0; if (evNow) evEnd(true); endRound('bell'); }
   }
   if (phase === 'end') { endT -= dtRaw; if (endT <= 0 && state === 'play') showOver(); }
   // the duel
@@ -1562,9 +1797,9 @@ function update(dtRaw) {
     if (mode === 'play' && idleT > 9) { say('idle'); idleT = 0; }
   } else if (phase === 'oppThink' && phaseT <= 0) {
     var T = TEA, shooter = turn === 'me' ? ME : OPN, target = turn === 'me' ? OPN : ME;
-    var risky = T.st === 'warn' || T.st === 'look' || (T.st === 'write' && T.t < 0.7 && mode === 'play');
+    var risky = T.st === 'warn' || T.st === 'look' || (T.st === 'write' && T.t < 0.7 && mode === 'play') || (MONKEY && turn === 'opp');
     if (risky && mode === 'play') {
-      if (T.st === 'look' && !T.careRoll) { T.careRoll = true; if (Math.random() < OPP.careless) risky = false; }
+      if (MONKEY) { /* watching the monkey */ } else if (T.st === 'look' && !T.careRoll) { T.careRoll = true; if (Math.random() < OPP.careless) risky = false; }
     } else if (risky) risky = T.st === 'look';
     if (!risky) {
       var sk = turn === 'me' ? { str: ME_STR, aim: 0.14, pw: 0.12, sloppy: 0.3 } : oppSkill();
@@ -1577,8 +1812,13 @@ function update(dtRaw) {
   } else if (phase === 'move') {
     shot.t += dt;
     var sub = 6, h = Math.min(dt, 0.05) / sub;
-    for (var i = 0; i < sub; i++) stepPens([ME, OPN], h, true);
+    for (var i = 0; i < sub; i++) { stepPens([ME, OPN], h, true); planeCheck(); }
     if ((!moving(ME) && !moving(OPN) && ME.st !== 'fall' && OPN.st !== 'fall') || shot.t > 6) resolveShot();
+  } else if (phase === 'jolt') {
+    noFall = true;
+    for (var ji = 0; ji < 6; ji++) stepPens([ME, OPN], Math.min(dt, 0.05) / 6, true);
+    noFall = false;
+    if (!moving(ME) && !moving(OPN)) { var jr = joltFrom; phase = jr.phase; phaseT = jr.phaseT; turn = jr.turn; if (phase === 'aim') idleT = 0; }
   } else if (phase === 'result' && phaseT <= 0) {
     var nx = shot && shot.next;
     if (nx === 'end' && mode === 'play') endRound('pens');
@@ -1593,7 +1833,7 @@ function update(dtRaw) {
 // pens going over the edge, landing on the floor, or being carried off to Ma'am's table
 function updateFalls(dt) {
   [ME, OPN].forEach(function (p) {
-    p.drop = Math.max(0, p.drop - dt * 2.2); if (p.teeter > 0) p.teeter -= dt;
+    p.drop = Math.max(0, p.drop - dt * 2.2); if (p.teeter > 0) p.teeter -= dt; if (p.hop > 0) p.hop -= dt;
     if (p.st === 'fall') {
       p.vy -= G * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.tum += p.tumW * dt; p.th += p.w * dt;
       if (p.y < p.r) { p.y = p.r; p.st = 'floor'; p.vx *= 0.3; p.vz *= 0.3; Snd.clatter(); p.tum = Math.round(p.tum / Math.PI) * Math.PI; }
@@ -1611,6 +1851,8 @@ function updatePeople(dt) {
   // the rival leans in to play, and spins round to face the board whenever Ma'am looks
   var hideNow = watching() || (TEA.st === 'warn' && TEA.t < 0.5);
   OK.hide = clamp(OK.hide + (hideNow ? dt * 6 : -dt * 3), 0, 1);
+  OK.mk = clamp((OK.mk || 0) + (MONKEY ? dt * 4 : -dt * 3), 0, 1); if (MONKEY) OK.mkYaw = faceYaw(MONKEY.x - OK.x, MONKEY.z - OPPZ);
+  wakeT = Math.max(0, wakeT - dt);
   var focus = turn === 'opp' && (phase === 'oppWind' || phase === 'oppThink') ? OPN : ME;
   OK.x = lerp(OK.x, clamp(focus.x * 0.6, -0.22, 0.22), Math.min(1, dt * 3));
   OK.cheer = Math.max(0, OK.cheer - dt); OK.sad = Math.max(0, OK.sad - dt * 0.5);
@@ -1629,8 +1871,12 @@ function drawPeople() {
   var i, T = TEA;
   // Ma'am at the board
   var ty = 0.15, tp = mixPose(standPose(t, 2), gait(T.walk, 1), T.mv * (T.st === 'write' ? 1 : 0)), prop = CHALK;
-  if (T.st === 'write' || T.st === 'warn') {
-    if (T.mv < 0.5) { var wr = Math.sin(t * 7) * 0.05, wu = Math.sin(t * 3.3) * 0.08; reach(tp, 1, 0.16 + wr, 1.5 + wu, -0.5); }
+  if (T.busy > 0) {
+    prop = RULER; tp = mixPose(standPose(t, 2), gait(T.walk, 1), T.mv); tp.armR = 2.6 + Math.sin(t * 16) * 0.35; tp.elbR = 0.2; tp.sprR = 0.2; tp.armL = 0.9; tp.elbL = 1.2; tp.nod = -0.1;
+  } else if (T.duster > 0) {
+    var dk = T.duster / 0.6; tp.armR = dk > 0.5 ? 2.8 : 2.8 - (0.5 - dk) * 3.2; tp.elbR = 0.3; tp.sprR = 0.15; tp.look = 0.4; tp.nod = 0.05; prop = DUSTER;
+  } else if (T.st === 'write' || T.st === 'warn') {
+    if (T.mv < 0.5) { var wr = Math.sin(t * 9) * 0.008, wu = Math.sin(t * 13) * 0.01; reach(tp, 1, (T.wx + 0.01 - T.x) / 1.12 + wr, (T.wy - 0.15) / 1.12 + 0.03 + wu, (-5.16 + 4.7) / 1.12); }
     reach(tp, -1, -0.14, 1.0, -0.2); tp.nod = -0.05; tp.look = T.st === 'warn' ? 0.9 : 0.15;
     if (T.st === 'warn') tp.look = 0.9 + Math.sin(t * 20) * 0.04;
   } else {
@@ -1638,20 +1884,30 @@ function drawPeople() {
     if (T.catching > 0) { tp.armR = 1.75 + Math.sin(t * 14) * 0.12; tp.elbR = 0.05; tp.sprR = 0.12; tp.nod = 0.05; tp.hop = Math.abs(Math.sin(t * 10)) * 0.03; reach(tp, -1, -0.24, 0.92, 0.02); }
     else { reach(tp, 1, 0.12, 1.05, -0.2); reach(tp, -1, -0.12, 1.02, -0.2); tp.look = Math.sin(t * 1.3) * 0.4; tp.nod = 0.08; }
   }
-  drawKid(KMAAM, T.x, ty, -4.6, T.yaw, 1.12, tp, prop);
+  xf0().t(T.x, ty + 0.003, -4.68).s(0.32, 1, 0.24); R.blend(true); R.depthWrite(false); R.draw(DISC, C.shadow, 0.22, true); R.depthWrite(true); R.blend(false);
+  drawKid(KMAAM, T.x, ty, -4.7, T.yaw, 1.12, tp, prop);
+  // what she has written, appearing stroke by stroke
+  for (var ci = 0; ci < CHALKS.length; ci++) { var c = CHALKS[ci], ag = clamp((t - c[4]) / 0.12, 0.05, 1); xf0().t(c[0], c[1], -5.186).rz(c[3]).s(c[2] * ag, 0.011, 0.006); R.draw(CUBE, C.chalk, 1, true); }
+  drawEventPeople();
   // the class, writing in their notebooks (they all sit up straight when she looks)
   var still = watching() ? 1 : 0;
   BG.forEach(function (k, j) {
     var s = k.s, y = seatY(s), p = seatPose(s, PL[j] || (PL[j] = {}));
-    p.lean = 0.28 - still * 0.18; p.nod = 0.35 - still * 0.4; p.look = still ? 0 : Math.sin(t * 0.5 + j * 2) * 0.35; p.roll = 0;
+    p.lean = 0.28 - still * 0.18; p.nod = 0.35 - still * 0.4; p.look = still ? 0 : Math.sin(t * 0.5 + j * 2) * 0.35; p.roll = 0; p.hop = 0;
     var dl = toLocal(k.x, y, k.z, 0, s, k.x + 0.08, DESK_Y + 0.02, k.z - 0.33);
     reach(p, 1, dl[0] + Math.sin(t * 6 + j) * 0.02, dl[1], dl[2]); reach(p, -1, -0.12, dl[1], dl[2] + 0.05);
+    if (MONKEY) { p.look = clamp(faceYaw(MONKEY.x - k.x, MONKEY.z - k.z), -1.1, 1.1); p.nod = 0; p.lean = 0.15; }
+    if (j === SLEEPER && !still && !MONKEY && wakeT <= 0) {   // asleep on the desk, head on his arms
+      p.lean = 0.95; p.nod = 0.5; p.look = 0.3; p.roll = 0.05; p.bob = Math.sin(t * 1.6) * 0.008;
+      var da = toLocal(k.x, y, k.z, 0, s, k.x, DESK_Y + 0.06, k.z - 0.3); reach(p, 1, da[0] + 0.08, da[1], da[2]); reach(p, -1, da[0] - 0.08, da[1], da[2]);
+    } else if (j === SLEEPER && wakeT > 0) { p.lean = 0.05; p.nod = -0.15; p.look = Math.sin(t * 9) * 0.6; p.hop = wakeT > 1.6 ? 0.04 : 0; }
     if (!still && (j === 1 || j === 4) && Math.sin(t * 0.4 + j) > 0.75) { p.armL = 2.6; p.elbL = 1.5; p.sprL = 0.2; p.look = -0.6; }   // scratching a head / looking out of the window
     drawKid(k.k, k.x, y, k.z, 0, s, p);
   });
   // Monu and Chiku on the side benches, watching the fight
   [MONU, CHIKU].forEach(function (k, j) {
     var s = k.s, y = seatY(s), face = faceYaw((OK.x * 0.5) - k.x, 0 - k.z), w = still ? 0 : 1;
+    if (MONKEY && !still) face = faceYaw(MONKEY.x - k.x, MONKEY.z - k.z);
     k.yaw = angTo(k.yaw, w ? face : 0, Math.min(1, 6 / 60));
     var p = seatPose(s, PL['s' + j] || (PL['s' + j] = {}));
     p.lean = 0.12; p.nod = 0.25; p.look = 0; p.roll = 0; p.hop = 0;
@@ -1660,7 +1916,7 @@ function drawPeople() {
     drawKid(j ? KKIDS[5] : KMONU, k.x, y, k.z, k.yaw, s, p);
   });
   // the rival, turned round on the bench in front with elbows on your desk
-  var os = OPP.s, oy = seatY(os), hide = OK.hide, oyaw = lerp(Math.PI, 0.25, hide);
+  var os = OPP.s, oy = seatY(os), hide = Math.max(OK.hide, OK.mk), oyaw = OK.mk > OK.hide ? lerp(Math.PI, OK.mkYaw, OK.mk) : lerp(Math.PI, 0.25, hide);
   var op = seatPose(os, PL.op || (PL.op = {}));
   op.lean = lerp(0.42, 0.25, hide); op.roll = 0; op.hop = 0; op.look = 0; op.nod = lerp(0.35, 0.3, hide);
   if (hide < 0.5) {
@@ -1684,6 +1940,7 @@ function drawPeople() {
 }
 var OPP_HANDS = {};
 function oppHand() { var id = OPP.id; if (!OPP_HANDS[id]) OPP_HANDS[id] = handMesh(id === 'bholu' || id === 'anjali' ? C.skin2 : id === 'sweety' ? C.skin3 : C.skin, id === 'bholu' ? hex3('#8a2f3a') : C.white); return OPP_HANDS[id]; }
+var SLEEPER = 4, wakeT = 0;
 var BG = [
   { k: KKIDS[0], x: -0.22, z: -1.82, s: 0.84 }, { k: KKIDS[1], x: 0.22, z: -1.82, s: 0.82 }, { k: KKIDS[2], x: -0.2, z: -2.97, s: 0.86 },
   { k: KKIDS[3], x: 0.22, z: -2.97, s: 0.83 }, { k: KKIDS[4], x: -1.5, z: -1.82, s: 0.85 }, { k: KKIDS[0], x: 1.5, z: -1.82, s: 0.84 },
@@ -1692,10 +1949,10 @@ var BG = [
 /* ---------- render ---------- */
 function drawPen(p) {
   if (p.st === 'gone') return;
-  var xf = R.xf, o = p.o, y = DESK_Y + p.r + p.drop * p.drop * 0.6, x = p.x, z = p.z, tilt = 0;
+  var xf = R.xf, o = p.o, y = DESK_Y + p.r + p.drop * p.drop * 0.6 + (p.hop > 0 ? Math.sin((1 - p.hop / 0.35) * Math.PI) * 0.03 : 0), x = p.x, z = p.z, tilt = 0;
   if (p.st === 'fall' || p.st === 'floor') { y = p.y; tilt = p.tum; }
   if (p.st === 'taken') {   // up and away to Ma'am's table, in an arc
-    var k = p.tk, e = k * k * (3 - 2 * k); x = lerp(p.tx, 1.4, e); z = lerp(p.tz, -4.5, e); y = lerp(DESK_Y + p.r, 1.0, e) + Math.sin(k * Math.PI) * 0.9; tilt = k * 12;
+    var k = p.tk, e = k * k * (3 - 2 * k); x = lerp(p.tx, 0.92, e); z = lerp(p.tz, -3.98, e); y = lerp(DESK_Y + p.r, 0.96, e) + Math.sin(k * Math.PI) * 0.9; tilt = k * 12;
   }
   if (p.teeter > 0) tilt = Math.sin(p.teeter * 22) * 0.12 * p.teeter;
   xf.reset().t(x, y, z).ry(-p.th).rz(tilt).rx(p.roll); R.draw(o.mesh);
@@ -1704,19 +1961,20 @@ function render() {
   var xf = R.xf, i, sk = shakeA * shakeA, hide = watching() ? 1 : 0;
   // the camera: you, sitting at your desk; you shrink down a little when Ma'am looks
   CAMH = lerp(CAMH, hide ? -0.025 : 0, 0.08);
-  EYE[0] = Math.sin(t * 0.31) * 0.01 + (sk ? rnd(-1, 1) * sk * 0.05 : 0); EYE[1] = 2.0 + CAMH + (sk ? rnd(-1, 1) * sk * 0.03 : 0); EYE[2] = 0.95;
-  TGT[0] = 0; TGT[1] = 0.88 + CAMH * 0.5; TGT[2] = -0.85;
+  EYE[0] = Math.sin(t * 0.31) * 0.01 + (sk ? rnd(-1, 1) * sk * 0.05 : 0); EYE[1] = 1.85 + CAMH + (sk ? rnd(-1, 1) * sk * 0.03 : 0); EYE[2] = 1.05;
+  TGT[0] = 0; TGT[1] = 1.05 + CAMH * 0.5; TGT[2] = -1.0;
   var fx = TGT[0] - EYE[0], fy = TGT[1] - EYE[1], fz = TGT[2] - EYE[2], fl = Math.hypot(fx, fy, fz); F[0] = fx / fl; F[1] = fy / fl; F[2] = fz / fl;
   var rx = -F[2], rz = F[0], rl = Math.hypot(rx, rz); RT[0] = rx / rl; RT[1] = 0; RT[2] = rz / rl;
   UP[0] = RT[1] * F[2] - RT[2] * F[1]; UP[1] = RT[2] * F[0] - RT[0] * F[2]; UP[2] = RT[0] * F[1] - RT[1] * F[0];
-  R.frame({ eye: EYE, target: TGT, fov: FOV, near: 0.05, far: 60, fog: FOG, fogNear: 12, fogFar: 40, sun: LIGHT.sun, sunCol: LIGHT.sunCol, sky: LIGHT.sky, ground: LIGHT.ground });
+  var dk = 1 - dark * 0.8, dkb = 1 - dark * 0.62;
+  R.frame({ eye: EYE, target: TGT, fov: FOV, near: 0.05, far: 60, fog: mix3(FOG, NIGHT, dark), fogNear: 12, fogFar: 40, sun: LIGHT.sun, sunCol: LIGHT.sunCol.map(function (c) { return c * dk; }), sky: mix3(LIGHT.sky, NIGHT, dark * 0.5).map(function (c) { return c * dkb; }), ground: LIGHT.ground.map(function (c) { return c * dkb; }) });
   xf.reset(); R.draw(SCENE);
   // the clock: the minute hand creeps towards the bell
   var mins = 50 + 10 * (state === 'play' ? 1 - timeLeft / ROUND : 0.3);
   xf.reset().t(0, 2.72, -5.19).rz(-mins / 60 * Math.PI * 2); R.draw(HANDM);
   xf.reset().t(0, 2.72, -5.185).rz(-(10 + mins / 60) / 12 * Math.PI * 2); R.draw(HANDH);
   // the ceiling fan
-  xf.reset().t(-0.9, 2.95, -2.6).ry(t * (RM ? 3 : 9)); R.draw(FANM);
+  fanA += (RM ? 3 : 9) * (1 - dark) * DT_R; xf.reset().t(-0.9, 2.95, -2.6).ry(fanA); R.draw(FANM);
   drawPeople();
   // shadows under the pens
   R.blend(true); R.depthWrite(false);
@@ -1747,6 +2005,22 @@ function render() {
     var fade = drag ? 1 : 1 - shot.t / 0.35;
     xf.reset().t(bx - hdx * back, DESK_Y + ME.r - 0.004, bz - hdz * back).ry(faceYaw(hdx, hdz)).s(1.0 * fade + 0.0001); R.draw(HAND_ME);
   }
+  drawPlane();
+  // light: sunbeams slanting in from the windows, with dust floating in them; impact rings; speed streaks; Zs
+  R.blend(true); R.depthWrite(false);
+  var beam = 1 - dark;
+  if (beam > 0.02) {
+    for (i = 0; i < 3; i++) { xf.reset().t(-1.15 + i * 0.05, 1.3, -2.6 + i * 1.25).rz(-0.62).s(0.42, 3.3, 0.5); R.draw(CUBE, hex3('#fff1c2'), 0.07 * beam, true, true); }
+    for (i = 0; i < DUST.length; i++) { var d = DUST[i], dy = (d[1] + t * 0.03) % 1.6; xf.reset().t(d[0] + Math.sin(t * 0.4 + i) * 0.05 - dy * 0.55, 0.9 + dy, d[2]).s(0.006); R.draw(SPH, hex3('#fff6d8'), 0.55 * beam * Math.sin(dy / 1.6 * Math.PI), true); }
+  }
+  for (i = RINGS.length - 1; i >= 0; i--) { var rg = RINGS[i]; rg.t += DT_R; if (rg.t > 0.35) { RINGS.splice(i, 1); continue; } var rs = 0.02 + rg.t * 0.25 * (0.5 + rg.k); xf.reset().t(rg.x, DESK_Y + 0.003, rg.z).s(rs, 1, rs); R.draw(RING, hex3('#fff6c8'), 0.7 * (1 - rg.t / 0.35), true); }
+  [ME, OPN].forEach(function (p) {
+    if (p.st !== 'desk') return; var sp = Math.hypot(p.vx, p.vz); if (sp < 0.3 || RM) return;
+    var ux = p.vx / sp, uz = p.vz / sp, nx = -uz, nz = ux, ln = Math.min(0.12, sp * 0.06);
+    for (var k = -1; k <= 1; k++) { var o = k * p.L * 0.18; xf.reset().t(p.x - ux * (ln / 2 + 0.03) + nx * o, DESK_Y + p.r, p.z - uz * (ln / 2 + 0.03) + nz * o).ry(-Math.atan2(uz, ux)).s(ln, 0.002, 0.003); R.draw(CUBE, WHITE, 0.55, true); }
+  });
+  if (!watching() && wakeT <= 0 && !MONKEY) { var sk2 = BG[SLEEPER]; for (i = 0; i < 3; i++) { var zt = (t * 0.45 + i / 3) % 1; xf.reset().t(sk2.x + 0.12 + zt * 0.12, seatY(sk2.s) + 1.15 + zt * 0.45, sk2.z - 0.2).s(0.5 + zt * 0.7); R.draw(ZM, WHITE, Math.sin(zt * Math.PI) * 0.9, true); } }
+  R.depthWrite(true); R.blend(false);
   // particles
   for (i = 0; i < parts.length; i++) {
     var p = parts[i];
@@ -1755,7 +2029,9 @@ function render() {
   }
   sayPlace();
 }
-var CAMH = 0, HS = 0, shotX = 0, shotZ = 0;
+var CAMH = 0, HS = 0, shotX = 0, shotZ = 0, fanA = 0, DT_R = 0, RINGS = [], NIGHT = hex3('#1c2040');
+var DUST = []; for (var di = 0; di < 26; di++) DUST.push([rnd(-1.0, 0.4), rnd(0, 1.6), rnd(-3.2, 0.2)]);
+function xf0() { return R.xf.reset(); }
 
 /* ---------- main loop ---------- */
 var last = performance.now(), perfAcc = 0, perfN = 0;
@@ -1765,7 +2041,7 @@ function loop(now) {
   if (!(dt > 0)) dt = 0; if (dt > 0.05) dt = 0.05;
   Bgm.tick(!paused && !document.hidden);
   if (paused) return;
-  update(dt); render(); updateOver(dt);
+  DT_R = dt; update(dt); render(); updateOver(dt);
   if (raw > 0 && raw < 0.2) { perfAcc += raw; perfN++; }
   if (perfN >= 90) {
     if (perfAcc / perfN > 0.024 && dprScale > 1) { dprScale = Math.max(1, dprScale - 0.25); resize(); }

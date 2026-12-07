@@ -1,6 +1,6 @@
 # Pen Fight: ElevenLabs recording script
 
-All 91 lines, grouped by voice, so you can record one character at a time. Change any line you like: just keep its id.
+All 111 lines, grouped by voice, so you can record one character at a time. Change any line you like: just keep its id.
 
 **Model:** Eleven v3. Paste **one line at a time**, tags included. The tags in [brackets] are only delivery hints for ElevenLabs; the game's speech bubbles show the line without them.
 
@@ -11,7 +11,7 @@ When each line plays: [pen-fight-dialogues.md](pen-fight-dialogues.md).
 ---
 
 
-## 📣 Monu (21 lines)
+## 📣 Monu (29 lines)
 
 **Voice:** Boy, 11–13, your best friend on the side bench. Excited cricket-commentator energy, whispers the warnings.
 
@@ -33,13 +33,21 @@ When each line plays: [pen-fight-dialogues.md](pen-fight-dialogues.md).
 | `pf_timeLow_01` | [urgent] Ghanti bajne wali hai! Jaldi! |
 | `pf_timeLow_02` | [urgent, fast] Bas thoda time bacha hai! |
 | `pf_lastPen_01` | [worried, serious] Aakhri pen bacha hai, sambhal ke! |
+| `pf_evPrincipal_01` | [panicked whisper] Principal sir aa gaye! Sab statue ban jao! |
+| `pf_evPrincipal_02` | [urgent whisper] Ssh! Principal sir! Pen neeche! |
+| `pf_evPowerCut_01` | [gleeful whisper] Bijli gayi! Ab Ma'am ko kuch nahi dikhega! |
+| `pf_evPowerCut_02` | [excited, urgent] Andhera! Jaldi maar, double points! |
+| `pf_evPlane_01` | [excited] Kaagaz ka jahaaz! Usse gira de, bonus milega! |
+| `pf_evPlane_02` | [amused] Kisne jahaaz udaya? Usse nishana bana! |
+| `pf_evMonkey_01` | [shouting, laughing] Bandar! Ma'am ki table pe bandar! |
+| `pf_evMonkey_02` | [amazed, laughing] Arre, bandar chalk le ja raha hai! |
 | `pf_best_01` | [cheering, amazed] Naya record! Back bench ka badshah! |
 | `pf_overGood_01` | [thrilled] Kya fight thi! Poori class dekh rahi thi! |
 | `pf_overGood_02` | [proud, happy] Champion! Kal phir khelenge! |
 | `pf_overMeh_01` | [encouraging] Koi baat nahi, kal naya pen laana! |
 | `pf_overMeh_02` | [determined, cheerful] Agli baar pakka jeetenge! |
 
-## 🖊️ You (8 lines)
+## 🖊️ You (12 lines)
 
 **Voice:** Kid, 11–13, the player: back-bench pen-fight champion. Cheeky, shows off, panics about their lucky pen.
 
@@ -53,8 +61,12 @@ When each line plays: [pen-fight-dialogues.md](pen-fight-dialogues.md).
 | `pf_closeCall_02` | [amazed, relieved] Kinare se laut aaya! |
 | `pf_lostPen_01` | [heartbroken] Mera lucky pen! |
 | `pf_lostPen_02` | [wailing] Nahi! Mera pen! |
+| `pf_evPlaneHit_01` | [triumphant] Jahaaz crash! Bonus mera! |
+| `pf_evPlaneHit_02` | [cocky, laughing] Seedha jahaaz pe! Pilot bhi main! |
+| `pf_evFreeFlick_01` | [sneaky, gleeful] Sab bandar dekh rahe hain. Mera chance! |
+| `pf_evFreeFlick_02` | [cheeky] Free flick! Thank you, bandar bhai! |
 
-## 📚 Mishra ma'am (12 lines)
+## 📚 Mishra ma'am (20 lines)
 
 **Voice:** Woman, 40–50, the science teacher. Strict, sharp, a little dramatic, secretly fond of the class.
 
@@ -72,6 +84,14 @@ When each line plays: [pen-fight-dialogues.md](pen-fight-dialogues.md).
 | `pf_lecture_03` | [teaching, warning] Kal homework check hoga, yaad rakhna. |
 | `pf_bell_01` | [relieved, brisk] Chalo, period khatam! Pen andar rakho. |
 | `pf_bell_02` | [brisk, strict] Ghanti baj gayi. Kal test hai, padh ke aana! |
+| `pf_evPrincipalSir_01` | [sweet, respectful] Good morning sir! Bachche bilkul shaant hain. |
+| `pf_evPrincipalSir_02` | [polite, a bit nervous] Ji sir, aaj photosynthesis padha rahi hoon. |
+| `pf_evPowerBack_01` | [stern, loud] Light aa gayi! Sab dhyan se, haan! |
+| `pf_evPowerBack_02` | [suspicious] Andhere mein kya khichdi pak rahi thi? |
+| `pf_evMonkeyMaam_01` | [shrieking, angry] Shoo! Bhaag yahan se! Mera register! |
+| `pf_evMonkeyMaam_02` | [flustered, shouting] Arre bandar! Chalk wapas do! |
+| `pf_evDuster_01` | [shouting, very stern] Silence! Ekdum shaant! |
+| `pf_evDuster_02` | [angry, sarcastic] Itna shor? Yeh class hai ya sabzi mandi? |
 
 ## 🖊️ Bunty (10 lines)
 

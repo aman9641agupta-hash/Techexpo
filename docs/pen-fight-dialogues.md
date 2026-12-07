@@ -4,7 +4,9 @@ Every moment below already happens in the game. The line shows in a speech bubbl
 
 The lines in the tables are **starter lines I wrote**. Replace any of them with your own. You can add more lines per moment: just keep the id pattern (`pf_<moment>_01`, `_02` …) and add the line to `LINES` in `src/pen-fight.html`.
 
-**Voices:** not recorded yet, so the game shows the bubbles only (`VOICE_ON = false`). Record the 91 lines with the script in [pen-fight-elevenlabs.md](pen-fight-elevenlabs.md), send me the MP3s, and I'll put them in `games/pen-fight/voice/` and switch the voices on. They will load only after the player taps 🔊.
+**Voices:** not recorded yet, so the game shows the bubbles only (`VOICE_ON = false`). Record the 111 lines with the script in [pen-fight-elevenlabs.md](pen-fight-elevenlabs.md), send me the MP3s, and I'll put them in `games/pen-fight/voice/` and switch the voices on. They will load only after the player taps 🔊.
+
+**Random events:** every 15–22 seconds something happens in class: Principal sir walks in, a power cut, a paper plane, a monkey, or Ma'am bangs the duster. Each one has its own lines below (section "Random events").
 
 **Pacing is already handled:**
 - Nobody talks over anybody, except that a big moment cuts off a small one, and Ma'am's warnings and catches cut in over anything.
@@ -398,16 +400,99 @@ When: you are down to your last pen. Follows the lost-pen line.
 | `pf_lastPen_01` | Aakhri pen bacha hai, sambhal ke! |
 
 
+## Random events
+
+### 43. `evPrincipal` (Monu)
+When: Principal sir walks in across the front of the class and stops to look at everyone. Ma'am faces the class the whole time, so flicking gets you caught. Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evPrincipal_01` | Principal sir aa gaye! Sab statue ban jao! |
+| `pf_evPrincipal_02` | Ssh! Principal sir! Pen neeche! |
+
+### 44. `evPrincipalSir` (Mishra ma'am)
+When: right after Monu's line, Ma'am greets the principal. Always speaks.
+
+| id | Line |
+|---|---|
+| `pf_evPrincipalSir_01` | Good morning sir! Bachche bilkul shaant hain. |
+| `pf_evPrincipalSir_02` | Ji sir, aaj photosynthesis padha rahi hoon. |
+
+### 45. `evPowerCut` (Monu)
+When: the lights go out for 7 seconds. Ma'am can't see, and all points count double. Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evPowerCut_01` | Bijli gayi! Ab Ma'am ko kuch nahi dikhega! |
+| `pf_evPowerCut_02` | Andhera! Jaldi maar, double points! |
+
+### 46. `evPowerBack` (Mishra ma'am)
+When: the lights come back, and Ma'am turns round straight away. Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evPowerBack_01` | Light aa gayi! Sab dhyan se, haan! |
+| `pf_evPowerBack_02` | Andhere mein kya khichdi pak rahi thi? |
+
+### 47. `evPlane` (Monu)
+When: a paper plane glides in and lands on your desk. Flick your pen into it for +75. Always speaks.
+
+| id | Line |
+|---|---|
+| `pf_evPlane_01` | Kaagaz ka jahaaz! Usse gira de, bonus milega! |
+| `pf_evPlane_02` | Kisne jahaaz udaya? Usse nishana bana! |
+
+### 48. `evPlaneHit` (You)
+When: your flicked pen hits the paper plane (+75). Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evPlaneHit_01` | Jahaaz crash! Bonus mera! |
+| `pf_evPlaneHit_02` | Seedha jahaaz pe! Pilot bhi main! |
+
+### 49. `evMonkey` (Monu)
+When: a monkey runs in and sits on Ma'am's table with a banana. Your rival turns to watch it, so you get a free extra flick. Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evMonkey_01` | Bandar! Ma'am ki table pe bandar! |
+| `pf_evMonkey_02` | Arre, bandar chalk le ja raha hai! |
+
+### 50. `evMonkeyMaam` (Mishra ma'am)
+When: right after Monu's line, Ma'am chases the monkey with her ruler. Always speaks.
+
+| id | Line |
+|---|---|
+| `pf_evMonkeyMaam_01` | Shoo! Bhaag yahan se! Mera register! |
+| `pf_evMonkeyMaam_02` | Arre bandar! Chalk wapas do! |
+
+### 51. `evFreeFlick` (You)
+When: you take your free extra flick while your rival is busy watching the monkey. Always speaks.
+
+| id | Line |
+|---|---|
+| `pf_evFreeFlick_01` | Sab bandar dekh rahe hain. Mera chance! |
+| `pf_evFreeFlick_02` | Free flick! Thank you, bandar bhai! |
+
+### 52. `evDuster` (Mishra ma'am)
+When: Ma'am bangs the duster for silence. The desk jumps and both pens hop to new spots (never off the desk), and the sleeping kid at the back wakes up. Always speaks, cutting in over anything.
+
+| id | Line |
+|---|---|
+| `pf_evDuster_01` | Silence! Ekdum shaant! |
+| `pf_evDuster_02` | Itna shor? Yeh class hai ya sabzi mandi? |
+
+
 ## Result card
 
-### 43. `best` (Monu)
+### 53. `best` (Monu)
 When: on the result card, when you beat your best score.
 
 | id | Line |
 |---|---|
 | `pf_best_01` | Naya record! Back bench ka badshah! |
 
-### 44. `overGood` (Monu)
+### 54. `overGood` (Monu)
 When: on the result card, when you earned 2 or 3 stars (and no new best).
 
 | id | Line |
@@ -415,7 +500,7 @@ When: on the result card, when you earned 2 or 3 stars (and no new best).
 | `pf_overGood_01` | Kya fight thi! Poori class dekh rahi thi! |
 | `pf_overGood_02` | Champion! Kal phir khelenge! |
 
-### 45. `overMeh` (Monu)
+### 55. `overMeh` (Monu)
 When: on the result card, when you earned 0 or 1 star (and no new best).
 
 | id | Line |
